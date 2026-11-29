@@ -73,7 +73,7 @@ c.addEventListener("wheel",e=>{e.preventDefault();const p=pt(c,e),k=e.deltaY<0?1
 
 E["2-1"]=h=>{
 h.innerHTML=`<div class="ctl">${Bt("p1","دو جسم","ghost")}${Bt("p2","هشت‌شکل سه‌جسمی","ghost")}${Bt("p3","منظومه کوچک","ghost")}${Bt("p4","خوشه تصادفی","ghost")}${R("nsp","سرعت زمان",1,30,8)}${Bt("ntr","ردپا","ghost")}</div><div class="result" id="no">برای افزودن جرم تازه روی صفحه کلیک کن. انتگرال‌گیر: ورله سرعتی (پایستار)، با نرم‌سازی کوچک.</div>`;
-const W=1000,H=560,c=cv(h,W,H),x=c.getContext("2d");let bd=[],sc=220,tr=true,E0=0,tm=0;
+const W=1000,H=560,c=cv(h,W,H),x=c.getContext("2d");let bd=[],sc=220,tr=true,E0=0,tm=0;TIA.nb=()=>({bd,sc});
 const acc=()=>bd.map(a=>{let ax=0,ay=0;for(const b of bd)if(b!==a){const dx=b.x-a.x,dy=b.y-a.y,r=b.m*Math.pow(dx*dx+dy*dy+4e-4,-1.5);ax+=dx*r;ay+=dy*r}return[ax,ay]});
 const step=dt=>{let a=acc();bd.forEach((p,i)=>{p.vx+=a[i][0]*dt/2;p.vy+=a[i][1]*dt/2;p.x+=p.vx*dt;p.y+=p.vy*dt});a=acc();bd.forEach((p,i)=>{p.vx+=a[i][0]*dt/2;p.vy+=a[i][1]*dt/2})};
 const en_=()=>{let e=0;bd.forEach((a,i)=>{e+=.5*a.m*(a.vx**2+a.vy**2);for(let j=i+1;j<bd.length;j++){const b=bd[j];e-=a.m*b.m/Math.sqrt((a.x-b.x)**2+(a.y-b.y)**2+4e-4)}});return e};
