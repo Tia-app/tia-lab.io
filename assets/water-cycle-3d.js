@@ -53,7 +53,7 @@ function makeScene(root){
  const THREE=window.THREE;if(!THREE){root.innerHTML='<div class="wc-note">کتابخانه سه‌بعدی بارگذاری نشد. اتصال اینترنت را بررسی و صفحه را تازه‌سازی کن.</div>';return null}
  const stage=root.querySelector("#wc-stage"),scene=new THREE.Scene();scene.background=new THREE.Color(0x050c18);
  const camera=new THREE.PerspectiveCamera(38,1,.1,100);camera.position.set(0,.15,8.6);
- const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});
+ let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"})}catch(e){stage.innerHTML='<div class="wc-note">مرورگر یا دستگاه امکان اجرای گرافیک سه‌بعدی را فراهم نکرد. با مرورگر دیگری امتحان کن.</div>';return null}
  renderer.setPixelRatio(Math.min(1.7,window.devicePixelRatio||1));renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.94;stage.appendChild(renderer.domElement);
  scene.add(new THREE.AmbientLight(0x8da9c8,.62));
  const sun=new THREE.DirectionalLight(0xffedce,1.65);sun.position.set(-5,3,6);scene.add(sun);
@@ -105,18 +105,18 @@ function makeScene(root){
  el.addEventListener("pointermove",e=>{if(!state.drag)return;globe.rotation.y+=(e.clientX-state.lastX)*.005;globe.rotation.x+=(e.clientY-state.lastY)*.005;state.lastX=e.clientX;state.lastY=e.clientY});
  el.addEventListener("pointerup",()=>state.drag=false);el.addEventListener("pointercancel",()=>state.drag=false);
  el.addEventListener("wheel",e=>{e.preventDefault();state.zoom=e.deltaY<0},{passive:false});
- return {state,setPhase,reset(){state.zoom=false;globe.rotation.set(0,0,0);},dispose(){state.disposed=true;cancelAnimationFrame(state.raf);ro.disconnect();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m.map)m.map.dispose();m.dispose()})}});renderer.dispose();}};
+ return {state,setPhase,reset(){state.zoom=false;globe.rotation.set(0,0,0);},dispose(){state.disposed=true;cancelAnimationFrame(state.raf);ro.disconnect();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m.map)m.map.dispose();m.dispose()})}});renderer.dispose();renderer.domElement.remove();}};
 }
 function mount(host){
- if(active){active.dispose();active=null}if(!host||host.dataset.wcMounted==="1")return;host.dataset.wcMounted="1";addStyle();
+ if(!host||host.dataset.wcMounted==="1")return;if(active){active.dispose();active=null}host.dataset.wcMounted="1";addStyle();
  host.innerHTML=[
  '<div class="wc-shell"><div class="wc-stage" id="wc-stage">',
  '<div class="wc-hud"><span class="wc-pill">مدل سه‌بعدی چرخه آب</span><span class="wc-pill" id="wc-source-state">در حال دریافت تصویر ماهواره‌ای…</span></div>',
  '<div class="wc-hint">برای چرخاندن زمین، بکش؛ برای بزرگ‌نمایی، از چرخ ماوس استفاده کن</div></div>',
  '<aside class="wc-panel"><div><div class="wc-kicker">WATER CYCLE SIMULATOR</div><h3 id="wc-title">چرخه کامل آب</h3></div>',
  '<p class="wc-description" id="wc-description">'+phases.all.text+'</p>',
- '<div class="wc-phase-list"><button class="wc-phase" data-wc-phase="all" aria-pressed="true">چرخه کامل</button><button class="wc-phase" data-wc-phase="evap" aria-pressed="false">تبخیر</button><button class="wc-phase" data-wc-phase="cond" aria-pressed="false">تراکم ابر</button><button class="wc-phase" data-wc-phase="rain" aria-pressed="false">بارش</button><button class="wc-phase" data-wc-phase="flow" aria-pressed="false">رواناب</button></div>',
- '<div class="wc-controls"><button class="wc-btn primary" id="wc-play">توقف شبیه‌سازی</button><button class="wc-btn" id="wc-zoom">نمای نزدیک</button><button class="wc-btn" id="wc-reset">بازنشانی نما</button></div>',
+ '<div class="wc-phase-list"><button type="button" class="wc-phase" data-wc-phase="all" aria-pressed="true">چرخه کامل</button><button type="button" class="wc-phase" data-wc-phase="evap" aria-pressed="false">تبخیر</button><button type="button" class="wc-phase" data-wc-phase="cond" aria-pressed="false">تراکم ابر</button><button type="button" class="wc-phase" data-wc-phase="rain" aria-pressed="false">بارش</button><button type="button" class="wc-phase" data-wc-phase="flow" aria-pressed="false">رواناب</button></div>',
+ '<div class="wc-controls"><button type="button" class="wc-btn primary" id="wc-play">توقف شبیه‌سازی</button><button type="button" class="wc-btn" id="wc-zoom">نمای نزدیک</button><button type="button" class="wc-btn" id="wc-reset">بازنشانی نما</button></div>',
  '<label class="wc-speed">سرعت چرخه <span id="wc-speed-label">۱×</span><input id="wc-speed" type="range" min=".5" max="2.5" step=".5" value="1"></label>',
  '<div class="wc-stats"><div class="wc-stat"><b>۷۱٪</b><span>پوشیده از آب</span></div><div class="wc-stat"><b>۲٫۵٪</b><span>آب شیرین زمین</span></div></div>',
  '<div class="wc-note">این مدل برای آموزش فرایندهاست؛ محل و شدت بارش، پیش‌بینی واقعی آب‌وهوا نیست.</div>',
