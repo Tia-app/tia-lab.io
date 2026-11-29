@@ -30,10 +30,10 @@ for (const file of pages) {
   if (!canonical || !/^https:\/\//i.test(canonical[1])) issues.push([relative, "missing absolute canonical URL"]);
 }
 
-console.log(\`SEO audit: checked \${pages.length} HTML pages.\`);
+console.log("SEO audit: checked " + pages.length + " HTML pages.");
 if (issues.length) {
-  console.error(\`Found \${issues.length} SEO issue(s):\`);
-  for (const [file, issue] of issues) console.error(\`- \${file}: \${issue}\`);
+  console.error("Found " + issues.length + " SEO issue(s):");
+  for (const [file, issue] of issues) console.error("- " + file + ": " + issue);
   process.exitCode = 1;
 } else {
   console.log("All checked pages have a language, title, description, and absolute canonical URL.");
