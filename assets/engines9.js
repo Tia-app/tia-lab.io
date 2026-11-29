@@ -4,7 +4,7 @@ E["2-3"]=h=>{
 const C=9,N=5,sx=100,sy=95,ox=100,oy=90,W=1000,H=520,n=C*N,nd=(r,c)=>r*C+c,xy=k=>[ox+k%C*sx,oy+Math.floor(k/C)*sy],ek=(a,b)=>a<b?a+"-"+b:b+"-"+a;
 const tools=[["w","سیم"],["b","باتری"],["r","مقاومت"],["l","لامپ"],["s","کلید"],["a","آمپرسنج"],["v","ولت‌سنج"],["e","پاک‌کن"]],DV={b:6,r:10,l:10},PN=["مدار ساده","دو لامپ پشت‌سر هم","دو لامپ موازی","آزمایش قانون اهم"];
 h.innerHTML=`<div class="ctl">${tools.map(([k,l],i)=>Bt("t_"+k,l,i?"ghost":"primary")).join("")}${F("val","مقدار انتخاب‌شده (V یا Ω)",6)}</div><div class="ctl">${PN.map((p,i)=>Bt("p"+i,p,"ghost")).join("")}${Bt("pc","پاک‌کردن همه","ghost")}</div><div class="result" id="co"></div>`;
-const c=cv(h,W,H),x=c.getContext("2d");let ed={},vm=[],tool="w",sel=null,pend=null,cur={},V=new Float64Array(n),ph={},info="";
+const c=cv(h,W,H),x=c.getContext("2d");let ed={},vm=[],tool="w",sel=null,pend=null,cur={},V=new Float64Array(n),ph={},info="";TIA.ckt=()=>({ed,cur,V});
 const put=(a,b,t)=>{const k=ek(a,b);ed[k]={t,a:Math.min(a,b),b:Math.max(a,b),v:DV[t]||0,fa:true,on:true};return k};
 const gOf=e=>e.t==="w"||e.t==="a"?1e3:e.t==="s"?(e.on?1e3:1e-9):1/Math.max(1e-3,e.v);
 const solve=()=>{const G=Array.from({length:n},()=>new Float64Array(n+1));let gnd=-1;const st=(a,b,q)=>{G[a][a]+=q;G[b][b]+=q;G[a][b]-=q;G[b][a]-=q};
