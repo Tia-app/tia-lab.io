@@ -84,9 +84,12 @@ const labs=[
 {name:"زیست‌شناسی",en:"Biology",icon:"<svg class='ic' viewBox='0 0 24 24' width='1em' height='1em' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' style='vertical-align:-.15em'><path d='M9 4h6v5h5v6h-5v5H9v-5H4V9h5z'/></svg>",tone:"#8be26e",desc:"دستگاه عصبی، حس و حرکت؛ مدل‌های سه‌بعدی و شبیه‌ساز",mods:["دستگاه عصبی؛ نقشهٔ تعاملی","مغز سه‌بعدی","بازتاب و نخاع","نورون سه‌بعدی","پتانسیل عمل","سیناپس و ناقل‌های عصبی","حافظه و تغییرپذیری مغز","بیماری‌ها، اعتیاد و محافظت","گیرنده‌ها و اندام‌های حسی","چشم و دیدن","گوش، بویایی و چشایی","اسکلت و استخوان","مفصل و ماهیچه","خلاصه و آزمون"]}
 ];
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const state={view:"home",lab:null,back:"home",history:JSON.parse(localStorage.getItem("tia_hist")||"[]"),favs:JSON.parse(localStorage.getItem("tia_favs")||"[]")};
+function readStore(key,fallback=null){try{const value=localStorage.getItem(key);return value===null?fallback:value}catch{return fallback}}
+function writeStore(key,value){try{localStorage.setItem(key,value);return true}catch{return false}}
+function readStoreArray(key){try{const value=JSON.parse(readStore(key,"[]"));return Array.isArray(value)?value:[]}catch{return []}}
+const state={view:"home",lab:null,back:"home",history:readStoreArray("tia_hist"),favs:readStoreArray("tia_favs")};
 const digits=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[+d]);
-function save(){localStorage.setItem("tia_hist",JSON.stringify(state.history));localStorage.setItem("tia_favs",JSON.stringify(state.favs));}
+function save(){writeStore("tia_hist",JSON.stringify(state.history));writeStore("tia_favs",JSON.stringify(state.favs));}
 function toast(s){let t=$("#toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)}
 function log(s){state.history.unshift({s,t:new Date().toLocaleString("fa-IR")});state.history=state.history.slice(0,80);save();stats();recent()}
 function stats(){$("#activityN").textContent=digits(state.history.length);$("#favN").textContent=digits(state.favs.length)}
@@ -102,7 +105,7 @@ function canvas(id="plot",h=300){return `<div class="canvaswrap"><canvas id="${i
 function toolShell(l,i,body){return `<div class="tool"><div class="kicker">${l.en.toUpperCase()} / MODULE ${String(i+1).padStart(2,"0")}</div><h1>${l.mods[i]}</h1><p>${toolDescription(l,i)}</p>${body}</div>`}
 function toolDescription(l,i){return ["پارامترها را تغییر بده و نتیجه را بررسی کن. محاسبات در مرورگر انجام می‌شود.","مقادیر ورودی را وارد کن؛ نتیجه بر اساس همان داده‌ها نمایش داده می‌شود."][i%2]}
 function openModule(li,mi){state.back="detail";$("#toolBack").onclick=()=>show("detail",labs[li].name);let body=moduleBody(li,mi);$("#toolContent").innerHTML=toolShell(labs[li],mi,body);show("tool",labs[li].mods[mi]);wireModule(li,mi);log(labs[li].name+" / "+labs[li].mods[mi])}
-function openQuick(id){state.back=state.view;$("#toolBack").onclick=()=>show(state.back);let map={calculator:[0,6],prime:[0,2],converter:[3,2],graph:[0,8]};let [li,mi]=map[id];openModule(li,mi);state.back=state.view==="tool"?"home":state.back}
+function openQuick(id){let map={calculator:[0,6],prime:[0,2],converter:[3,2],graph:[0,8]};if(!map[id])return;state.back=state.view;$("#toolBack").onclick=()=>show(state.back);let [li,mi]=map[id];openModule(li,mi);state.back=state.view==="tool"?"home":state.back}
 function moduleBody(li,mi){
  let body="";
  if(li===0){
@@ -311,12 +314,25 @@ function renderFavs(){let el=$("#favorites");el.innerHTML=state.favs.map(k=>{let
 function recent(){$("#recent").innerHTML=state.history.slice(0,4).map(x=>`<div>${escapeHtml(x.s)} <small style="color:#71809a"> · ${x.t}</small></div>`).join("")||"هنوز فعالیتی ثبت نشده است."}
 function renderHistory(){$("#history").innerHTML=state.history.map(x=>`<div class="historyrow"><span>${escapeHtml(x.s)}</span><small>${x.t}</small></div>`).join("")||'<div class="empty">هنوز فعالیتی ثبت نشده است.</div>'}
 function filterLabs(q){let term=q.toLowerCase(),ids=[];labs.forEach((l,i)=>{if((l.name+l.en+l.desc+l.mods.join("")).toLowerCase().includes(term))ids.push(i)});$("#allCards").innerHTML=ids.map(i=>card(labs[i],i)).join("")||'<div class="empty">موردی پیدا نشد.</div>';bindCards();$("#labCount").textContent=digits(ids.length)+" آزمایشگاه"}
+document.addEventListener("click",e=>{
+ const target=e.target instanceof Element?e.target:null;
+ if(!target)return;
+ const viewButton=target.closest("[data-view]");
+ if(viewButton){const v=viewButton.dataset.view;if(document.getElementById("view-"+v)){e.preventDefault();e.stopImmediatePropagation();show(v);if(v==="history")renderHistory();if(v==="favorites")renderFavs()}return}
+ const quickButton=target.closest("[data-quick]");
+ if(quickButton){e.preventDefault();e.stopImmediatePropagation();openQuick(quickButton.dataset.quick);return}
+ const labCard=target.closest("[data-lab]");
+ if(labCard){const i=Number(labCard.dataset.lab);if(Number.isInteger(i)&&labs[i]){e.preventDefault();e.stopImmediatePropagation();openLab(i)}return}
+ const moduleButton=target.closest("[data-module]");
+ if(moduleButton){const i=Number(moduleButton.dataset.module);if(Number.isInteger(state.lab)&&labs[state.lab]&&Number.isInteger(i)&&labs[state.lab].mods[i]){e.preventDefault();e.stopImmediatePropagation();openModule(state.lab,i)}return}
+ const favoriteButton=target.closest("[data-fav]");
+ if(favoriteButton){const parts=favoriteButton.dataset.fav.split("-").map(Number);const li=parts[0],mi=parts[1];if(labs[li]&&labs[li].mods[mi]){e.preventDefault();e.stopImmediatePropagation();openModule(li,mi)}return}
+},true);
 drawCards();stats();recent();renderFavs();
-document.addEventListener("click",e=>{const viewButton=e.target.closest("[data-view]");if(viewButton){const v=viewButton.dataset.view;if(!document.getElementById("view-"+v))return;e.preventDefault();e.stopImmediatePropagation();show(v);if(v==="history")renderHistory();if(v==="favorites")renderFavs();return}const quickButton=e.target.closest("[data-quick]");if(quickButton){e.preventDefault();e.stopImmediatePropagation();openQuick(quickButton.dataset.quick)}},true);
 $("#labFilter").oninput=e=>filterLabs(e.target.value);
 $("#globalSearch").onkeydown=e=>{if(e.key==="Enter"){let q=e.target.value.trim().toLowerCase();if(!q)return;let found=[];labs.forEach((l,i)=>l.mods.forEach((m,j)=>{if(m.toLowerCase().includes(q)||l.name.toLowerCase().includes(q))found.push([i,j])}));if(found.length===1)openModule(...found[0]);else{show("labs","نتایج جست‌وجو");$("#labFilter").value=e.target.value;filterLabs(e.target.value)}}};
-$("#theme").onclick=()=>{document.body.classList.toggle("light");localStorage.setItem("tia_theme",document.body.classList.contains("light")?"light":"dark")};
-if(localStorage.getItem("tia_theme")==="light")document.body.classList.add("light");
+$("#theme").onclick=()=>{document.body.classList.toggle("light");writeStore("tia_theme",document.body.classList.contains("light")?"light":"dark")};
+if(readStore("tia_theme")==="light")document.body.classList.add("light");
 $("#hamb").onclick=()=>$("#side").classList.toggle("open");
 $("#full").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
 document.addEventListener("keydown",e=>{if(e.key==="/"&&!["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){e.preventDefault();$("#globalSearch").focus()}if(e.key==="Escape")$("#side").classList.remove("open")});
