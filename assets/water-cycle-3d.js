@@ -85,14 +85,14 @@ function makeScene(root){
  const state={phase:"all",playing:true,speed:1,zoom:false,drag:false,lastX:0,lastY:0,elapsed:0,phaseTime:0,disposed:false};
  function resize(){const w=Math.max(320,stage.clientWidth),h=Math.max(300,stage.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
  const ro=new ResizeObserver(resize);ro.observe(stage);resize();
- function setPhase(p){state.phase=p;if(p==="all")autoPhase="evap";else autoPhase=p;root.querySelectorAll("[data-wc-phase]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.wcPhase===p)));root.querySelector("#wc-title").textContent=phases[p].title;root.querySelector("#wc-description").textContent=phases[p].text}
+ function setPhase(p){state.phase=p;state.phaseTime=0;if(p==="all")autoPhase="evap";else autoPhase=p;root.querySelectorAll("[data-wc-phase]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.wcPhase===p)));root.querySelector("#wc-title").textContent=phases[p].title;root.querySelector("#wc-description").textContent=phases[p].text}
  let autoPhase="evap";const clock=new THREE.Clock();
  function animate(){
-  if(state.disposed)return;requestAnimationFrame(animate);const dt=Math.min(.04,clock.getDelta())*state.speed;
+  if(state.disposed)return;state.raf=requestAnimationFrame(animate);const dt=Math.min(.04,clock.getDelta())*state.speed;
   if(state.playing){state.elapsed+=dt;state.phaseTime+=dt;if(state.phase==="all"&&state.phaseTime>6){state.phaseTime=0;const seq=["evap","cond","rain","flow"];autoPhase=seq[(seq.indexOf(autoPhase)+1)%seq.length];root.querySelector("#wc-title").textContent=phases[autoPhase].title;root.querySelector("#wc-description").textContent=phases[autoPhase].text}}
   globe.rotation.y+=dt*.035;clouds.rotation.y+=dt*.052;clouds.rotation.x=Math.sin(state.elapsed*.12)*.018;stars.rotation.y+=dt*.002;
   const phase=state.phase==="all"?autoPhase:state.phase,rainOn=phase==="rain",vaporOn=phase==="evap",cloudOn=phase==="cond",flowOn=phase==="flow";
-  rain.visible=rainOn;cloudPatch.visible=rainOn||cloudOn;vapor.visible=vaporOn;river.visible=flowOn;cloudMat.opacity=cloudOn?.68:rainOn?.62:.34;
+  rain.visible=rainOn;cloudPatch.visible=rainOn||cloudOn;vapor.visible=vaporOn;river.visible=flowOn;cloudMat.opacity=cloudOn ? .68 : rainOn ? .62 : .34;
   const rp=rainGeo.attributes.position.array;
   for(let i=0;i<rainCount;i++){const k=i*6;rp[k+1]-=rainVelocity[i]*dt;rp[k+4]-=rainVelocity[i]*dt;if(rp[k+1]<2.08){const x=(Math.random()-.5)*1.45,z=.6+(Math.random()-.5)*.9,y=2.9+Math.random()*.8;rp[k]=x;rp[k+1]=y;rp[k+2]=z;rp[k+3]=x-.018;rp[k+4]=y-.12;rp[k+5]=z}}
   rainGeo.attributes.position.needsUpdate=true;
@@ -105,10 +105,10 @@ function makeScene(root){
  el.addEventListener("pointermove",e=>{if(!state.drag)return;globe.rotation.y+=(e.clientX-state.lastX)*.005;globe.rotation.x+=(e.clientY-state.lastY)*.005;state.lastX=e.clientX;state.lastY=e.clientY});
  el.addEventListener("pointerup",()=>state.drag=false);el.addEventListener("pointercancel",()=>state.drag=false);
  el.addEventListener("wheel",e=>{e.preventDefault();state.zoom=e.deltaY<0},{passive:false});
- return {state,setPhase,reset(){state.zoom=false;globe.rotation.set(0,0,0);}};
+ return {state,setPhase,reset(){state.zoom=false;globe.rotation.set(0,0,0);},dispose(){state.disposed=true;cancelAnimationFrame(state.raf);ro.disconnect();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m.map)m.map.dispose();m.dispose()})}});renderer.dispose();}};
 }
 function mount(host){
- if(!host||host.dataset.wcMounted==="1")return;host.dataset.wcMounted="1";addStyle();
+ if(active){active.dispose();active=null}if(!host||host.dataset.wcMounted==="1")return;host.dataset.wcMounted="1";addStyle();
  host.innerHTML=[
  '<div class="wc-shell"><div class="wc-stage" id="wc-stage">',
  '<div class="wc-hud"><span class="wc-pill">مدل سه‌بعدی چرخه آب</span><span class="wc-pill" id="wc-source-state">در حال دریافت تصویر ماهواره‌ای…</span></div>',
@@ -122,12 +122,13 @@ function mount(host){
  '<div class="wc-note">این مدل برای آموزش فرایندهاست؛ محل و شدت بارش، پیش‌بینی واقعی آب‌وهوا نیست.</div>',
  '<div class="wc-credit">تصویر پایهٔ سطح زمین: NASA Blue Marble: Next Generation، ترکیب ماهواره‌ای ژانویه ۲۰۰۴. <a href="'+NASA_PAGE+'" target="_blank" rel="noopener">مشاهده منبع و توضیحات NASA</a></div></aside></div>'
  ].join("");
- const scene=makeScene(host);if(!scene)return;
+ const scene=makeScene(host);if(!scene)return;active=scene;
  host.querySelectorAll("[data-wc-phase]").forEach(b=>b.addEventListener("click",()=>scene.setPhase(b.dataset.wcPhase)));
  host.querySelector("#wc-play").addEventListener("click",e=>{scene.state.playing=!scene.state.playing;e.currentTarget.textContent=scene.state.playing?"توقف شبیه‌سازی":"ادامه شبیه‌سازی"});
  host.querySelector("#wc-zoom").addEventListener("click",e=>{scene.state.zoom=!scene.state.zoom;e.currentTarget.textContent=scene.state.zoom?"بازگشت به نمای دور":"نمای نزدیک"});
  host.querySelector("#wc-reset").addEventListener("click",()=>{scene.reset();host.querySelector("#wc-zoom").textContent="نمای نزدیک";});
  host.querySelector("#wc-speed").addEventListener("input",e=>{scene.state.speed=Number(e.target.value);host.querySelector("#wc-speed-label").textContent=scene.state.speed.toLocaleString("fa-IR")+"×"});
 }
-window.TIA_WATER_CYCLE={mount:mount};
+function destroy(){if(active){active.dispose();active=null}}
+window.TIA_WATER_CYCLE={mount:mount,destroy:destroy};
 })();
