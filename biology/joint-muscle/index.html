@@ -85,25 +85,27 @@ const labs=[
 {name:"دانشنامه",en:"Encyclopedia",icon:"<svg class='ic' viewBox='0 0 24 24' width='1em' height='1em' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' style='vertical-align:-.15em'><path d='M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11'/></svg>",tone:"#c49aff",desc:"یادداشت‌های کوتاه و مرجع‌های علمی",mods:["دانشمندان و دستاوردها","گاه‌شمار علم","فرمول‌های ریاضی","مفاهیم ریاضی","مفاهیم فیزیک","مبانی هوش مصنوعی","واژه‌های اخترشناسی","فناوری‌های نو","کشفیات مهم","واژه‌نامه علمی"]},
 {name:"زیست‌شناسی",en:"Biology",icon:"<svg class='ic' viewBox='0 0 24 24' width='1em' height='1em' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' style='vertical-align:-.15em'><path d='M9 4h6v5h5v6h-5v5H9v-5H4V9h5z'/></svg>",tone:"#8be26e",desc:"دستگاه عصبی، حس و حرکت؛ مدل‌های سه‌بعدی و شبیه‌ساز",mods:["دستگاه عصبی؛ نقشهٔ تعاملی","مغز سه‌بعدی","بازتاب و نخاع","نورون سه‌بعدی","پتانسیل عمل","سیناپس و ناقل‌های عصبی","حافظه و تغییرپذیری مغز","بیماری‌ها، اعتیاد و محافظت","گیرنده‌ها و اندام‌های حسی","چشم و دیدن","گوش، بویایی و چشایی","اسکلت و استخوان","مفصل و ماهیچه","خلاصه و آزمون"]}
 ];
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const state={view:"home",lab:null,back:"home",history:JSON.parse(localStorage.getItem("tia_hist")||"[]"),favs:JSON.parse(localStorage.getItem("tia_favs")||"[]")};
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+function readStore(key,fallback){try{const raw=localStorage.getItem(key);if(raw===null)return fallback;const value=JSON.parse(raw);return Array.isArray(fallback)&&!Array.isArray(value)?fallback:value}catch(e){return fallback}}
+function writeStore(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch(e){return false}}
+const state={view:"home",lab:null,back:"home",history:readStore("tia_hist",[]),favs:readStore("tia_favs",[])};
 const digits=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[+d]);
-function save(){localStorage.setItem("tia_hist",JSON.stringify(state.history));localStorage.setItem("tia_favs",JSON.stringify(state.favs));}
+function save(){writeStore("tia_hist",state.history);writeStore("tia_favs",state.favs);}
 function toast(s){let t=$("#toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)}
 function log(s){state.history.unshift({s,t:new Date().toLocaleString("fa-IR")});state.history=state.history.slice(0,80);save();stats();recent()}
 function stats(){$("#activityN").textContent=digits(state.history.length);$("#favN").textContent=digits(state.favs.length)}
 function card(l,i){return `<article class="lab" style="--tone:${l.tone}" data-lab="${i}"><div class="labtop"><span class="labicon">${l.icon}</span><span class="labnum">LAB / ${String(i+1).padStart(2,"0")}</span></div><h3>${l.name}</h3><p>${l.desc}</p><div class="labfoot"><span>${digits(l.mods.length)} بخش</span><b>←</b></div></article>`}
 function drawCards(){let c=labs.map(card).join("");$("#homeCards").innerHTML=c;$("#allCards").innerHTML=c;bindCards()}
-function bindCards(){$$("[data-lab]").forEach(e=>e.onclick=()=>openLab(+e.dataset.lab))}
-function show(v,title){$$(".view").forEach(x=>x.classList.remove("active"));$("#view-"+v).classList.add("active");state.view=v;$("#crumb").textContent=title||({home:"نمای کلی",labs:"آزمایشگاه‌ها",favorites:"نشان‌شده‌ها",history:"سابقه فعالیت"}[v]||"ابزار");$$(".nav[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===v));$("#side").classList.remove("open");scrollTo({top:0,behavior:"smooth"})}
-function openLab(i){state.lab=i;let l=labs[i];$("#detail").innerHTML=`<div class="detailhead" style="border-color:${l.tone}55"><div class="kicker">${l.en.toUpperCase()} / LAB ${String(i+1).padStart(2,"0")}</div><h1>${l.icon} ${l.name}</h1><p>${l.desc}</p></div><div class="modules">${l.mods.map((m,j)=>`<button class="module" data-module="${j}"><span class="num">${digits(j+1)}</span><span><b>${m}</b><small>ابزار و محاسبه تعاملی</small></span><em>←</em></button>`).join("")}</div>`;$$("[data-module]").forEach(b=>b.onclick=()=>openModule(i,+b.dataset.module));show("detail",l.name)}
+function bindCards(){}
+function show(v,title){if(v!=="tool"&&window.TIA_WATER_CYCLE)window.TIA_WATER_CYCLE.destroy();document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));const target=document.getElementById("view-"+v);if(!target)return;target.classList.add("active");state.view=v;$("#crumb").textContent=title||({home:"نمای کلی",labs:"آزمایشگاه‌ها",favorites:"نشان‌شده‌ها",history:"سابقه فعالیت"}[v]||"ابزار");document.querySelectorAll(".nav[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===v));$("#side").classList.remove("open");window.scrollTo({top:0,behavior:"smooth"})}
+function openLab(i){state.lab=i;let l=labs[i];$("#detail").innerHTML=`<div class="detailhead" style="border-color:${l.tone}55"><div class="kicker">${l.en.toUpperCase()} / LAB ${String(i+1).padStart(2,"0")}</div><h1>${l.icon} ${l.name}</h1><p>${l.desc}</p></div><div class="modules">${l.mods.map((m,j)=>`<button class="module" data-module="${j}"><span class="num">${digits(j+1)}</span><span><b>${m}</b><small>ابزار و محاسبه تعاملی</small></span><em>←</em></button>`).join("")}</div>`;show("detail",l.name)}
 function field(label,id,value,type="text",placeholder=""){return `<div class="field"><label>${label}</label><input id="${id}" type="${type}" value="${value}" placeholder="${placeholder}"></div>`}
 function result(id="result",txt="نتیجه در این قسمت نمایش داده می‌شود."){return `<div class="result" id="${id}">${txt}</div>`}
 function btn(id,label="محاسبه"){return `<div class="toolbuttons"><button class="btn primary" id="${id}">${label}</button></div>`}
 function canvas(id="plot",h=300){return `<div class="canvaswrap"><canvas id="${id}" width="900" height="${h}"></canvas></div>`}
 function toolShell(l,i,body){return `<div class="tool"><div class="kicker">${l.en.toUpperCase()} / MODULE ${String(i+1).padStart(2,"0")}</div><h1>${l.mods[i]}</h1><p>${toolDescription(l,i)}</p>${body}</div>`}
 function toolDescription(l,i){return ["پارامترها را تغییر بده و نتیجه را بررسی کن. محاسبات در مرورگر انجام می‌شود.","مقادیر ورودی را وارد کن؛ نتیجه بر اساس همان داده‌ها نمایش داده می‌شود."][i%2]}
-function openModule(li,mi){state.back="detail";$("#toolBack").onclick=()=>show("detail",labs[li].name);let body=moduleBody(li,mi);$("#toolContent").innerHTML=toolShell(labs[li],mi,body);show("tool",labs[li].mods[mi]);wireModule(li,mi);log(labs[li].name+" / "+labs[li].mods[mi])}
+function openModule(li,mi){if(!(li===6&&mi===5)&&window.TIA_WATER_CYCLE)window.TIA_WATER_CYCLE.destroy();state.back="detail";$("#toolBack").onclick=()=>show("detail",labs[li].name);let body=moduleBody(li,mi);$("#toolContent").innerHTML=toolShell(labs[li],mi,body);show("tool",labs[li].mods[mi]);wireModule(li,mi);log(labs[li].name+" / "+labs[li].mods[mi])}
 function openQuick(id){state.back=state.view;$("#toolBack").onclick=()=>show(state.back);let map={calculator:[0,6],prime:[0,2],converter:[3,2],graph:[0,8]};let [li,mi]=map[id];openModule(li,mi);state.back=state.view==="tool"?"home":state.back}
 function moduleBody(li,mi){
  let body="";
@@ -174,6 +176,7 @@ function moduleBody(li,mi){
   if(mi===8)body=field("مجموعه اول","a","2,4,6,8")+field("مجموعه دوم","b","3,4,7,8")+btn("run","مقایسه مجموعه‌ها")+result();
   if(mi===9)body=field("داده‌ها","data","10,12,14,16,18,20")+field("طول پنجره","k",3,"number")+btn("run","محاسبه میانگین متحرک")+result();
  }else if(li===6){
+  if(mi===5)body=`<div id="water-cycle-app"></div><div class="subtle">مدل سه‌بعدی تعاملی تبخیر، میعان، بارش و بازگشت آب به زمین.</div>`;
   if(mi===0)body=field("جرم زمین (kg)","m",5.972e24,"number")+field("شعاع زمین (km)","r",6371,"number")+btn("run","محاسبه داده‌های پایه")+result();
   if(mi===1)body=field("عرض جغرافیایی اول","lat1",35.7,"number")+field("طول جغرافیایی اول","lon1",51.4,"number")+field("عرض جغرافیایی دوم","lat2",36.3,"number")+field("طول جغرافیایی دوم","lon2",59.6,"number")+btn("run","محاسبه فاصله")+result();
   if(mi===2)body=field("عرض جغرافیایی","lat",35.7,"number")+field("طول جغرافیایی","lon",51.4,"number")+btn("run","بررسی مختصات")+result();
@@ -208,6 +211,7 @@ function arr(id){return ($("#"+id).value||"").split(/[,\s]+/).map(Number).filter
 function out(s){$("#result").innerHTML=s}
 function drawLine(canvasId,fn,xmin=-10,xmax=10,ymin=-10,ymax=10){let c=$("#"+canvasId);if(!c)return;let ctx=c.getContext("2d"),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle="#273650";ctx.lineWidth=1;for(let i=0;i<=10;i++){let x=i*w/10,y=i*h/10;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}ctx.strokeStyle="#7184a4";ctx.beginPath();let zy=h-(0-ymin)/(ymax-ymin)*h,zx=(0-xmin)/(xmax-xmin)*w;ctx.moveTo(0,zy);ctx.lineTo(w,zy);ctx.moveTo(zx,0);ctx.lineTo(zx,h);ctx.stroke();ctx.strokeStyle="#a99aff";ctx.lineWidth=2.5;ctx.beginPath();let started=false;for(let px=0;px<w;px++){let x=xmin+px/w*(xmax-xmin),y;try{y=fn(x)}catch{started=false;continue}let py=h-(y-ymin)/(ymax-ymin)*h;if(!Number.isFinite(py)||py< -h||py>2*h){started=false;continue}if(!started){ctx.moveTo(px,py);started=true}else ctx.lineTo(px,py)}ctx.stroke()}
 function wireModule(li,mi){
+ if(li===6&&mi===5){if(window.TIA_WATER_CYCLE)window.TIA_WATER_CYCLE.mount($("#water-cycle-app"));else $("#water-cycle-app").textContent="ماژول سه‌بعدی بارگذاری نشد؛ صفحه را تازه‌سازی کن.";return}
  const run=$("#run");if(run)run.onclick=()=>{
   try{
    if(li===0){
@@ -309,17 +313,22 @@ function corr(a,b){if(a.length!==b.length||!a.length)throw Error("دو مجمو�
 function regression(x,y){if(x.length!==y.length||x.length<2)throw Error("حداقل دو جفت داده لازم است.");let mx=x.reduce((a,b)=>a+b,0)/x.length,my=y.reduce((a,b)=>a+b,0)/y.length,m=x.reduce((s,v,i)=>s+(v-mx)*(y[i]-my),0)/x.reduce((s,v)=>s+(v-mx)**2,0);return {m,b:my-m*mx}}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function toggleFav(key){if(state.favs.includes(key))state.favs=state.favs.filter(x=>x!==key);else state.favs.push(key);save();stats();renderFavs();toast("فهرست نشان‌شده‌ها به‌روز شد.")}
-function renderFavs(){let el=$("#favorites");el.innerHTML=state.favs.map(k=>{let [l,m]=k.split("-").map(Number);return `<button class="module" data-fav="${k}"><span class="num">${labs[l].icon}</span><span><b>${labs[l].mods[m]}</b><small>${labs[l].name}</small></span><em>←</em></button>`}).join("")||'<div class="empty">هنوز بخشی نشان نشده است.</div>';$$("[data-fav]").forEach(b=>b.onclick=()=>{let [l,m]=b.dataset.fav.split("-").map(Number);openModule(l,m)})}
+function renderFavs(){let el=$("#favorites");el.innerHTML=state.favs.map(k=>{let [l,m]=k.split("-").map(Number);return `<button class="module" data-fav="${k}"><span class="num">${labs[l].icon}</span><span><b>${labs[l].mods[m]}</b><small>${labs[l].name}</small></span><em>←</em></button>`}).join("")||'<div class="empty">هنوز بخشی نشان نشده است.</div>';}
 function recent(){$("#recent").innerHTML=state.history.slice(0,4).map(x=>`<div>${escapeHtml(x.s)} <small style="color:#71809a"> · ${x.t}</small></div>`).join("")||"هنوز فعالیتی ثبت نشده است."}
 function renderHistory(){$("#history").innerHTML=state.history.map(x=>`<div class="historyrow"><span>${escapeHtml(x.s)}</span><small>${x.t}</small></div>`).join("")||'<div class="empty">هنوز فعالیتی ثبت نشده است.</div>'}
 function filterLabs(q){let term=q.toLowerCase(),ids=[];labs.forEach((l,i)=>{if((l.name+l.en+l.desc+l.mods.join("")).toLowerCase().includes(term))ids.push(i)});$("#allCards").innerHTML=ids.map(i=>card(labs[i],i)).join("")||'<div class="empty">موردی پیدا نشد.</div>';bindCards();$("#labCount").textContent=digits(ids.length)+" آزمایشگاه"}
 drawCards();stats();recent();renderFavs();
-$$("[data-view]").forEach(b=>b.onclick=()=>{let v=b.dataset.view;show(v);if(v==="history")renderHistory();if(v==="favorites")renderFavs()});
-$$("[data-quick]").forEach(b=>b.onclick=()=>openQuick(b.dataset.quick));
+document.addEventListener("click",e=>{const el=e.target.closest("[data-view],[data-quick],[data-lab],[data-module],[data-fav]");if(!el)return;
+ if(el.matches("[data-view]")){e.preventDefault();const v=el.dataset.view;show(v);if(v==="history")renderHistory();if(v==="favorites")renderFavs();return}
+ if(el.matches("[data-quick]")){e.preventDefault();openQuick(el.dataset.quick);return}
+ if(el.matches("[data-lab]")){e.preventDefault();openLab(Number(el.dataset.lab));return}
+ if(el.matches("[data-module]")){e.preventDefault();openModule(state.lab,Number(el.dataset.module));return}
+ if(el.matches("[data-fav]")){e.preventDefault();const pair=el.dataset.fav.split("-").map(Number);if(pair.length===2&&labs[pair[0]]&&labs[pair[0]].mods[pair[1]])openModule(pair[0],pair[1]);}
+},true);
 $("#labFilter").oninput=e=>filterLabs(e.target.value);
 $("#globalSearch").onkeydown=e=>{if(e.key==="Enter"){let q=e.target.value.trim().toLowerCase();if(!q)return;let found=[];labs.forEach((l,i)=>l.mods.forEach((m,j)=>{if(m.toLowerCase().includes(q)||l.name.toLowerCase().includes(q))found.push([i,j])}));if(found.length===1)openModule(...found[0]);else{show("labs","نتایج جست‌وجو");$("#labFilter").value=e.target.value;filterLabs(e.target.value)}}};
-$("#theme").onclick=()=>{document.body.classList.toggle("light");localStorage.setItem("tia_theme",document.body.classList.contains("light")?"light":"dark")};
-if(localStorage.getItem("tia_theme")==="light")document.body.classList.add("light");
+$("#theme").onclick=()=>{document.body.classList.toggle("light");try{localStorage.setItem("tia_theme",document.body.classList.contains("light")?"light":"dark")}catch(e){}};
+try{if(localStorage.getItem("tia_theme")==="light")document.body.classList.add("light")}catch(e){};
 $("#hamb").onclick=()=>$("#side").classList.toggle("open");
 $("#full").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
 document.addEventListener("keydown",e=>{if(e.key==="/"&&!["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){e.preventDefault();$("#globalSearch").focus()}if(e.key==="Escape")$("#side").classList.remove("open")});
@@ -338,9 +347,10 @@ document.addEventListener("keydown",e=>{if(e.key==="/"&&!["INPUT","TEXTAREA"].in
 <script src="assets/people.js?v=9"></script>
 <script src="assets/about.js?v=9"></script>
 <script src="assets/scene3d.js?v=9"></script>
-<script src="assets/scene3d2.js?v=9"></script>
+<script src="assets/scene3d2.js?v=10"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" crossorigin="anonymous"></script>
-<script src="assets/scene3d3.js?v=9"></script>
+<script src="assets/scene3d3.js?v=10"></script>
+<script src="assets/water-cycle-3d.js?v=1"></script>
 <script src="assets/bio-core.js?v=9"></script>
 <script src="assets/bio1.js?v=9"></script>
 <script src="assets/bio2.js?v=9"></script>
@@ -348,4 +358,5 @@ document.addEventListener("keydown",e=>{if(e.key==="/"&&!["INPUT","TEXTAREA"].in
 <script src="assets/bio4.js?v=9"></script>
 <script src="assets/engines6.js?v=9"></script>
 <script src="assets/fx.js?v=9"></script>
+<script>if(window.TIA_START){try{window.TIA_START.length===1?openLab(window.TIA_START[0]):openModule(window.TIA_START[0],window.TIA_START[1])}catch(e){console.error("TIA_START",e)}}</script>
 </body></html>
