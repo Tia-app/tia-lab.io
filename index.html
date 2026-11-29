@@ -93,15 +93,15 @@ function stats(){$("#activityN").textContent=digits(state.history.length);$("#fa
 function card(l,i){return `<article class="lab" style="--tone:${l.tone}" data-lab="${i}"><div class="labtop"><span class="labicon">${l.icon}</span><span class="labnum">LAB / ${String(i+1).padStart(2,"0")}</span></div><h3>${l.name}</h3><p>${l.desc}</p><div class="labfoot"><span>${digits(l.mods.length)} بخش</span><b>←</b></div></article>`}
 function drawCards(){let c=labs.map(card).join("");$("#homeCards").innerHTML=c;$("#allCards").innerHTML=c;bindCards()}
 function bindCards(){$$("[data-lab]").forEach(e=>e.onclick=()=>openLab(+e.dataset.lab))}
-function show(v,title){$$(".view").forEach(x=>x.classList.remove("active"));$("#view-"+v).classList.add("active");state.view=v;$("#crumb").textContent=title||({home:"نمای کلی",labs:"آزمایشگاه‌ها",favorites:"نشان‌شده‌ها",history:"سابقه فعالیت"}[v]||"ابزار");$$(".nav[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===v));$("#side").classList.remove("open");scrollTo({top:0,behavior:"smooth"})}
+function show(v,title){if(v!=="tool"&&window.TIA_WATER_CYCLE)window.TIA_WATER_CYCLE.destroy();$(".view").forEach(x=>x.classList.remove("active"));$("#view-"+v).classList.add("active");state.view=v;$("#crumb").textContent=title||({home:"نمای کلی",labs:"آزمایشگاه‌ها",favorites:"نشان‌شده‌ها",history:"سابقه فعالیت"}[v]||"ابزار");$$(".nav[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===v));$("#side").classList.remove("open");scrollTo({top:0,behavior:"smooth"})}
 function openLab(i){state.lab=i;let l=labs[i];$("#detail").innerHTML=`<div class="detailhead" style="border-color:${l.tone}55"><div class="kicker">${l.en.toUpperCase()} / LAB ${String(i+1).padStart(2,"0")}</div><h1>${l.icon} ${l.name}</h1><p>${l.desc}</p></div><div class="modules">${l.mods.map((m,j)=>`<button class="module" data-module="${j}"><span class="num">${digits(j+1)}</span><span><b>${m}</b><small>ابزار و محاسبه تعاملی</small></span><em>←</em></button>`).join("")}</div>`;$$("[data-module]").forEach(b=>b.onclick=()=>openModule(i,+b.dataset.module));show("detail",l.name)}
 function field(label,id,value,type="text",placeholder=""){return `<div class="field"><label>${label}</label><input id="${id}" type="${type}" value="${value}" placeholder="${placeholder}"></div>`}
 function result(id="result",txt="نتیجه در این قسمت نمایش داده می‌شود."){return `<div class="result" id="${id}">${txt}</div>`}
 function btn(id,label="محاسبه"){return `<div class="toolbuttons"><button class="btn primary" id="${id}">${label}</button></div>`}
 function canvas(id="plot",h=300){return `<div class="canvaswrap"><canvas id="${id}" width="900" height="${h}"></canvas></div>`}
 function toolShell(l,i,body){return `<div class="tool"><div class="kicker">${l.en.toUpperCase()} / MODULE ${String(i+1).padStart(2,"0")}</div><h1>${l.mods[i]}</h1><p>${toolDescription(l,i)}</p>${body}</div>`}
-function toolDescription(l,i){return ["پارامترها را تغییر بده و نتیجه را بررسی کن. محاسبات در مرورگر انجام می‌شود.","مقادیر ورودی را وارد کن؛ نتیجه بر اساس همان داده‌ها نمایش داده می‌شود."][i%2]}
-function openModule(li,mi){state.back="detail";$("#toolBack").onclick=()=>show("detail",labs[li].name);let body=moduleBody(li,mi);$("#toolContent").innerHTML=toolShell(labs[li],mi,body);show("tool",labs[li].mods[mi]);wireModule(li,mi);log(labs[li].name+" / "+labs[li].mods[mi])}
+function toolDescription(l,i){if(l.name==="زمین"&&i===5)return "چرخه آب را روی کره‌ای با تصویر ماهواره‌ای واقعی و فرایندهای متحرک بررسی کن.";return ["پارامترها را تغییر بده و نتیجه را بررسی کن. محاسبات در مرورگر انجام می‌شود.","مقادیر ورودی را وارد کن؛ نتیجه بر اساس همان داده‌ها نمایش داده می‌شود."][i%2]}
+function openModule(li,mi){if(!(li===6&&mi===5)&&window.TIA_WATER_CYCLE)window.TIA_WATER_CYCLE.destroy();state.back="detail";$("#toolBack").onclick=()=>show("detail",labs[li].name);let body=moduleBody(li,mi);$("#toolContent").innerHTML=toolShell(labs[li],mi,body);show("tool",labs[li].mods[mi]);wireModule(li,mi);log(labs[li].name+" / "+labs[li].mods[mi])}
 function openQuick(id){state.back=state.view;$("#toolBack").onclick=()=>show(state.back);let map={calculator:[0,6],prime:[0,2],converter:[3,2],graph:[0,8]};let [li,mi]=map[id];openModule(li,mi);state.back=state.view==="tool"?"home":state.back}
 function moduleBody(li,mi){
  let body="";
@@ -177,7 +177,7 @@ function moduleBody(li,mi){
   if(mi===2)body=field("عرض جغرافیایی","lat",35.7,"number")+field("طول جغرافیایی","lon",51.4,"number")+btn("run","بررسی مختصات")+result();
   if(mi===3)body=field("فاصله روی نقشه (cm)","d",5,"number")+field("مقیاس (مثلاً ۱:۱۰۰۰۰)","scale",10000,"number")+btn("run","محاسبه فاصله واقعی")+result();
   if(mi===4)body=field("دامنه موج ثبت‌شده","a",5,"number")+btn("run","نمایش رابطه بزرگی")+result();
-  if(mi===5)body=field("حجم تبخیر (km³)","v",100,"number")+field("زمان (روز)","t",30,"number")+btn("run","میانگین چرخه")+result();
+  if(mi===5)body=`<div id="water-cycle-app"></div><div class="subtle">نمای سه‌بعدی با تصویر ماهواره‌ای واقعی زمین و فرایندهای آموزشی متحرک.</div>`;
   if(mi===6)body=field("دمای هوا (°C)","t",30,"number")+field("رطوبت نسبی (%)","rh",60,"number")+btn("run","برآورد شاخص گرما")+result();
   if(mi===7)body=field("عمق (m)","h",10,"number")+btn("run","محاسبه فشار آب")+result();
   if(mi===8)body=field("مقدار","v",100,"number")+field("واحد","unit","km")+btn("run","تبدیل واحد")+result();
@@ -206,6 +206,7 @@ function arr(id){return ($("#"+id).value||"").split(/[,\s]+/).map(Number).filter
 function out(s){$("#result").innerHTML=s}
 function drawLine(canvasId,fn,xmin=-10,xmax=10,ymin=-10,ymax=10){let c=$("#"+canvasId);if(!c)return;let ctx=c.getContext("2d"),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle="#273650";ctx.lineWidth=1;for(let i=0;i<=10;i++){let x=i*w/10,y=i*h/10;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}ctx.strokeStyle="#7184a4";ctx.beginPath();let zy=h-(0-ymin)/(ymax-ymin)*h,zx=(0-xmin)/(xmax-xmin)*w;ctx.moveTo(0,zy);ctx.lineTo(w,zy);ctx.moveTo(zx,0);ctx.lineTo(zx,h);ctx.stroke();ctx.strokeStyle="#a99aff";ctx.lineWidth=2.5;ctx.beginPath();let started=false;for(let px=0;px<w;px++){let x=xmin+px/w*(xmax-xmin),y;try{y=fn(x)}catch{started=false;continue}let py=h-(y-ymin)/(ymax-ymin)*h;if(!Number.isFinite(py)||py< -h||py>2*h){started=false;continue}if(!started){ctx.moveTo(px,py);started=true}else ctx.lineTo(px,py)}ctx.stroke()}
 function wireModule(li,mi){
+ if(li===6&&mi===5){if(window.TIA_WATER_CYCLE)window.TIA_WATER_CYCLE.mount(document.getElementById("water-cycle-app"));else out("ماژول سه‌بعدی بارگذاری نشد؛ صفحه را تازه‌سازی کن.")}
  const run=$("#run");if(run)run.onclick=()=>{
   try{
    if(li===0){
@@ -283,7 +284,7 @@ function wireModule(li,mi){
     if(mi===2){let a=num("lat"),b=num("lon");out(Math.abs(a)<=90&&Math.abs(b)<=180?`مختصات از نظر بازه معتبر است.<br>عرض: ${a}° · طول: ${b}°`:"مختصات خارج از بازه مجاز است.")}
     if(mi===3){out(`فاصله واقعی: <b>${(num("d")*num("scale")/100000).toFixed(3)} کیلومتر</b>`)}
     if(mi===4){out(`این ورودی به‌تنهایی برای تعیین بزرگی زلزله کافی نیست. در مقیاس محلی، بزرگی با لگاریتم دامنه موج و تصحیح فاصله محاسبه می‌شود. دامنه واردشده: ${num("a")}`)}
-    if(mi===5){out(`میانگین حجم در روز: ${(num("v")/num("t")).toFixed(3)} کیلومتر مکعب در روز`)}
+    if(mi===5){}
     if(mi===6){let t=num("t"),rh=num("rh"),hi=-8.784695+1.61139411*t+2.338549*rh-0.14611605*t*rh-0.012308094*t*t-0.016424828*rh*rh+0.002211732*t*t*rh+0.00072546*t*rh*rh-0.000003582*t*t*rh*rh;out(`شاخص گرمای تقریبی: <b>${hi.toFixed(1)} °C</b><br>این برآورد برای شرایط گرم و رطوبت مشخص است و جایگزین هشدار رسمی هواشناسی نیست.`)}
     if(mi===7){out(`فشار آب در عمق ${num("h")} متر: <b>${(1000*9.81*num("h")).toFixed(0)} پاسکال</b> (فشار گیج)`)}
     if(mi===8){let u=$("#unit").value,v=num("v"),f={km:1000,m:1,cm:.01,mm:.001,ft:.3048};out(`${(v*(f[u]||1)).toLocaleString("en-US")} متر`)}
@@ -339,6 +340,7 @@ document.addEventListener("keydown",e=>{if(e.key==="/"&&!["INPUT","TEXTAREA"].in
 <script src="assets/scene3d2.js?v=9"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" crossorigin="anonymous"></script>
 <script src="assets/scene3d3.js?v=9"></script>
+<script src="assets/water-cycle-3d.js?v=1"></script>
 <script src="assets/bio-core.js?v=9"></script>
 <script src="assets/bio1.js?v=9"></script>
 <script src="assets/bio2.js?v=9"></script>
