@@ -47,11 +47,7 @@ for i,l in enumerate(labs):
     for j,m in enumerate(l["mods"]):
         u=f"{BASE}/{LS[i]}/{MS[i][j]}/";urls.append((u,"0.6"));a=ab.get(f"{i}-{j}")
         desc=(a[1] if a else f"{m} در آزمایشگاه {l['name']}: ابزار تعاملی آزمایشگاه تیا.")[:300]
-        title=f"{m} | {l['name']} | آزمایشگاه تیا"
-        if i==6 and j==5:
-            title="چرخه آب سه‌بعدی؛ شبیه‌ساز بارش و تبخیر | زمین | آزمایشگاه تیا"
-            desc="شبیه‌ساز سه‌بعدی چرخه آب با تصویر ماهواره‌ای زمین، ابرهای متحرک، تبخیر، بارش و رواناب."
-        page(os.path.join(ROOT,LS[i],MS[i][j],"index.html"),2,f"[{i},{j}]",title,desc,u,f"<h1>{E(a[0] if a else m)}</h1><p>{E(desc)}</p>")
+        page(os.path.join(ROOT,LS[i],MS[i][j],"index.html"),2,f"[{i},{j}]",f"{m} | {l['name']} | آزمایشگاه تیا",desc,u,f"<h1>{E(a[0] if a else m)}</h1><p>{E(desc)}</p>")
 today=datetime.date.today().isoformat()
 open(os.path.join(ROOT,"sitemap.xml"),"w",encoding="utf8").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"<url><loc>{u}</loc><lastmod>{today}</lastmod><priority>{p}</priority></url>\n" for u,p in urls)+"</urlset>\n")
 open(os.path.join(ROOT,"robots.txt"),"w").write(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
