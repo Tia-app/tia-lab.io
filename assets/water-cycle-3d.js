@@ -2,6 +2,7 @@
 "use strict";
 const NASA_TEXTURE="https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/january/world.200401.3x5400x2700.jpg";
 const NASA_PAGE="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/";
+let active=null;
 const phases={
  all:{title:"چرخه کامل آب",text:"آب از سطح دریاها تبخیر می‌شود، در جو سرد می‌شود، به شکل ابر درمی‌آید و دوباره به زمین بازمی‌گردد."},
  evap:{title:"تبخیر",text:"انرژی خورشید آب سطح اقیانوس‌ها و خشکی‌های مرطوب را به بخار تبدیل می‌کند. بخار آب بالا می‌رود."},
