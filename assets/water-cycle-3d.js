@@ -73,23 +73,23 @@ function makeScene(root){
  const rainCount=520,rainPositions=new Float32Array(rainCount*6),rainVelocity=[];
  for(let i=0;i<rainCount;i++){const x=(Math.random()-.5)*1.45,z=.6+(Math.random()-.5)*.9,y=2.45+Math.random()*1.25;rainPositions.set([x,y,z,x-.018,y-.12,z],i*6);rainVelocity.push(.7+Math.random()*.9)}
  const rainGeo=new THREE.BufferGeometry();rainGeo.setAttribute("position",new THREE.BufferAttribute(rainPositions,3));
- const rain=new THREE.LineSegments(rainGeo,new THREE.LineBasicMaterial({color:0x9cecff,transparent:true,opacity:.85}));scene.add(rain);
+ const rain=new THREE.LineSegments(rainGeo,new THREE.LineBasicMaterial({color:0x9cecff,transparent:true,opacity:.85}));globe.add(rain);
  const vaporCount=230,vaporPositions=new Float32Array(vaporCount*3),vaporVelocity=[];
  for(let i=0;i<vaporCount;i++){vaporPositions[i*3]=-1.15+(Math.random()-.5)*.9;vaporPositions[i*3+1]=-1.55+Math.random()*.8;vaporPositions[i*3+2]=1.05+(Math.random()-.5)*.5;vaporVelocity.push(.18+Math.random()*.34)}
  const vaporGeo=new THREE.BufferGeometry();vaporGeo.setAttribute("position",new THREE.BufferAttribute(vaporPositions,3));
- const vapor=new THREE.Points(vaporGeo,new THREE.PointsMaterial({color:0x8be9ff,size:.045,transparent:true,opacity:.9,depthWrite:false}));scene.add(vapor);
+ const vapor=new THREE.Points(vaporGeo,new THREE.PointsMaterial({color:0x8be9ff,size:.045,transparent:true,opacity:.9,depthWrite:false}));globe.add(vapor);
  const riverPts=[new THREE.Vector3(.65,-1.5,1.55),new THREE.Vector3(.48,-1.25,1.82),new THREE.Vector3(.2,-1.05,2.0),new THREE.Vector3(-.05,-.82,2.12),new THREE.Vector3(-.32,-.58,2.15)];
- const river=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(riverPts),48,.018,7,false),new THREE.MeshBasicMaterial({color:0x45c9f0,transparent:true,opacity:.95}));scene.add(river);
- const cloudPatch=new THREE.Group();scene.add(cloudPatch);
+ const river=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(riverPts),48,.018,7,false),new THREE.MeshBasicMaterial({color:0x45c9f0,transparent:true,opacity:.95}));globe.add(river);
+ const cloudPatch=new THREE.Group();globe.add(cloudPatch);
  for(let i=0;i<7;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.22+Math.random()*.16,16,12),new THREE.MeshStandardMaterial({color:0xbac9d7,transparent:true,opacity:.78,roughness:1}));m.position.set(.35+(Math.random()-.5)*.8,2.62+Math.random()*.16,.72+(Math.random()-.5)*.35);m.scale.y=.55;cloudPatch.add(m)}
  const state={phase:"all",playing:true,speed:1,zoom:false,drag:false,lastX:0,lastY:0,elapsed:0,phaseTime:0,disposed:false};
  function resize(){const w=Math.max(320,stage.clientWidth),h=Math.max(300,stage.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
  const ro=new ResizeObserver(resize);ro.observe(stage);resize();
- function setPhase(p){state.phase=p;root.querySelectorAll("[data-wc-phase]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.wcPhase===p)));root.querySelector("#wc-title").textContent=phases[p].title;root.querySelector("#wc-description").textContent=phases[p].text}
+ function setPhase(p){state.phase=p;if(p==="all")autoPhase="evap";else autoPhase=p;root.querySelectorAll("[data-wc-phase]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.wcPhase===p)));root.querySelector("#wc-title").textContent=phases[p].title;root.querySelector("#wc-description").textContent=phases[p].text}
  let autoPhase="evap";const clock=new THREE.Clock();
  function animate(){
   if(state.disposed)return;requestAnimationFrame(animate);const dt=Math.min(.04,clock.getDelta())*state.speed;
-  if(state.playing){state.elapsed+=dt;state.phaseTime+=dt;if(state.phase==="all"&&state.phaseTime>6){state.phaseTime=0;const seq=["evap","cond","rain","flow"];autoPhase=seq[(seq.indexOf(autoPhase)+1)%seq.length];setPhase("all")}}
+  if(state.playing){state.elapsed+=dt;state.phaseTime+=dt;if(state.phase==="all"&&state.phaseTime>6){state.phaseTime=0;const seq=["evap","cond","rain","flow"];autoPhase=seq[(seq.indexOf(autoPhase)+1)%seq.length];root.querySelector("#wc-title").textContent=phases[autoPhase].title;root.querySelector("#wc-description").textContent=phases[autoPhase].text}}
   globe.rotation.y+=dt*.035;clouds.rotation.y+=dt*.052;clouds.rotation.x=Math.sin(state.elapsed*.12)*.018;stars.rotation.y+=dt*.002;
   const phase=state.phase==="all"?autoPhase:state.phase,rainOn=phase==="rain",vaporOn=phase==="evap",cloudOn=phase==="cond",flowOn=phase==="flow";
   rain.visible=rainOn;cloudPatch.visible=rainOn||cloudOn;vapor.visible=vaporOn;river.visible=flowOn;cloudMat.opacity=cloudOn?.68:rainOn?.62:.34;
@@ -98,14 +98,14 @@ function makeScene(root){
   rainGeo.attributes.position.needsUpdate=true;
   const vp=vaporGeo.attributes.position.array;
   for(let i=0;i<vaporCount;i++){const k=i*3;vp[k+1]+=vaporVelocity[i]*dt;if(vp[k+1]>2.5){vp[k+1]=-1.6;vp[k]=-1.15+(Math.random()-.5)*.9;vp[k+2]=1.05+(Math.random()-.5)*.5}}
-  vaporGeo.attributes.position.needsUpdate=true;camera.position.z+=(state.zoom?6.3:8.6-camera.position.z)*.035;renderer.render(scene,camera);
+  vaporGeo.attributes.position.needsUpdate=true;camera.position.z+=((state.zoom?6.3:8.6)-camera.position.z)*.035;renderer.render(scene,camera);
  }
  animate();const el=renderer.domElement;
  el.addEventListener("pointerdown",e=>{state.drag=true;state.lastX=e.clientX;state.lastY=e.clientY;el.setPointerCapture(e.pointerId)});
  el.addEventListener("pointermove",e=>{if(!state.drag)return;globe.rotation.y+=(e.clientX-state.lastX)*.005;globe.rotation.x+=(e.clientY-state.lastY)*.005;state.lastX=e.clientX;state.lastY=e.clientY});
  el.addEventListener("pointerup",()=>state.drag=false);el.addEventListener("pointercancel",()=>state.drag=false);
  el.addEventListener("wheel",e=>{e.preventDefault();state.zoom=e.deltaY<0},{passive:false});
- return {state,setPhase};
+ return {state,setPhase,reset(){state.zoom=false;globe.rotation.set(0,0,0);}};
 }
 function mount(host){
  if(!host||host.dataset.wcMounted==="1")return;host.dataset.wcMounted="1";addStyle();
@@ -126,7 +126,7 @@ function mount(host){
  host.querySelectorAll("[data-wc-phase]").forEach(b=>b.addEventListener("click",()=>scene.setPhase(b.dataset.wcPhase)));
  host.querySelector("#wc-play").addEventListener("click",e=>{scene.state.playing=!scene.state.playing;e.currentTarget.textContent=scene.state.playing?"توقف شبیه‌سازی":"ادامه شبیه‌سازی"});
  host.querySelector("#wc-zoom").addEventListener("click",e=>{scene.state.zoom=!scene.state.zoom;e.currentTarget.textContent=scene.state.zoom?"بازگشت به نمای دور":"نمای نزدیک"});
- host.querySelector("#wc-reset").addEventListener("click",()=>{scene.state.zoom=false;scene.state.drag=false;});
+ host.querySelector("#wc-reset").addEventListener("click",()=>{scene.reset();host.querySelector("#wc-zoom").textContent="نمای نزدیک";});
  host.querySelector("#wc-speed").addEventListener("input",e=>{scene.state.speed=Number(e.target.value);host.querySelector("#wc-speed-label").textContent=scene.state.speed.toLocaleString("fa-IR")+"×"});
 }
 window.TIA_WATER_CYCLE={mount:mount};
