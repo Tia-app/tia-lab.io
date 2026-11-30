@@ -1,0 +1,130 @@
+
+name: Deploy Website from ZIP
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'site-upload/*.zip'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-zip
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Find and extract ZIP
+        shell: bash
+        run: |
+          python3 <<'PY'
+          import os
+          import shutil
+          import stat
+          import zipfile
+          from pathlib import Path, PurePosixPath
+
+          upload_dir = Path("site-upload")
+          archives = sorted(upload_dir.glob("*.zip"))
+
+          if not archives:
+              raise SystemExit("No ZIP file found in site-upload")
+
+          if len(archives) != 1:
+              raise SystemExit("Upload exactly one ZIP file at a time")
+
+          archive = archives[0]
+          staging = Path("/tmp/tia-site-extract")
+          staging.mkdir(parents=True, exist_ok=True)
+
+          max_files = 20000
+          max_uncompressed = 1024 * 1024 * 1024
+
+          with zipfile.ZipFile(archive) as z:
+              entries = z.infolist()
+
+              if len(entries) > max_files:
+                  raise SystemExit("ZIP contains too many files")
+
+              total_size = sum(item.file_size for item in entries)
+              if total_size > max_uncompressed:
+                  raise SystemExit("ZIP is larger than the 1 GB limit")
+
+              for item in entries:
+                  name = item.filename.replace("\\", "/")
+                  path = PurePosixPath(name)
+
+                  if path.is_absolute() or ".." in path.parts:
+                      raise SystemExit(f"Unsafe ZIP path: {name}")
+
+                  if not path.parts:
+                      continue
+
+                  mode = item.external_attr >> 16
+                  if stat.S_ISLNK(mode):
+                      raise SystemExit(f"Symbolic links are not allowed: {name}")
+
+                  destination = (staging / Path(*path.parts)).resolve()
+                  if staging.resolve() not in destination.parents and destination != staging.resolve():
+                      raise SystemExit(f"Unsafe extraction path: {name}")
+
+                  z.extract(item, staging)
+
+          candidates = list(staging.rglob("index.html"))
+
+          if not candidates:
+              raise SystemExit("No index.html found in ZIP")
+
+          min_depth = min(len(p.relative_to(staging).parts) for p in candidates)
+          best = [
+              p for p in candidates
+              if len(p.relative_to(staging).parts) == min_depth
+          ]
+
+          if len(best) != 1:
+              raise SystemExit("Could not determine a unique website root")
+
+          site_root = best[0].parent
+          print(f"Website root: {site_root}")
+
+          for item in site_root.iterdir():
+              if item.name in {".github", ".git", "site-upload"}:
+                  continue
+
+              target = Path(item.name)
+
+              if item.is_dir():
+                  shutil.copytree(item, target, dirs_exist_ok=True)
+              else:
+                  shutil.copy2(item, target)
+
+          print("Website files copied successfully.")
+          PY
+
+      - name: Commit and push website
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A
+          git reset -q -- site-upload .github
+
+          if git diff --cached --quiet; then
+            echo "No website changes to publish."
+            exit 0
+          fi
+
+          git commit -m "Deploy website from uploaded ZIP"
+          git push origin HEAD:main
