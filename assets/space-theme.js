@@ -2,7 +2,7 @@
 document.body.classList.add("space-theme");
 const css=document.createElement("link");
 css.rel="stylesheet";
-css.href=new URL("space-theme.css?v=2",document.currentScript.src).href;
+css.href=new URL("space-theme.css?v=3",document.currentScript.src).href;
 document.head.appendChild(css);
 const hero=document.querySelector("#view-home .hero");
 if(hero){
