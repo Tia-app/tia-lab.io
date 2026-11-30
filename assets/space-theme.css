@@ -86,7 +86,6 @@ body.space-theme.light .hero p{color:#42516d}
 body.space-theme.light .metric,body.space-theme.light .lab,body.space-theme.light .panel,body.space-theme.light .module,body.space-theme.light .tool{background:#fff;color:#18233b}
 body.space-theme.light .field input,body.space-theme.light .field select{background:#f7f9fd;color:#18233b}
 @keyframes space-nebula{to{transform:rotate(360deg)}}
-}
 @keyframes space-satellite{to{transform:rotate(360deg) translateX(95px) rotate(-360deg)}}
 @media(max-width:800px){body.space-theme .hero{min-height:390px;padding:30px 22px}body.space-theme .orbital{left:-78px;opacity:.48}body.space-theme .hero-copy{max-width:100%}.space-hud{left:12px;bottom:12px;gap:5px}.space-hud span{font-size:8px;padding:4px 6px}}
 @media(max-width:500px){body.space-theme .hero{min-height:370px}body.space-theme .hero h1{font-size:32px}body.space-theme .orbital{left:-135px;opacity:.32}body.space-theme .metrics{gap:8px}body.space-theme .metric{padding:10px}.space-status{font-size:8px}.space-hud span:last-child{display:none}}
