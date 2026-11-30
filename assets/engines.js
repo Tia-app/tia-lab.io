@@ -90,16 +90,30 @@ bd.forEach((b,i)=>{x.fillStyle=`hsl(${(i*67+200)%360} 85% 68%)`;x.shadowColor=x.
 const e=en_();g("no").innerHTML=`اجسام: ${bd.length} · زمان شبیه‌سازی: ${tm.toFixed(2)} · انرژی کل: ${e.toFixed(5)} · رانش انرژی: ${(Math.abs((e-E0)/E0)*100).toFixed(4)}٪`})};
 
 E["2-6"]=h=>{
-h.innerHTML=`<div class="ctl">${R("pa","زاویه اولیه (درجه)",10,179,120)}${R("pd","اختلاف دو آونگ (میلیونیوم رادیان)",1,1000,1)}${Bt("pgo","شروع دوباره")}</div><div class="result" id="po"></div>`;
-const W=1000,H=600,c=cv(h,W,H),x=c.getContext("2d");let A,B,TA,TB,t;
+h.innerHTML=`<div class="ctl">${R("pa","زاویه اولیه (درجه)",10,179,120)}${R("pd","اختلاف دو آونگ (میکرو‌رادیان)",1,1000,1)}${Bt("pgo","شروع دوباره")}</div><div class="result" id="po"></div><div class="subtle">مدل: دو جرم و دو میله هم‌طول، بدون اصطکاک و با g = 9.81 m/s². نمودار پایین، خطای نسبی انرژی مکانیکی را نشان می‌دهد.</div>`;
+const W=1000,H=620,c=cv(h,W,H),x=c.getContext("2d");let A,B,TA,TB,EA,EB,t,E0A,E0B,maxA,maxB;
 const f=s=>{const[a,b,u,v]=s,d=a-b,den=3-Math.cos(2*d),G=9.81;return[u,v,(-3*G*Math.sin(a)-G*Math.sin(a-2*b)-2*Math.sin(d)*(v*v+u*u*Math.cos(d)))/den,2*Math.sin(d)*(2*u*u+2*G*Math.cos(a)+v*v*Math.cos(d))/den]};
 const rk=(s,dt)=>{const ad=(a,b,k)=>a.map((v,i)=>v+b[i]*k),k1=f(s),k2=f(ad(s,k1,dt/2)),k3=f(ad(s,k2,dt/2)),k4=f(ad(s,k3,dt));return s.map((v,i)=>v+dt/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]))};
-const reset=()=>{const a=g("pa").value*Math.PI/180,d=g("pd").value*1e-6;A=[a,a,0,0];B=[a+d,a,0,0];TA=[];TB=[];t=0};
-const pos=s=>{const X0=W/2,Y0=170,k=135,x1=X0+k*Math.sin(s[0]),y1=Y0+k*Math.cos(s[0]);return[X0,Y0,x1,y1,x1+k*Math.sin(s[1]),y1+k*Math.cos(s[1])]};
-g("pgo").onclick=reset;g("pa").onchange=reset;g("pd").onchange=reset;reset();
-loop(c,()=>{for(let i=0;i<6;i++){A=rk(A,.004);B=rk(B,.004)}t+=.024;const pa=pos(A),pb=pos(B);TA.push([pa[4],pa[5]]);TB.push([pb[4],pb[5]]);if(TA.length>700){TA.shift();TB.shift()}
-x.fillStyle="#091321";x.fillRect(0,0,W,H);[[TA,"#a99aff",pa],[TB,"#f0bc72",pb]].forEach(([T,co,p])=>{x.strokeStyle=co;x.globalAlpha=.55;x.lineWidth=1.6;x.beginPath();T.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();x.globalAlpha=1;x.lineWidth=3;x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(p[2],p[3]);x.lineTo(p[4],p[5]);x.stroke();x.fillStyle=co;[[p[2],p[3]],[p[4],p[5]]].forEach(q=>{x.beginPath();x.arc(q[0],q[1],9,0,7);x.fill()})});
-g("po").innerHTML=`زمان: ${t.toFixed(1)} s · اختلاف زاویه دو آونگ: ${Math.abs(A[1]-B[1]).toExponential(2)} rad<br><small>شرایط اولیه تقریباً یکسان است؛ اختلاف به‌تدریج رشد می‌کند (آشوب و اثر پروانه‌ای).</small>`})};
+const energy=s=>{const[a,b,u,v]=s,d=a-b,T=.5*(2*u*u+v*v+2*u*v*Math.cos(d)),V=-9.81*(2*Math.cos(a)+Math.cos(b));return T+V};
+const reset=()=>{const a=g("pa").value*Math.PI/180,d=g("pd").value*1e-6;A=[a,a,0,0];B=[a+d,a,0,0];TA=[];TB=[];EA=[];EB=[];t=0;E0A=energy(A);E0B=energy(B);maxA=maxB=0};
+const pos=s=>{const X0=W/2,Y0=125,k=112,x1=X0+k*Math.sin(s[0]),y1=Y0+k*Math.cos(s[0]);return[X0,Y0,x1,y1,x1+k*Math.sin(s[1]),y1+k*Math.cos(s[1])]};
+g("pgo").onclick=reset;g("pa").oninput=reset;g("pd").oninput=reset;reset();
+loop(c,()=>{
+for(let i=0;i<6;i++){A=rk(A,.004);B=rk(B,.004)}
+t+=.024;
+const pa=pos(A),pb=pos(B),da=Math.abs((energy(A)-E0A)/(Math.abs(E0A)||1))*100,db=Math.abs((energy(B)-E0B)/(Math.abs(E0B)||1))*100;
+maxA=Math.max(maxA,da);maxB=Math.max(maxB,db);
+TA.push([pa[4],pa[5]]);TB.push([pb[4],pb[5]]);EA.push(da);EB.push(db);
+if(TA.length>500){TA.shift();TB.shift();EA.shift();EB.shift()}
+x.fillStyle="#091321";x.fillRect(0,0,W,H);
+[[TA,"#a99aff",pa],[TB,"#f0bc72",pb]].forEach(([T,co,p])=>{x.strokeStyle=co;x.globalAlpha=.48;x.lineWidth=1.5;x.beginPath();T.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();x.globalAlpha=1;x.lineWidth=3;x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(p[2],p[3]);x.lineTo(p[4],p[5]);x.stroke();x.fillStyle=co;[[p[2],p[3]],[p[4],p[5]]].forEach(q=>{x.beginPath();x.arc(q[0],q[1],9,0,7);x.fill()})});
+const top=440,bottom=565,left=78,right=930,peak=Math.max(1e-9,...EA,...EB)*1.15;
+x.fillStyle="#101b2c";x.fillRect(left,top,right-left,bottom-top);
+x.strokeStyle="#34435d";x.lineWidth=1;x.beginPath();x.moveTo(left,bottom);x.lineTo(right,bottom);x.stroke();
+x.fillStyle="#9aa8c0";x.font="14px Vazirmatn,Arial";x.textAlign="left";x.fillText("خطای نسبی انرژی (%)",left,top-12);
+[[EA,"#a99aff"],[EB,"#f0bc72"]].forEach(([arr,co])=>{x.strokeStyle=co;x.lineWidth=2;x.beginPath();arr.forEach((v,i)=>{const px=left+i/Math.max(1,arr.length-1)*(right-left),py=bottom-v/peak*(bottom-top-12);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()});
+g("po").innerHTML=`زمان شبیه‌سازی: <b>${t.toFixed(2)} s</b> · اختلاف زاویه دو آونگ: <b>${Math.abs(A[1]-B[1]).toExponential(2)} rad</b><br>بیشینه خطای انرژی آونگ بنفش: <b>${maxA.toExponential(2)}٪</b> · آونگ زرد: <b>${maxB.toExponential(2)}٪</b><br><small>اختلاف مسیرها رشد آشوبناک را نشان می‌دهد؛ خطای انرژی، دقت عددی انتگرال‌گیر را پایش می‌کند.</small>`
+})};
 
 E["4-0"]=h=>{
 const D=[["عطارد",.387,.206,87.97,4879,3.7,"#b9b2a7"],["زهره",.723,.007,224.7,12104,8.87,"#e8c07a"],["زمین",1,.017,365.25,12742,9.81,"#5ab0ff"],["مریخ",1.524,.093,687,6779,3.71,"#e2735a"],["مشتری",5.203,.049,4332.6,139820,24.79,"#d9a878"],["زحل",9.537,.054,10759,116460,10.44,"#e6d29a"],["اورانوس",19.19,.047,30688,50724,8.69,"#8fe0e6"],["نپتون",30.07,.009,60182,49244,11.15,"#6f8cff"]];
