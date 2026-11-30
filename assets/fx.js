@@ -17,3 +17,4 @@ for(let i=0;i<N;i++){for(let j=i+1;j<N;j++){const d=Math.hypot(P[i].x-P[j].x,P[i
 document.addEventListener("pointermove",e=>{const l=e.target.closest&&e.target.closest(".lab");if(!l)return;const r=l.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;l.style.setProperty("--gx",px*100+"%");l.style.setProperty("--gy",py*100+"%");l.style.transform=`perspective(700px) rotateX(${(.5-py)*8}deg) rotateY(${(px-.5)*8}deg) translateY(-4px)`});
 document.addEventListener("pointerout",e=>{const l=e.target.closest&&e.target.closest(".lab");if(l)l.style.transform=""});
 })();
+(()=>{const current=document.currentScript;if(!current)return;const script=document.createElement("script");script.src=new URL("scientific-search.js?v=1",current.src).href;script.async=false;document.head.appendChild(script)})();
