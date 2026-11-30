@@ -1,4 +1,3 @@
-
 name: Deploy Website from ZIP
 
 on:
@@ -25,11 +24,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Find and extract ZIP
+      - name: Find and validate ZIP
         shell: bash
         run: |
           python3 <<'PY'
-          import os
           import shutil
           import stat
           import zipfile
@@ -38,42 +36,49 @@ jobs:
           upload_dir = Path("site-upload")
           archives = sorted(upload_dir.glob("*.zip"))
 
-          if not archives:
-              raise SystemExit("No ZIP file found in site-upload")
-
           if len(archives) != 1:
-              raise SystemExit("Upload exactly one ZIP file at a time")
+              raise SystemExit(f"Expected exactly one ZIP in site-upload, found {len(archives)}")
 
           archive = archives[0]
           staging = Path("/tmp/tia-site-extract")
+          shutil.rmtree(staging, ignore_errors=True)
           staging.mkdir(parents=True, exist_ok=True)
 
           max_files = 20000
           max_uncompressed = 1024 * 1024 * 1024
+          seen = set()
 
           with zipfile.ZipFile(archive) as z:
               entries = z.infolist()
 
               if len(entries) > max_files:
-                  raise SystemExit("ZIP contains too many files")
+                  raise SystemExit("ZIP contains too many entries")
 
-              total_size = sum(item.file_size for item in entries)
-              if total_size > max_uncompressed:
-                  raise SystemExit("ZIP is larger than the 1 GB limit")
+              if sum(item.file_size for item in entries) > max_uncompressed:
+                  raise SystemExit("ZIP exceeds the 1 GB uncompressed-size limit")
 
               for item in entries:
                   name = item.filename.replace("\\", "/")
                   path = PurePosixPath(name)
 
-                  if path.is_absolute() or ".." in path.parts:
+                  if not name or path.is_absolute() or ".." in path.parts:
                       raise SystemExit(f"Unsafe ZIP path: {name}")
 
-                  if not path.parts:
-                      continue
+                  normalized = str(path)
+                  if normalized in seen:
+                      raise SystemExit(f"Duplicate ZIP path: {normalized}")
+                  seen.add(normalized)
+
+                  if item.flag_bits & 0x1:
+                      raise SystemExit(f"Encrypted ZIP entries are not supported: {name}")
 
                   mode = item.external_attr >> 16
                   if stat.S_ISLNK(mode):
                       raise SystemExit(f"Symbolic links are not allowed: {name}")
+
+                  file_type = stat.S_IFMT(mode)
+                  if file_type not in (0, stat.S_IFREG, stat.S_IFDIR):
+                      raise SystemExit(f"Special files are not allowed: {name}")
 
                   destination = (staging / Path(*path.parts)).resolve()
                   if staging.resolve() not in destination.parents and destination != staging.resolve():
@@ -82,35 +87,39 @@ jobs:
                   z.extract(item, staging)
 
           candidates = list(staging.rglob("index.html"))
-
           if not candidates:
               raise SystemExit("No index.html found in ZIP")
 
           min_depth = min(len(p.relative_to(staging).parts) for p in candidates)
-          best = [
-              p for p in candidates
-              if len(p.relative_to(staging).parts) == min_depth
-          ]
+          best = [p for p in candidates if len(p.relative_to(staging).parts) == min_depth]
 
           if len(best) != 1:
               raise SystemExit("Could not determine a unique website root")
 
           site_root = best[0].parent
+          Path("/tmp/tia-site-root").write_text(str(site_root), encoding="utf-8")
           print(f"Website root: {site_root}")
-
-          for item in site_root.iterdir():
-              if item.name in {".github", ".git", "site-upload"}:
-                  continue
-
-              target = Path(item.name)
-
-              if item.is_dir():
-                  shutil.copytree(item, target, dirs_exist_ok=True)
-              else:
-                  shutil.copy2(item, target)
-
-          print("Website files copied successfully.")
+          print("ZIP validation and extraction completed.")
           PY
+
+      - name: Replace website files
+        shell: bash
+        run: |
+          SITE_ROOT="$(cat /tmp/tia-site-root)"
+
+          if [ -z "$SITE_ROOT" ] || [ ! -f "$SITE_ROOT/index.html" ]; then
+            echo "Could not identify a unique website root."
+            exit 1
+          fi
+
+          rsync -a --delete \
+            --exclude='/.git/' \
+            --exclude='/.github/' \
+            --exclude='/site-upload/' \
+            --exclude='/README.md' \
+            --exclude='/LICENSE' \
+            --exclude='/CHANGELOG-FA.txt' \
+            "$SITE_ROOT/" ./
 
       - name: Commit and push website
         shell: bash
