@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - 'site-upload/*.zip'
+      - '.github/workflows/deploy-zip.yml'
+  workflow_dispatch:
 
 permissions:
   contents: write
