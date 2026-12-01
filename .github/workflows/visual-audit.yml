@@ -7,6 +7,7 @@ on:
     paths:
       - '.github/workflows/visual-audit.yml'
       - 'assets/lab-tools.js'
+      - 'assets/scene3d3.js'
   workflow_dispatch:
 
 permissions:
@@ -90,17 +91,23 @@ jobs:
                         }
                         const d3Count = await page.locator("#toolContent .d3").count();
                         if (d3Count && !threeDControls) {
-                          await page.waitForSelector("#toolContent .d3 .tia-viz-toolbar", { timeout: 10000 });
-                          threeDControls = await page.locator("#toolContent .d3 .tia-viz-toolbar").evaluate(el => {
-                            const buttons = [...el.querySelectorAll("button")].map(b => {
+                          await page.waitForSelector("#toolContent .d3 .d3box .d3tb", { timeout: 10000 });
+                          threeDControls = await page.locator("#toolContent .d3 .d3box").evaluate(el => {
+                            const buttons = [...el.querySelectorAll(".d3tb button")].map(b => {
                               const r = b.getBoundingClientRect();
                               return { label: b.innerText, x: r.x, y: r.y, width: r.width, height: r.height, bottom: r.bottom, right: r.right };
                             });
-                            const style = getComputedStyle(el);
-                            const overlap = buttons.some((a, i) => buttons.slice(i + 1).some(b =>
+                            const live = el.querySelector(".d3live");
+                            const badge = live ? (() => {
+                              const r = live.getBoundingClientRect();
+                              return { x: r.x, y: r.y, width: r.width, height: r.height, bottom: r.bottom, right: r.right };
+                            })() : null;
+                            const all = [...buttons, ...(badge ? [badge] : [])];
+                            const overlap = all.some((a, i) => all.slice(i + 1).some(b =>
                               a.x < b.right && a.right > b.x && a.y < b.bottom && a.bottom > b.y
                             ));
-                            return { flexDirection: style.flexDirection, overlap, buttons };
+                            const duplicateToolbar = !!el.closest(".canvaswrap")?.querySelector(".tia-viz-toolbar");
+                            return { overlap, duplicateToolbar, buttons, badge };
                           });
                           await page.locator("#toolContent .d3").screenshot({ path: "visual-audit/mobile-3d-controls.png", animations: "disabled" });
                         }
@@ -136,7 +143,7 @@ jobs:
               (r.moduleAudit && (
                 r.moduleAudit.totalModules < 34 ||
                 r.moduleAudit.labs.some(l => l.modules.some(m => m.failure || m.errors?.length || !m.title || m.toolTextLength < 20)) ||
-                (r.moduleAudit.threeDControls && r.moduleAudit.threeDControls.overlap)
+                (r.moduleAudit.threeDControls && (r.moduleAudit.threeDControls.overlap || r.moduleAudit.threeDControls.duplicateToolbar))
               ))
             );
             if (failed) process.exitCode = 1;
