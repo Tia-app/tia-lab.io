@@ -45,26 +45,18 @@ self.addEventListener("fetch", (event) => {
   const isStatic = /\.(?:js|css|mjs|woff2?|ttf|otf|png|jpe?g|webp|svg|ico|json|webmanifest)$/i.test(url.pathname);
   if (!isStatic) return;
 
-  event.respondWith((async () => {
-    const cache = await caches.open(STATIC_CACHE);
+  const cachePromise = caches.open(STATIC_CACHE);
+  const refreshPromise = cachePromise.then((cache) => fetch(request).then(async (response) => {
+    if (response && response.ok && response.type === "basic") {
+      await cache.put(request, response.clone());
+    }
+    return response;
+  }));
+
+  event.waitUntil(refreshPromise.then(() => undefined).catch(() => undefined));
+  event.respondWith(cachePromise.then(async (cache) => {
     const cached = await cache.match(request);
-
-    const refresh = fetch(request).then(async (response) => {
-      if (response && response.ok && response.type === "basic") {
-        await cache.put(request, response.clone());
-      }
-      return response;
-    });
-
-    if (cached) {
-      event.waitUntil(refresh.catch(() => {}));
-      return cached;
-    }
-
-    try {
-      return await refresh;
-    } catch (error) {
-      throw error;
-    }
-  })());
+    if (cached) return cached;
+    return refreshPromise;
+  }));
 });
