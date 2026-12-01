@@ -40,6 +40,7 @@ const saveCanvas=async(canvas,button)=>{
  }catch(e){notify(button,"ذخیره ممکن نیست");}
 };
 const addTools=target=>{
+ if(target.closest(".d3"))return;
  if(target.dataset.tiaTools==="1")return;
  target.dataset.tiaTools="1";
  target.classList.add("tia-viz");
