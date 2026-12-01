@@ -1,0 +1,62 @@
+const { chromium } = require("playwright");
+const { spawn } = require("node:child_process");
+const path = require("node:path");
+
+(async () => {
+  const server = spawn("python3", ["-m", "http.server", "4173", "--bind", "127.0.0.1"], {
+    cwd: path.resolve(__dirname, ".."),
+    stdio: "ignore"
+  });
+  let browser;
+  try {
+    let ready = false;
+    for (let attempt = 0; attempt < 40; attempt++) {
+      try {
+        const response = await fetch("http://127.0.0.1:4173/");
+        if (response.ok) { ready = true; break; }
+      } catch (_) {}
+      await new Promise(resolve => setTimeout(resolve, 250));
+    }
+    if (!ready) throw new Error("Local test server did not start.");
+
+    browser = await chromium.launch({ headless: true });
+    const page = await browser.newPage();
+    const pageErrors = [];
+    page.on("pageerror", error => pageErrors.push(error.message));
+
+    await page.addInitScript(() => {
+      localStorage.setItem("tia_hist", "{broken-json");
+      localStorage.setItem("tia_favs", JSON.stringify({ unexpected: true }));
+      localStorage.setItem("tia_theme", "dark");
+    });
+
+    await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
+    await page.waitForSelector("#view-home.active");
+    const labCards = await page.locator("#homeCards .lab").count();
+    if (labCards !== 9) throw new Error(`Expected 9 home lab cards, found ${labCards}.`);
+
+    for (const view of ["labs", "favorites", "history", "dashboard"]) {
+      await page.locator(`#side [data-view="${view}"]`).click();
+      await page.waitForFunction(
+        name => document.querySelectorAll(".view.active").length === 1 &&
+          document.querySelector("#view-" + name)?.classList.contains("active"),
+        view
+      );
+    }
+
+    await page.locator('#side [data-view="home"]').click();
+    await page.waitForSelector("#view-home.active");
+
+    if (pageErrors.length) {
+      throw new Error("Browser JavaScript errors:\\n" + pageErrors.join("\\n"));
+    }
+
+    console.log("PASS: home renders, invalid stored JSON is tolerated, and labs/favorites/history/dashboard navigation works.");
+  } finally {
+    if (browser) await browser.close();
+    server.kill();
+  }
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
