@@ -1,0 +1,100 @@
+name: Production visual audit
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/visual-audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  visual-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright
+        run: |
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+      - name: Inspect production site
+        id: audit
+        continue-on-error: true
+        run: |
+          mkdir -p visual-audit
+          node <<'NODE'
+          const { chromium } = require("playwright");
+          const fs = require("node:fs");
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            const results = [];
+            for (const profile of [
+              { name: "desktop", width: 1440, height: 1000 },
+              { name: "mobile", width: 390, height: 844 }
+            ]) {
+              const page = await browser.newPage({ viewport: { width: profile.width, height: profile.height }, deviceScaleFactor: 1 });
+              const errors = [];
+              const failedRequests = [];
+              page.on("pageerror", e => errors.push(e.message));
+              page.on("console", msg => { if (msg.type() === "error") errors.push("console: " + msg.text()); });
+              page.on("requestfailed", req => failedRequests.push(req.url() + " :: " + (req.failure()?.errorText || "failed")));
+              let responseStatus = null;
+              try {
+                const response = await page.goto("https://tia-app.github.io/tia-lab.io/", { waitUntil: "domcontentloaded", timeout: 60000 });
+                responseStatus = response?.status() ?? null;
+                await page.waitForTimeout(8000);
+                await page.screenshot({ path: "visual-audit/" + profile.name + ".png", fullPage: true, animations: "disabled" });
+                const metrics = await page.evaluate(() => ({
+                  title: document.title,
+                  bodyTextLength: (document.body?.innerText || "").trim().length,
+                  bodyTextStart: (document.body?.innerText || "").trim().slice(0, 500),
+                  viewportWidth: window.innerWidth,
+                  documentWidth: document.documentElement.scrollWidth,
+                  documentHeight: document.documentElement.scrollHeight,
+                  horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth + 2,
+                  visibleImages: [...document.images].filter(i => i.getBoundingClientRect().width > 0).length,
+                  brokenImages: [...document.images].filter(i => i.complete && i.naturalWidth === 0).map(i => i.src).slice(0, 20)
+                }));
+                results.push({ profile: profile.name, responseStatus, ...metrics, pageErrors: errors, failedRequests });
+              } catch (e) {
+                results.push({ profile: profile.name, responseStatus, fatalError: e.message, pageErrors: errors, failedRequests });
+              }
+              await page.close();
+            }
+            await browser.close();
+            fs.writeFileSync("visual-audit/report.json", JSON.stringify(results, null, 2));
+            console.log(JSON.stringify(results, null, 2));
+            const failed = results.some(r => r.fatalError || r.responseStatus !== 200 || !r.title || r.bodyTextLength < 100 || r.horizontalOverflow || r.pageErrors.length);
+            if (failed) process.exitCode = 1;
+          })().catch(e => { console.error(e); process.exitCode = 1; });
+          NODE
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tia-production-visual-audit
+          path: visual-audit/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Publish audit summary
+        if: always()
+        run: |
+          if [ -f visual-audit/report.json ]; then
+            {
+              echo "## Production visual audit"
+              echo 'JSON report follows:'
+              cat visual-audit/report.json
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Production audit did not produce a report." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Fail if visual audit failed
+        if: steps.audit.outcome == 'failure'
+        run: exit 1
