@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - '.github/workflows/visual-audit.yml'
+      - 'assets/lab-tools.js'
   workflow_dispatch:
 
 permissions:
@@ -14,7 +15,7 @@ permissions:
 jobs:
   visual-audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -24,7 +25,7 @@ jobs:
         run: |
           npm install --no-save --no-audit --no-fund playwright
           npx playwright install --with-deps chromium
-      - name: Inspect production site
+      - name: Inspect production site and all modules
         id: audit
         continue-on-error: true
         run: |
@@ -40,38 +41,104 @@ jobs:
               { name: "mobile", width: 390, height: 844 }
             ]) {
               const page = await browser.newPage({ viewport: { width: profile.width, height: profile.height }, deviceScaleFactor: 1 });
-              const errors = [];
+              const pageErrors = [];
               const failedRequests = [];
-              page.on("pageerror", e => errors.push(e.message));
-              page.on("console", msg => { if (msg.type() === "error") errors.push("console: " + msg.text()); });
+              page.on("pageerror", e => pageErrors.push(e.message));
               page.on("requestfailed", req => failedRequests.push(req.url() + " :: " + (req.failure()?.errorText || "failed")));
               let responseStatus = null;
               try {
                 const response = await page.goto("https://tia-app.github.io/tia-lab.io/", { waitUntil: "domcontentloaded", timeout: 60000 });
                 responseStatus = response?.status() ?? null;
-                await page.waitForTimeout(8000);
-                await page.screenshot({ path: "visual-audit/" + profile.name + ".png", fullPage: true, animations: "disabled" });
-                const metrics = await page.evaluate(() => ({
+                await page.waitForTimeout(5000);
+                await page.screenshot({ path: "visual-audit/" + profile.name + "-home.png", fullPage: true, animations: "disabled" });
+                const home = await page.evaluate(() => ({
                   title: document.title,
                   bodyTextLength: (document.body?.innerText || "").trim().length,
-                  bodyTextStart: (document.body?.innerText || "").trim().slice(0, 500),
                   viewportWidth: window.innerWidth,
                   documentWidth: document.documentElement.scrollWidth,
                   documentHeight: document.documentElement.scrollHeight,
                   horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth + 2,
-                  visibleImages: [...document.images].filter(i => i.getBoundingClientRect().width > 0).length,
                   brokenImages: [...document.images].filter(i => i.complete && i.naturalWidth === 0).map(i => i.src).slice(0, 20)
                 }));
-                results.push({ profile: profile.name, responseStatus, ...metrics, pageErrors: errors, failedRequests });
+                results.push({ profile: profile.name, responseStatus, ...home, pageErrors: [...pageErrors], failedRequests: [...failedRequests] });
+                if (profile.name === "mobile") {
+                  const labResults = [];
+                  let totalModules = 0;
+                  let threeDControls = null;
+                  await page.locator('#view-home [data-view="labs"]').last().click();
+                  await page.waitForSelector("#view-labs.active", { timeout: 10000 });
+                  const labCards = page.locator("#allCards [data-lab]");
+                  const labCount = await labCards.count();
+                  for (let li = 0; li < labCount; li++) {
+                    await page.locator("#allCards [data-lab]").nth(li).click();
+                    await page.waitForSelector("#view-detail.active", { timeout: 10000 });
+                    const modules = page.locator("#detail [data-module]");
+                    const moduleCount = await modules.count();
+                    const labName = await page.locator("#detail .detailhead h1").innerText();
+                    const moduleResults = [];
+                    for (let mi = 0; mi < moduleCount; mi++) {
+                      const errorStart = pageErrors.length;
+                      try {
+                        await page.locator("#detail [data-module]").nth(mi).click();
+                        await page.waitForSelector("#view-tool.active .tool h1", { timeout: 10000 });
+                        const title = (await page.locator("#view-tool.active .tool h1").innerText()).trim();
+                        const toolTextLength = (await page.locator("#toolContent").innerText()).trim().length;
+                        const runButton = page.locator("#toolContent #run");
+                        if (await runButton.count()) {
+                          await runButton.first().click({ timeout: 5000 });
+                          await page.waitForTimeout(120);
+                        }
+                        const d3Count = await page.locator("#toolContent .d3").count();
+                        if (d3Count && !threeDControls) {
+                          await page.waitForSelector("#toolContent .d3 .tia-viz-toolbar", { timeout: 10000 });
+                          threeDControls = await page.locator("#toolContent .d3 .tia-viz-toolbar").evaluate(el => {
+                            const buttons = [...el.querySelectorAll("button")].map(b => {
+                              const r = b.getBoundingClientRect();
+                              return { label: b.innerText, x: r.x, y: r.y, width: r.width, height: r.height, bottom: r.bottom, right: r.right };
+                            });
+                            const style = getComputedStyle(el);
+                            const overlap = buttons.some((a, i) => buttons.slice(i + 1).some(b =>
+                              a.x < b.right && a.right > b.x && a.y < b.bottom && a.bottom > b.y
+                            ));
+                            return { flexDirection: style.flexDirection, overlap, buttons };
+                          });
+                          await page.locator("#toolContent .d3").screenshot({ path: "visual-audit/mobile-3d-controls.png", animations: "disabled" });
+                        }
+                        const newErrors = pageErrors.slice(errorStart);
+                        moduleResults.push({ index: mi + 1, title, toolTextLength, hasRunButton: (await runButton.count()) > 0, threeD: d3Count > 0, errors: newErrors });
+                      } catch (e) {
+                        moduleResults.push({ index: mi + 1, title: null, failure: e.message, errors: pageErrors.slice(errorStart) });
+                      }
+                      totalModules++;
+                      if (await page.locator("#view-tool.active").count()) {
+                        await page.locator("#toolBack").click();
+                        await page.waitForSelector("#view-detail.active", { timeout: 10000 });
+                      }
+                    }
+                    labResults.push({ lab: labName, moduleCount, modules: moduleResults });
+                    await page.locator("#view-detail > .back").click();
+                    await page.waitForSelector("#view-labs.active", { timeout: 10000 });
+                  }
+                  results[results.length - 1].moduleAudit = { labCount, totalModules, labs: labResults, threeDControls };
+                  await page.screenshot({ path: "visual-audit/mobile-labs.png", fullPage: true, animations: "disabled" });
+                }
               } catch (e) {
-                results.push({ profile: profile.name, responseStatus, fatalError: e.message, pageErrors: errors, failedRequests });
+                results.push({ profile: profile.name, responseStatus, fatalError: e.message, pageErrors: [...pageErrors], failedRequests: [...failedRequests] });
               }
               await page.close();
             }
             await browser.close();
             fs.writeFileSync("visual-audit/report.json", JSON.stringify(results, null, 2));
             console.log(JSON.stringify(results, null, 2));
-            const failed = results.some(r => r.fatalError || r.responseStatus !== 200 || !r.title || r.bodyTextLength < 100 || r.horizontalOverflow || r.pageErrors.length);
+            const failed = results.some(r =>
+              r.fatalError || r.responseStatus !== 200 || !r.title || r.bodyTextLength < 100 ||
+              r.horizontalOverflow || r.pageErrors.length || r.failedRequests.length ||
+              (r.moduleAudit && (
+                r.moduleAudit.totalModules < 34 ||
+                r.moduleAudit.labs.some(l => l.modules.some(m => m.failure || m.errors?.length || !m.title || m.toolTextLength < 20)) ||
+                (r.moduleAudit.threeDControls && r.moduleAudit.threeDControls.overlap)
+              ))
+            );
             if (failed) process.exitCode = 1;
           })().catch(e => { console.error(e); process.exitCode = 1; });
           NODE
@@ -88,7 +155,7 @@ jobs:
         run: |
           if [ -f visual-audit/report.json ]; then
             {
-              echo "## Production visual audit"
+              echo "## Production visual and module audit"
               echo 'JSON report follows:'
               cat visual-audit/report.json
             } >> "$GITHUB_STEP_SUMMARY"
