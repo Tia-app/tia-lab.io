@@ -104,6 +104,58 @@ jobs:
           print("ZIP validation and extraction completed.")
           PY
 
+      - name: Verify ZIP completeness and deletion safety
+        shell: bash
+        run: |
+          python3 <<'PY'
+          import math
+          import os
+          from pathlib import Path
+
+          root = Path(".").resolve()
+          site_root = Path(Path("/tmp/tia-site-root").read_text(encoding="utf-8")).resolve()
+          required = [
+              "index.html",
+              "assets/routes.js",
+              "assets/engines.js",
+              "assets/vendor/three.min.js",
+              "assets/vendor/vazirmatn.css",
+          ]
+          missing = [item for item in required if not (site_root / item).is_file()]
+          if missing:
+              raise SystemExit("ZIP is missing required site files: " + ", ".join(missing))
+
+          html_count = len(list(site_root.rglob("*.html")))
+          js_count = len(list(site_root.rglob("*.js")))
+          if html_count < 100 or js_count < 20:
+              raise SystemExit(
+                  f"ZIP looks incomplete: found {html_count} HTML and {js_count} JS files; "
+                  "expected at least 100 HTML and 20 JS files."
+              )
+
+          excluded_roots = {".git", ".github", "site-upload", "scripts"}
+          def is_deploy_file(path):
+              rel = path.relative_to(root)
+              if any(part in excluded_roots for part in rel.parts):
+                  return False
+              if rel.as_posix() in {"README.md", "LICENSE", "CHANGELOG-FA.txt"}:
+                  return False
+              return path.is_file()
+
+          existing = {p.relative_to(root).as_posix() for p in root.rglob("*") if is_deploy_file(p)}
+          incoming = {p.relative_to(site_root).as_posix() for p in site_root.rglob("*") if p.is_file()}
+          deleted = sorted(existing - incoming)
+          threshold = max(10, math.ceil(len(existing) * 0.05))
+          print(f"ZIP inventory: {html_count} HTML, {js_count} JS, {len(incoming)} files.")
+          print(f"Potential removals: {len(deleted)} (safety threshold: {threshold}).")
+          if len(deleted) > threshold and os.environ.get("ALLOW_MASS_DELETE") != "true":
+              preview = "\\n".join(" - " + name for name in deleted[:30])
+              raise SystemExit(
+                  "Deployment stopped: ZIP would remove too many existing files. "
+                  "Check that you uploaded the complete project ZIP.\n" + preview
+              )
+          PY
+
       - name: Replace website files
         shell: bash
         run: |
@@ -118,6 +170,7 @@ jobs:
             --exclude='/.git/' \
             --exclude='/.github/' \
             --exclude='/site-upload/' \
+            --exclude='/scripts/' \
             --exclude='/README.md' \
             --exclude='/LICENSE' \
             --exclude='/CHANGELOG-FA.txt' \
