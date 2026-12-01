@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#080b14">
 <title>آزمایشگاه فیزیک | آزمایشگاه تیا</title>
 <meta name="description" content="آزمایشگاه فیزیک در آزمایشگاه تیا: مدل‌های پایه برای بررسی پدیده‌های فیزیکی. 10 ابزار و شبیه‌ساز تعاملی مثل پرتابه، گرانش دو جرم، آینه‌ها و بازتاب نور برای بچه‌های پایه هشتم.">
-<meta name="keywords" content="آزمایشگاه تیا, شبیه‌ساز فیزیک, مارپیچ اولام, غربال اراتستن, اعداد اول, مسئله سه جسم, آونگ دوگانه, منظومه شمسی, آزمایشگاه مجازی, علم داده, هوش مصنوعی">
+<meta name="keywords" content="آزمایشگاه تیا, شبیه‌ساز فیزیک, مارپیچ اولام, غربال اراتستن, اعداد اول, مدار الکتریکی, دستگاه عصبی, منظومه شمسی, آزمایشگاه مجازی, علم داده, هوش مصنوعی">
 <meta name="author" content="آزمایشگاه تیا"><meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website"><meta property="og:locale" content="fa_IR"><meta property="og:site_name" content="آزمایشگاه تیا"><meta property="og:title" content="آزمایشگاه فیزیک | آزمایشگاه تیا"><meta property="og:description" content="آزمایشگاه فیزیک در آزمایشگاه تیا: مدل‌های پایه برای بررسی پدیده‌های فیزیکی. 10 ابزار و شبیه‌ساز تعاملی مثل پرتابه، گرانش دو جرم، آینه‌ها و بازتاب نور برای بچه‌های پایه هشتم.">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="آزمایشگاه فیزیک | آزمایشگاه تیا"><meta name="twitter:description" content="آزمایشگاه فیزیک در آزمایشگاه تیا: مدل‌های پایه برای بررسی پدیده‌های فیزیکی. 10 ابزار و شبیه‌ساز تعاملی مثل پرتابه، گرانش دو جرم، آینه‌ها و بازتاب نور برای بچه‌های پایه هشتم.">
@@ -16,7 +16,7 @@
 <link rel="canonical" href="https://tia-app.github.io/tia-lab.io/physics/"><meta property="og:url" content="https://tia-app.github.io/tia-lab.io/physics/"><meta property="og:image" content="https://tia-app.github.io/tia-lab.io/assets/og.png">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="assets/fx.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"آزمایشگاه تیا","inLanguage":"fa","description":"آزمایشگاه تیا؛ مجموعه آزمایشگاه‌های آنلاین فارسی برای ریاضیات، فیزیک، زیست‌شناسی، فضا، هوش مصنوعی و علم داده: مارپیچ اولام تا یک میلیارد، غربال اراتستن، مسئله n‌جسمی، آونگ آشوبناک و منظومه شمسی زنده.","about":["ریاضیات","فیزیک","نجوم","هوش مصنوعی","علم داده"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"آزمایشگاه تیا","inLanguage":"fa","description":"آزمایشگاه تیا؛ مجموعه آزمایشگاه‌های آنلاین فارسی برای ریاضیات، فیزیک، زیست‌شناسی، فضا، هوش مصنوعی و علم داده: مارپیچ اولام، غربال اراتستن، مدار الکتریکی، منظومه شمسی و دستگاه عصبی.","about":["ریاضیات","فیزیک","نجوم","هوش مصنوعی","علم داده"]}</script>
 <style>
 :root{--bg:#080b14;--bg2:#0d1220;--panel:#111827;--panel2:#151e30;--line:#263249;--text:#edf2ff;--muted:#9aa8c0;--soft:#6d7c98;--accent:#9c8cff;--cyan:#51d5e8;--green:#59d6a3;--amber:#f0bc72;--red:#f27d8d;--shadow:0 22px 65px #0007;font-family:"Vazirmatn",Tahoma,sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 75% -15%,#28204d 0,transparent 34%),radial-gradient(ellipse at 0 70%,#102b39 0,transparent 30%),var(--bg);color:var(--text);min-height:100vh}button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
@@ -36,6 +36,46 @@ body.light{--bg:#eef2fa;--text:#18233b;--muted:#63718b;--line:#d7deeb;background
 @media(max-width:1120px){.cards{grid-template-columns:repeat(3,1fr)}main{padding:0 23px}.orbital{left:0;opacity:.7}}
 @media(max-width:800px){.shell{display:block}.side{position:fixed;right:0;top:0;bottom:0;width:260px;transform:translateX(105%);transition:.25s;box-shadow:var(--shadow)}.side.open{transform:none}main{padding:0 16px}.hamb{display:inline-block}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{grid-template-columns:repeat(2,1fr)}.hero{padding:30px 23px}.orbital{left:-80px;opacity:.35}.hero-copy{max-width:100%}.lower{grid-template-columns:1fr}.top{height:65px}.modules{grid-template-columns:1fr}}
 @media(max-width:500px){.cards{grid-template-columns:1fr}.hero{min-height:360px}.hero h1{font-size:31px}.orbital{left:-130px}.search{width:48vw}.square{display:none}.metric{padding:10px}.metric strong{font-size:17px}.toolgrid{grid-template-columns:1fr}.filter{align-items:stretch;flex-direction:column}.filter input{width:100%}footer{line-height:2}}
+
+/* TIA real-data dashboard */
+#view-dashboard .dash-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:18px 0 20px}
+#view-dashboard .dash-metric{display:flex;align-items:center;gap:13px;min-width:0;padding:16px;border:1px solid #354668;border-radius:15px;background:linear-gradient(145deg,#141f37,#0d1528);box-shadow:0 12px 30px #0002}
+#view-dashboard .dash-icon{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:13px;background:#9b8cff1c;color:#b9adff;font-size:22px}
+#view-dashboard .dash-metric strong{display:block;font-size:23px;color:#f0f3ff}
+#view-dashboard .dash-metric small{font-size:10px;color:#9eacc5}
+#view-dashboard .dash-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#view-dashboard .dash-panel{min-width:0;padding:18px;border:1px solid #344565;border-radius:16px;background:linear-gradient(145deg,#111c31ed,#0b1325ed);box-shadow:0 16px 38px #0002}
+#view-dashboard .dash-wide{grid-column:1/-1}
+#view-dashboard .dash-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+#view-dashboard .dash-panel-head h2{font-size:16px;margin:4px 0 0;color:#edf2ff}
+#view-dashboard .dash-subtle{font-size:9px;color:#8190aa}
+#view-dashboard .dash-text-button{border:1px solid #9585ff33;background:#9585ff16;color:#c4baff;border-radius:9px;padding:8px 10px;font-size:10px;white-space:nowrap}
+#view-dashboard .dash-text-button:hover{background:#9585ff28}
+#view-dashboard .dash-popular-row,#view-dashboard .dash-recent-row{display:flex;align-items:center;gap:10px;width:100%;padding:11px 2px;border:0;border-bottom:1px solid #ffffff0d;background:none;text-align:right;color:inherit}
+#view-dashboard .dash-popular-row{display:grid;grid-template-columns:minmax(75px,1fr) minmax(50px,1.3fr) 24px}
+#view-dashboard .dash-popular-name{font-size:11px;color:#dce5f8}
+#view-dashboard .dash-bar{height:7px;overflow:hidden;border-radius:10px;background:#ffffff10}
+#view-dashboard .dash-bar i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#7e75ee,#55c9dc)}
+#view-dashboard .dash-popular-row b{font-size:10px;color:#aeb8d2;text-align:left}
+#view-dashboard .dash-recent-dot{width:8px;height:8px;flex:none;border-radius:50%;background:#68d6c1;box-shadow:0 0 12px #68d6c177}
+#view-dashboard .dash-recent-copy{display:grid;gap:3px;min-width:0;flex:1}
+#view-dashboard .dash-recent-copy b{font-size:10px;color:#dce5f8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#view-dashboard .dash-recent-copy small{font-size:9px;color:#8190aa}
+#view-dashboard .dash-recent-row em{font-style:normal;color:#a99aff}
+#view-dashboard .dash-favorites{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+#view-dashboard .dash-favorite{display:grid;gap:5px;min-width:0;padding:12px;border:1px solid #ffffff12;border-radius:11px;background:#ffffff07;text-align:right;color:#e5eaff}
+#view-dashboard .dash-favorite>span{font-size:17px}
+#view-dashboard .dash-favorite b{font-size:10px;overflow-wrap:anywhere}
+#view-dashboard .dash-favorite small{font-size:9px;color:#8998b4}
+#view-dashboard .dash-empty{padding:18px 10px;border:1px dashed #46557466;border-radius:10px;color:#94a3bd;font-size:10px;line-height:2;text-align:center}
+#view-dashboard .dash-note{margin-top:14px;color:#8291ad;font-size:9px;line-height:2}
+body.light #view-dashboard .dash-metric,body.light #view-dashboard .dash-panel{background:linear-gradient(145deg,#fff,#f2f5fc);border-color:#d7deeb}
+body.light #view-dashboard .dash-metric strong,body.light #view-dashboard .dash-panel-head h2,body.light #view-dashboard .dash-popular-name,body.light #view-dashboard .dash-recent-copy b,body.light #view-dashboard .dash-favorite{color:#18233b}
+body.light #view-dashboard .dash-favorite{background:#f7f9fd;border-color:#d7deeb}
+body.light #view-dashboard .dash-note,body.light #view-dashboard .dash-subtle,body.light #view-dashboard .dash-metric small,body.light #view-dashboard .dash-recent-copy small{color:#63718b}
+@media(max-width:900px){#view-dashboard .dash-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#view-dashboard .dash-favorites{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){#view-dashboard .dash-grid{grid-template-columns:1fr}#view-dashboard .dash-wide{grid-column:auto}#view-dashboard .dash-panel{padding:14px}#view-dashboard .dash-panel-head{align-items:flex-start}}
+
 </style>
 <script>(function(){var l=document.querySelector("link[rel=canonical]");if(l&&/USERNAME/.test(l.href))l.href=location.origin+location.pathname.replace(/index\.html$/,"");var o=document.querySelector("meta[property='og:url']");if(o&&/USERNAME/.test(o.content))o.content=l.href})()</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "آزمایشگاه فیزیک | آزمایشگاه تیا", "description": "آزمایشگاه فیزیک در آزمایشگاه تیا: مدل‌های پایه برای بررسی پدیده‌های فیزیکی. 10 ابزار و شبیه‌ساز تعاملی مثل پرتابه، گرانش دو جرم، آینه‌ها و بازتاب نور برای بچه‌های پایه هشتم.", "url": "https://tia-app.github.io/tia-lab.io/physics/", "inLanguage": "fa", "applicationCategory": "EducationalApplication", "operatingSystem": "Web"}</script>
@@ -43,12 +83,13 @@ body.light{--bg:#eef2fa;--text:#18233b;--muted:#63718b;--line:#d7deeb;background
 <body><noscript><h1>آزمایشگاه فیزیک</h1><p>آزمایشگاه فیزیک در آزمایشگاه تیا: مدل‌های پایه برای بررسی پدیده‌های فیزیکی. 10 ابزار و شبیه‌ساز تعاملی مثل پرتابه، گرانش دو جرم، آینه‌ها و بازتاب نور برای بچه‌های پایه هشتم.</p></noscript>
 <div class="shell">
 <aside class="side" id="side">
- <div class="brand"><div class="mark"><img src="assets/icon-192.png" alt="آزمایشگاه تیا" width="42" height="42"></div><div><strong>آزمایشگاه تیا</strong><small>آزمایشگاه تیاORATORY</small></div></div>
+ <div class="brand"><div class="mark"><img src="assets/icon-192.png" alt="آزمایشگاه تیا" width="42" height="42"></div><div><strong>آزمایشگاه تیا</strong><small>آزمایشگاه علم و فناوری</small></div></div>
  <div class="side-label">فضای کاری</div>
  <button class="nav active" data-view="home"><i><svg class='ic' viewBox='0 0 24 24' width='1em' height='1em' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' style='vertical-align:-.15em'><path d='M3 11l9-8 9 8M5 10v10h14V10'/></svg></i> نمای کلی</button>
  <button class="nav" data-view="labs"><i><svg class='ic' viewBox='0 0 24 24' width='1em' height='1em' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' style='vertical-align:-.15em'><path d='M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2h11.4A1.5 1.5 0 0 0 19 19l-5-10V3'/></svg></i> آزمایشگاه‌ها <span class="count">۹</span></button>
  <button class="nav" data-view="favorites"><i><svg class='ic' viewBox='0 0 24 24' width='1em' height='1em' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' style='vertical-align:-.15em'><path d='M12 3l2.7 6 6.3.6-4.8 4.2 1.6 6.2L12 16.7 6.2 20l1.6-6.2L3 9.6 9.3 9z'/></svg></i> نشان‌شده‌ها</button>
  <button class="nav" data-view="history"><i><svg class='ic' viewBox='0 0 24 24' width='1em' height='1em' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' style='vertical-align:-.15em'><circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/></svg></i> سابقه فعالیت</button>
+ <button class="nav" data-view="dashboard"><i aria-hidden="true">◈</i> داشبورد علمی</button>
  <div class="side-label">میان‌برها</div>
  <button class="nav" data-quick="calculator"><i><svg class='ic' viewBox='0 0 24 24' width='1em' height='1em' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' style='vertical-align:-.15em'><path d='M12 5v14M5 12h14'/></svg></i> ماشین‌حساب</button>
  <button class="nav" data-quick="prime"><i><svg class='ic' viewBox='0 0 24 24' width='1em' height='1em' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' style='vertical-align:-.15em'><path d='M18 5H6l7 7-7 7h12'/></svg></i> بررسی عدد اول</button>
@@ -65,11 +106,26 @@ body.light{--bg:#eef2fa;--text:#18233b;--muted:#63718b;--line:#d7deeb;background
   <div class="cards" id="homeCards"></div>
   <div class="lower"><div class="panel"><h3>ابزارهای سریع</h3><div class="shortcuts"><button class="shortcut" data-quick="calculator"><b>ماشین‌حساب علمی</b><small>محاسبه عبارت‌های عددی</small></button><button class="shortcut" data-quick="prime"><b>بررسی عدد اول</b><small>تحلیل و تجزیه عدد</small></button><button class="shortcut" data-quick="converter"><b>مبدل مبنا</b><small>مبنای ۲ تا ۳۶</small></button><button class="shortcut" data-quick="graph"><b>رسم تابع</b><small>نمایش نمودار تابع</small></button></div></div><div class="panel"><h3>آخرین فعالیت‌ها</h3><div class="activity" id="recent">هنوز فعالیتی ثبت نشده است.</div></div></div>
  </section>
- <section class="view" id="view-labs"><div class="page-title"><div class="kicker">CATALOGUE</div><h1>آزمایشگاه‌ها</h1><p>موضوع مورد نظرت را پیدا کن و ابزار مربوط به آن را باز کن.</p></div><div class="filter"><input id="labFilter" placeholder="جست‌وجو میان آزمایشگاه‌ها و ۹۴ بخش..."><span id="labCount">۹ آزمایشگاه · ۹۴ بخش</span></div><div class="cards" id="allCards"></div></section>
+ <section class="view" id="view-labs"><div class="page-title"><div class="kicker">فهرست</div><h1>آزمایشگاه‌ها</h1><p>موضوع مورد نظرت را پیدا کن و ابزار مربوط به آن را باز کن.</p></div><div class="filter"><input id="labFilter" placeholder="جست‌وجو میان آزمایشگاه‌ها و ۹۴ بخش..."><span id="labCount">۹ آزمایشگاه · ۹۴ بخش</span></div><div class="cards" id="allCards"></div></section>
  <section class="view" id="view-detail"><button class="back" data-view="labs">← بازگشت به آزمایشگاه‌ها</button><div id="detail"></div></section>
  <section class="view" id="view-tool"><button class="back" id="toolBack">← بازگشت</button><div id="toolContent"></div></section>
- <section class="view" id="view-favorites"><div class="page-title"><div class="kicker">SAVED ITEMS</div><h1>نشان‌شده‌ها</h1><p>بخش‌هایی که برای مراجعه دوباره نگه داشته‌ای.</p></div><div id="favorites" class="modules"></div></section>
- <section class="view" id="view-history"><div class="page-title"><div class="kicker">ACTIVITY LOG</div><h1>سابقه فعالیت</h1><p>فهرست محاسبات و ابزارهایی که در این مرورگر باز کرده‌ای.</p></div><div class="panel" id="history"></div></section>
+ <section class="view" id="view-dashboard">
+  <div class="page-title"><div class="kicker">فضای شخصی تیا</div><h1>داشبورد علمی</h1><p>خلاصه‌ای از آزمایشگاه‌ها، سابقه و نشان‌شده‌های ذخیره‌شده در همین مرورگر.</p></div>
+  <div class="dash-metrics">
+   <div class="dash-metric"><span class="dash-icon">⌘</span><div><strong id="dashLabCount">۰</strong><small>آزمایشگاه موجود</small></div></div>
+   <div class="dash-metric"><span class="dash-icon">▦</span><div><strong id="dashModuleCount">۰</strong><small>بخش موضوعی موجود</small></div></div>
+   <div class="dash-metric"><span class="dash-icon">◷</span><div><strong id="dashActivityCount">۰</strong><small>فعالیت ثبت‌شده</small></div></div>
+   <div class="dash-metric"><span class="dash-icon">☆</span><div><strong id="dashFavoriteCount">۰</strong><small>بخش نشان‌شده</small></div></div>
+  </div>
+  <div class="dash-grid">
+   <section class="dash-panel"><div class="dash-panel-head"><div><span class="kicker">کاوش‌های تو</span><h2>آزمایشگاه‌های پربازدید</h2></div><span class="dash-subtle">بر اساس سابقه همین مرورگر</span></div><div id="dashPopular" class="dash-list"></div></section>
+   <section class="dash-panel"><div class="dash-panel-head"><div><span class="kicker">فعالیت اخیر</span><h2>آخرین فعالیت‌ها</h2></div><button class="dash-text-button" type="button" data-dash-view="history">مشاهده همه ←</button></div><div id="dashRecent" class="dash-list"></div></section>
+   <section class="dash-panel dash-wide"><div class="dash-panel-head"><div><span class="kicker">برای بعد</span><h2>دسترسی به نشان‌شده‌ها</h2></div><button class="dash-text-button" type="button" data-dash-view="favorites">همه نشان‌شده‌ها ←</button></div><div id="dashFavorites" class="dash-favorites"></div></section>
+  </div>
+  <p class="dash-note">آمار فعالیت و نشان‌شده‌ها فقط از اطلاعات ذخیره‌شده در همین مرورگر خوانده می‌شود. هیچ داده‌ای درباره کاربران دیگر یا فعالیت‌های ثبت‌نشده نمایش داده نمی‌شود.</p>
+ </section>
+ <section class="view" id="view-favorites"><div class="page-title"><div class="kicker">ذخیره‌شده‌ها</div><h1>نشان‌شده‌ها</h1><p>بخش‌هایی که برای مراجعه دوباره نگه داشته‌ای.</p></div><div id="favorites" class="modules"></div></section>
+ <section class="view" id="view-history"><div class="page-title"><div class="kicker">تاریخچه</div><h1>سابقه فعالیت</h1><p>فهرست محاسبات و ابزارهایی که در این مرورگر باز کرده‌ای.</p></div><div class="panel" id="history"></div></section>
  <footer class="sfoot" id="sfoot"><div class="fg"><div><div class="fb"><img src="assets/icon-192.png" alt="آزمایشگاه تیا" width="34" height="34">آزمایشگاه تیا</div><p>آزمایشگاه فارسی علم و فناوری برای بچه‌های پایه هشتم: ریاضی، فیزیک، زیست‌شناسی، فضا، هوش مصنوعی و علم داده؛ همه به‌صورت شبیه‌ساز و مدل تعاملی.</p></div><div><h5>آزمایشگاه‌ها</h5><a href="math/">ریاضیات</a><a href="ai/">هوش مصنوعی</a><a href="physics/">فیزیک</a><a href="tech/">فناوری</a><a href="space/">فضا</a><a href="data/">علم داده</a><a href="earth/">زمین</a><a href="library/">دانشنامه</a><a href="biology/">زیست‌شناسی</a></div><div><h5>منابع</h5><a href="library/scientists/">دانشمندان و دستاوردها</a><a href="library/timeline/">گاه‌شمار علم</a><a href="library/formulas/">فرمول‌های ریاضی</a><a href="library/glossary/">واژه‌نامهٔ علمی</a><a href="library/discoveries/">کشفیات مهم</a></div><div><h5>پیوندها</h5><a href="biology/">زیست‌شناسی؛ حس و حرکت</a><a href="math/sieve/">غربال اراتستن</a></div></div><details><summary>فهرست همهٔ بخش‌ها</summary><div><b>ریاضیات:</b> <a href="math/sieve/">غربال اراتستن</a><a href="math/ulam-spiral/">مارپیچ اعداد اول</a><a href="math/prime-test/">تحلیل اعداد اول</a><a href="math/twin-primes/">اعداد اول دوقلو</a><a href="math/prime-gaps/">فاصله اعداد اول</a><a href="math/factorization/">تجزیه به عوامل اول</a><a href="math/big-numbers/">محاسبات اعداد بزرگ</a><a href="math/sequences/">دنباله‌های عددی</a><a href="math/function-plotter/">رسم تابع</a><a href="math/geometry/">هندسه و مساحت</a></div><div><b>هوش مصنوعی:</b> <a href="ai/perceptron/">پرسپترون ساده</a><a href="ai/function-learning/">یادگیری یک تابع</a><a href="ai/genetic-algorithm/">الگوریتم ژنتیک</a><a href="ai/pathfinding-agent/">عامل مسیر‌یاب</a><a href="ai/q-learning/">نمایش Q-Learning</a><a href="ai/path-search/">جست‌وجوی مسیر</a><a href="ai/data-cleaning/">آماده‌سازی داده</a><a href="ai/decision-stump/">درخت تصمیم ساده</a><a href="ai/kmeans/">خوشه‌بندی نقاط</a><a href="ai/classification-metrics/">ارزیابی دسته‌بندی</a></div><div><b>فیزیک:</b> <a href="physics/projectile/">پرتابه</a><a href="physics/gravity/">گرانش دو جرم</a><a href="physics/mirrors/">آینه‌ها و بازتاب نور</a><a href="physics/circuit-builder/">ساخت مدار الکتریکی</a><a href="physics/rc-rl-circuits/">مدار RC و RL گذرا</a><a href="physics/wave-interference/">موج سینوسی</a><a href="physics/magnetism/">مغناطیس و آهنربای الکتریکی</a><a href="physics/static-electricity/">الکتریسیته ساکن و میدان الکتریکی</a><a href="physics/lorentz-force/">مغناطیس و نیروی لورنتس</a><a href="physics/lenses-refraction/">شکست نور و عدسی‌ها</a></div><div><b>فناوری:</b> <a href="tech/code-stats/">ویرایشگر متن کد</a><a href="tech/sorting/">مرتب‌سازی الگوریتمی</a><a href="tech/base-converter/">مبدل مبناهای عددی</a><a href="tech/json-validator/">خوانش و قالب‌بندی JSON</a><a href="tech/caesar-cipher/">رمزگذاری آموزشی سزار</a><a href="tech/engineering-calculator/">محاسبه‌گر مهندسی</a><a href="tech/regex-lab/">آزمایشگر عبارت منظم</a><a href="tech/text-counter/">ابزار شمارش متن</a><a href="tech/javascript-lab/">آزمایشگاه JavaScript</a><a href="tech/html-builder/">ساختار صفحه وب</a></div><div><b>فضا:</b> <a href="space/solar-system/">مدل منظومه شمسی</a><a href="space/orbit-ellipse/">مدار بیضوی آموزشی</a><a href="space/planet-sizes/">مقایسه سیارات</a><a href="space/weight-on-planets/">وزن در سیارات</a><a href="space/distance-scale/">مقیاس فاصله فضایی</a><a href="space/light-time/">محاسبه زمان نور</a><a href="space/schwarzschild-radius/">سیاه‌چاله؛ مفهوم و شعاع</a><a href="space/moons/">مقایسه قمرها</a><a href="space/travel-time/">مأموریت فضایی؛ محاسبه زمان</a><a href="space/astronomical-units/">مبدل واحدهای نجومی</a></div><div><b>علم داده:</b> <a href="data/z-scores/">تحلیلگر داده</a><a href="data/descriptive-statistics/">آمار توصیفی</a><a href="data/bar-chart/">نمودار میله‌ای</a><a href="data/correlation/">همبستگی پیرسون</a><a href="data/frequency-table/">توزیع فراوانی</a><a href="data/regression/">رگرسیون خطی</a><a href="data/data-generator/">تولید داده آزمایشی</a><a href="data/scatter-plot/">نمودار پراکندگی</a><a href="data/compare-datasets/">مقایسه دو مجموعه</a><a href="data/moving-average/">میانگین متحرک</a></div><div><b>زمین:</b> <a href="earth/earth-basics/">کره زمین؛ داده‌های پایه</a><a href="earth/distance-bearing/">فاصله دو نقطه روی زمین</a><a href="earth/coordinates/">مختصات جغرافیایی</a><a href="earth/map-scale/">مقیاس نقشه</a><a href="earth/earthquake-energy/">محاسبه بزرگی زلزله</a><a href="earth/water-cycle/">چرخه آب؛ مدل ساده</a><a href="earth/heat-index/">شاخص دمایی</a><a href="earth/water-pressure/">عمق و فشار آب</a><a href="earth/unit-converter/">تبدیل ارتفاع و واحد</a><a href="earth/earth-atlas/">اطلس مفاهیم زمین</a></div><div><b>دانشنامه:</b> <a href="library/scientists/">دانشمندان و دستاوردها</a><a href="library/timeline/">گاه‌شمار علم</a><a href="library/formulas/">فرمول‌های ریاضی</a><a href="library/math-concepts/">مفاهیم ریاضی</a><a href="library/physics-concepts/">مفاهیم فیزیک</a><a href="library/ai-concepts/">مبانی هوش مصنوعی</a><a href="library/astronomy-terms/">واژه‌های اخترشناسی</a><a href="library/technologies/">فناوری‌های نو</a><a href="library/discoveries/">کشفیات مهم</a><a href="library/glossary/">واژه‌نامه علمی</a></div><div><b>زیست‌شناسی:</b> <a href="biology/nervous-system-map/">دستگاه عصبی؛ نقشهٔ تعاملی</a><a href="biology/brain-3d/">مغز سه‌بعدی</a><a href="biology/reflex-spinal-cord/">بازتاب و نخاع</a><a href="biology/neuron-3d/">نورون سه‌بعدی</a><a href="biology/action-potential/">پتانسیل عمل</a><a href="biology/synapse/">سیناپس و ناقل‌های عصبی</a><a href="biology/memory-plasticity/">حافظه و تغییرپذیری مغز</a><a href="biology/diseases-addiction/">بیماری‌ها، اعتیاد و محافظت</a><a href="biology/receptors/">گیرنده‌ها و اندام‌های حسی</a><a href="biology/eye-vision/">چشم و دیدن</a><a href="biology/ear-smell-taste/">گوش، بویایی و چشایی</a><a href="biology/skeleton-bone/">اسکلت و استخوان</a><a href="biology/joint-muscle/">مفصل و ماهیچه</a><a href="biology/summary-quiz/">خلاصه و آزمون</a></div></details><div class="fc"><span>© ۲۰۲۶ آزمایشگاه تیا · همهٔ حقوق محفوظ است.</span><span>علم را آزمایش کن.</span></div></footer>
 </main>
 </div><div class="toast" id="toast"></div>
@@ -95,7 +151,7 @@ function stats(){$("#activityN").textContent=digits(state.history.length);$("#fa
 function card(l,i){return `<article class="lab" style="--tone:${l.tone}" data-lab="${i}"><div class="labtop"><span class="labicon">${l.icon}</span><span class="labnum">LAB / ${String(i+1).padStart(2,"0")}</span></div><h3>${l.name}</h3><p>${l.desc}</p><div class="labfoot"><span>${digits(l.mods.length)} بخش</span><b>←</b></div></article>`}
 function drawCards(){let c=labs.map(card).join("");$("#homeCards").innerHTML=c;$("#allCards").innerHTML=c;bindCards()}
 function bindCards(){$$("[data-lab]").forEach(e=>e.onclick=()=>openLab(+e.dataset.lab))}
-function show(v,title){$$(".view").forEach(x=>x.classList.remove("active"));$("#view-"+v).classList.add("active");state.view=v;$("#crumb").textContent=title||({home:"نمای کلی",labs:"آزمایشگاه‌ها",favorites:"نشان‌شده‌ها",history:"سابقه فعالیت"}[v]||"ابزار");$$(".nav[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===v));$("#side").classList.remove("open");scrollTo({top:0,behavior:"smooth"})}
+function show(v,title){const target=$("#view-"+v);if(!target)return;$$(".view").forEach(x=>x.classList.remove("active"));target.classList.add("active");state.view=v;$("#crumb").textContent=title||({home:"نمای کلی",labs:"آزمایشگاه‌ها",favorites:"نشان‌شده‌ها",history:"سابقه فعالیت",dashboard:"داشبورد علمی"}[v]||"ابزار");$$(".nav[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===v));$("#side").classList.remove("open");scrollTo({top:0,behavior:"smooth"})}
 function openLab(i){state.lab=i;let l=labs[i];$("#detail").innerHTML=`<div class="detailhead" style="border-color:${l.tone}55"><div class="kicker">${l.en.toUpperCase()} / LAB ${String(i+1).padStart(2,"0")}</div><h1>${l.icon} ${l.name}</h1><p>${l.desc}</p></div><div class="modules">${l.mods.map((m,j)=>`<button class="module" data-module="${j}"><span class="num">${digits(j+1)}</span><span><b>${m}</b><small>ابزار و محاسبه تعاملی</small></span><em>←</em></button>`).join("")}</div>`;$$("[data-module]").forEach(b=>b.onclick=()=>openModule(i,+b.dataset.module));show("detail",l.name)}
 function field(label,id,value,type="text",placeholder=""){return `<div class="field"><label>${label}</label><input id="${id}" type="${type}" value="${value}" placeholder="${placeholder}"></div>`}
 function result(id="result",txt="نتیجه در این قسمت نمایش داده می‌شود."){return `<div class="result" id="${id}">${txt}</div>`}
@@ -311,10 +367,58 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":
 function toggleFav(key){if(state.favs.includes(key))state.favs=state.favs.filter(x=>x!==key);else state.favs.push(key);save();stats();renderFavs();toast("فهرست نشان‌شده‌ها به‌روز شد.")}
 function renderFavs(){let el=$("#favorites");el.innerHTML=state.favs.map(k=>{let [l,m]=k.split("-").map(Number);return `<button class="module" data-fav="${k}"><span class="num">${labs[l].icon}</span><span><b>${labs[l].mods[m]}</b><small>${labs[l].name}</small></span><em>←</em></button>`}).join("")||'<div class="empty">هنوز بخشی نشان نشده است.</div>';$$("[data-fav]").forEach(b=>b.onclick=()=>{let [l,m]=b.dataset.fav.split("-").map(Number);openModule(l,m)})}
 function recent(){$("#recent").innerHTML=state.history.slice(0,4).map(x=>`<div>${escapeHtml(x.s)} <small style="color:#71809a"> · ${x.t}</small></div>`).join("")||"هنوز فعالیتی ثبت نشده است."}
+
+function dashboardModuleFromEntry(entry){
+ for(let li=0;li<labs.length;li++){
+  for(let mi=0;mi<labs[li].mods.length;mi++){
+   if(entry===labs[li].name+" / "+labs[li].mods[mi])return [li,mi];
+  }
+ }
+ return null;
+}
+function renderDashboard(){
+ const history=Array.isArray(state.history)?state.history:[];
+ const favorites=Array.isArray(state.favs)?state.favs:[];
+ $("#dashLabCount").textContent=digits(labs.length);
+ $("#dashModuleCount").textContent=digits(labs.reduce((total,lab)=>total+lab.mods.length,0));
+ $("#dashActivityCount").textContent=digits(history.length);
+ $("#dashFavoriteCount").textContent=digits(favorites.length);
+
+ const counts=labs.map((lab,index)=>({index,name:lab.name,count:history.reduce((total,item)=>total+(item&&dashboardModuleFromEntry(item.s)?.[0]===index?1:0),0)})).filter(item=>item.count>0).sort((a,b)=>b.count-a.count);
+ const max=counts.length?counts[0].count:0;
+ $("#dashPopular").innerHTML=counts.length?counts.slice(0,6).map(item=>'<button type="button" class="dash-popular-row" data-dash-lab="'+item.index+'"><span class="dash-popular-name">'+escapeHtml(item.name)+'</span><span class="dash-bar"><i style="width:'+(item.count/max*100)+'%"></i></span><b>'+digits(item.count)+'</b></button>').join(""):'<div class="dash-empty">هنوز فعالیتی ثبت نشده است. پس از بازکردن ابزارها، آزمایشگاه‌های استفاده‌شده اینجا نمایش داده می‌شوند.</div>';
+
+ $("#dashRecent").innerHTML=history.length?history.slice(0,6).map(item=>{
+  const target=item&&dashboardModuleFromEntry(item.s);
+  const title=escapeHtml(item&&item.s||"فعالیت ثبت‌شده");
+  const date=escapeHtml(item&&item.t||"");
+  return '<button type="button" class="dash-recent-row" '+(target?'data-dash-open="'+target.join("-")+'"':'disabled')+'><span class="dash-recent-dot"></span><span class="dash-recent-copy"><b>'+title+'</b><small>'+date+'</small></span><em>←</em></button>';
+ }).join(""):'<div class="dash-empty">هنوز فعالیتی ثبت نشده است.</div>';
+
+ const validFavorites=favorites.map(key=>{
+  const pair=String(key).split("-").map(Number);
+  const lab=labs[pair[0]],module=lab&&lab.mods[pair[1]];
+  return lab&&module?{key,lab,module,pair}:null;
+ }).filter(Boolean).slice(0,8);
+ $("#dashFavorites").innerHTML=validFavorites.length?validFavorites.map(item=>'<button type="button" class="dash-favorite" data-dash-open="'+item.pair.join("-")+'"><span>'+escapeHtml(item.lab.icon)+'</span><b>'+escapeHtml(item.module)+'</b><small>'+escapeHtml(item.lab.name)+'</small></button>').join(""):'<div class="dash-empty">هنوز بخشی نشان نشده است. می‌توانی از داخل هر ابزار، بخش دلخواهت را نشان‌دار کنی.</div>';
+
+ $$("[data-dash-lab]").forEach(button=>button.onclick=()=>openLab(Number(button.dataset.dashLab)));
+ $$("[data-dash-open]").forEach(button=>button.onclick=()=>{
+  const pair=button.dataset.dashOpen.split("-").map(Number);
+  if(labs[pair[0]]&&labs[pair[0]].mods[pair[1]])openModule(pair[0],pair[1]);
+ });
+ $$("[data-dash-view]").forEach(button=>button.onclick=()=>{
+  const view=button.dataset.dashView;
+  show(view);
+  if(view==="history")renderHistory();
+  if(view==="favorites")renderFavs();
+ });
+}
+
 function renderHistory(){$("#history").innerHTML=state.history.map(x=>`<div class="historyrow"><span>${escapeHtml(x.s)}</span><small>${x.t}</small></div>`).join("")||'<div class="empty">هنوز فعالیتی ثبت نشده است.</div>'}
 function filterLabs(q){let term=q.toLowerCase(),ids=[];labs.forEach((l,i)=>{if((l.name+l.en+l.desc+l.mods.join("")).toLowerCase().includes(term))ids.push(i)});$("#allCards").innerHTML=ids.map(i=>card(labs[i],i)).join("")||'<div class="empty">موردی پیدا نشد.</div>';bindCards();$("#labCount").textContent=digits(ids.length)+" آزمایشگاه"}
-drawCards();stats();recent();renderFavs();
-$$("[data-view]").forEach(b=>b.onclick=()=>{let v=b.dataset.view;show(v);if(v==="history")renderHistory();if(v==="favorites")renderFavs()});
+drawCards();stats();recent();renderFavs();renderDashboard();
+$$("[data-view]").forEach(b=>b.onclick=()=>{let v=b.dataset.view;show(v);if(v==="history")renderHistory();if(v==="favorites")renderFavs();if(v==="dashboard")renderDashboard()});
 $$("[data-quick]").forEach(b=>b.onclick=()=>openQuick(b.dataset.quick));
 $("#labFilter").oninput=e=>filterLabs(e.target.value);
 $("#globalSearch").onkeydown=e=>{if(e.key==="Enter"){let q=e.target.value.trim().toLowerCase();if(!q)return;let found=[];labs.forEach((l,i)=>l.mods.forEach((m,j)=>{if(m.toLowerCase().includes(q)||l.name.toLowerCase().includes(q))found.push([i,j])}));if(found.length===1)openModule(...found[0]);else{show("labs","نتایج جست‌وجو");$("#labFilter").value=e.target.value;filterLabs(e.target.value)}}};
@@ -347,5 +451,5 @@ document.addEventListener("keydown",e=>{if(e.key==="/"&&!["INPUT","TEXTAREA"].in
 <script src="assets/bio3.js?v=10"></script>
 <script src="assets/bio4.js?v=10"></script>
 <script src="assets/engines6.js?v=10"></script>
-<script src="assets/fx.js?v=10"></script>
+<script src="assets/fx.js?v=14"></script>
 </body></html>

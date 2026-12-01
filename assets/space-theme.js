@@ -11,7 +11,7 @@ if(hero){
  if(copy&&!copy.querySelector(".space-status")){
   const badge=document.createElement("div");
   badge.className="space-status";
-  badge.textContent="TIA · SCIENTIFIC WORKSPACE";
+  badge.textContent="تیا · فضای کار علمی";
   const kicker=copy.querySelector(".kicker");
   if(kicker)kicker.insertAdjacentElement("afterend",badge);else copy.prepend(badge);
  }
@@ -22,7 +22,7 @@ if(hero){
   orb.appendChild(satellite);
   const tag=document.createElement("span");
   tag.className="space-orbit-tag";
-  tag.textContent="EXPLORATION SYSTEM · 01";
+  tag.textContent="سامانه کاوش · ۰۱";
   orb.appendChild(tag);
  }}
 })();
