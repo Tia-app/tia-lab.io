@@ -163,3 +163,7 @@ body.space-theme .side-label{padding-top:18px}
 body.space-theme.light #view-home .hero{background:linear-gradient(112deg,#f5e8eb,#e7edff 55%,#e0f2f6);border-color:#d6c6d9}
 body.space-theme.light #view-home .hero p{color:#4b5872}
 body.space-theme.light #view-home .metric,body.space-theme.light #view-home .lab{background:linear-gradient(145deg,#fff,#f2f5fc);color:#18233b}
+
+/* متن فارسی نباید حرف‌فاصله بگیرد (حروف از هم جدا می‌شوند) */
+body.space-theme .kicker,body.space-theme .space-status,body.space-theme .space-orbit-tag{letter-spacing:0!important;text-transform:none!important}
+body.space-theme .space-status,body.space-theme .space-orbit-tag{font-family:inherit!important;direction:rtl!important;font-size:12px!important}

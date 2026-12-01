@@ -17,7 +17,7 @@ MS=[["sieve","ulam-spiral","prime-test","twin-primes","prime-gaps","factorizatio
 ["nervous-system-map","brain-3d","reflex-spinal-cord","neuron-3d","action-potential","synapse","memory-plasticity","diseases-addiction","receptors","eye-vision","ear-smell-taste","skeleton-bone","joint-muscle","summary-quiz"]]
 assert len(labs)==9 and all(len(l["mods"])==len(MS[i]) for i,l in enumerate(labs))
 ab={m[1]:(m[2],m[3]) for m in re.finditer(r'"(\d+-\d+)":\["([^"]*)","([^"]*)"',open(os.path.join(ROOT,"assets/about.js"),encoding="utf8").read())}
-for m in re.finditer(r'"(\d+)-(\d+)":"([^"]*)"',open(os.path.join(ROOT,"assets/about.js"),encoding="utf8").read().split("window.ABOUT2=")[1]):ab[m[1]+"-"+m[2]]=(labs[int(m[1])]["mods"][int(m[2])]+" چیست؟",m[3])
+for m in re.finditer(r'"(\d+)-(\d+)":"([^"]*)"',open(os.path.join(ROOT,"assets/about.js"),encoding="utf8").read().split("window.ABOUT2=")[1]):ab[m[1]+"-"+m[2]]=(labs[int(m[1])]["mods"][int(m[2])]+("" if m[1]=="7" else " چیست؟"),m[3])
 open(os.path.join(ROOT,"assets/routes.js"),"w",encoding="utf8").write("window.ROUTES={l:"+json.dumps(LS)+",m:"+json.dumps(MS)+',root:(function(){var b=document.querySelector("base");return b?b.href:new URL(".",location.href).href})(),u:function(l,m){return new URL(l===undefined?"./":ROUTES.l[l]+"/"+(m===undefined?"":ROUTES.m[l][m]+"/"),ROUTES.root).href}};\n')
 for d in LS+["labs"]:shutil.rmtree(os.path.join(ROOT,d),ignore_errors=True)
 for f in os.listdir(os.path.join(ROOT,"tools")):
