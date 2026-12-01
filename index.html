@@ -162,7 +162,7 @@ function writeStoredValue(key,value){
   try{localStorage.setItem(key,value);return true;}
   catch(error){console.warn("Could not save local data:",key,error);return false;}
 }
-const state={view:"home",lab:null,back:"home",history:readStoredArray("tia_hist").filter(item=>item&&typeof item.s==="string"&&typeof item.t==="string"),favs:readStoredArray("tia_favs").filter(item=>typeof item==="string"&&/^\\d+-\\d+$/.test(item))};
+const state={view:"home",lab:null,back:"home",history:readStoredArray("tia_hist").filter(item=>item&&typeof item.s==="string"&&typeof item.t==="string"),favs:readStoredArray("tia_favs").filter(item=>typeof item==="string"&&/^\d+-\d+$/.test(item))};
 const digits=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[+d]);
 function save(){
   writeStoredValue("tia_hist",JSON.stringify(state.history));
