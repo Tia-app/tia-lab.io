@@ -133,7 +133,7 @@ jobs:
                   "expected at least 100 HTML and 20 JS files."
               )
 
-          excluded_roots = {".git", ".github", "site-upload"}
+          excluded_roots = {".git", ".github", "site-upload", "scripts"}
           def is_deploy_file(path):
               rel = path.relative_to(root)
               if any(part in excluded_roots for part in rel.parts):
@@ -170,6 +170,7 @@ jobs:
             --exclude='/.git/' \
             --exclude='/.github/' \
             --exclude='/site-upload/' \
+            --exclude='/scripts/' \
             --exclude='/README.md' \
             --exclude='/LICENSE' \
             --exclude='/CHANGELOG-FA.txt' \
