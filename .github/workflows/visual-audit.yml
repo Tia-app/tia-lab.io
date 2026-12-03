@@ -8,6 +8,13 @@ on:
       - '.github/workflows/visual-audit.yml'
       - 'assets/lab-tools.js'
       - 'assets/scene3d3.js'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'index.html'
+      - 'assets/**'
+      - '.github/workflows/visual-audit.yml'
   workflow_dispatch:
 
 permissions:
@@ -18,6 +25,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -34,7 +47,19 @@ jobs:
           node <<'NODE'
           const { chromium } = require("playwright");
           const fs = require("node:fs");
+          const { spawn } = require("node:child_process");
           (async () => {
+            const server = spawn("python3", ["-m", "http.server", "4173", "--bind", "127.0.0.1"], { cwd: process.cwd(), stdio: "ignore" });
+            let ready = false;
+            for (let attempt = 0; attempt < 40; attempt++) {
+              try {
+                const response = await fetch("http://127.0.0.1:4173/");
+                const body = await response.arrayBuffer();
+                if (response.ok && body.byteLength > 0) { ready = true; break; }
+              } catch (_) {}
+              await new Promise(resolve => setTimeout(resolve, 250));
+            }
+            if (!ready) { server.kill(); throw new Error("Local visual-audit server did not start."); }
             const browser = await chromium.launch({ headless: true });
             const results = [];
             for (const profile of [
@@ -48,7 +73,7 @@ jobs:
               page.on("requestfailed", req => failedRequests.push(req.url() + " :: " + (req.failure()?.errorText || "failed")));
               let responseStatus = null;
               try {
-                const response = await page.goto("https://tia-app.github.io/tia-lab.io/", { waitUntil: "domcontentloaded", timeout: 60000 });
+                const response = await page.goto("http://127.0.0.1:4173/", { waitUntil: "domcontentloaded", timeout: 60000 });
                 responseStatus = response?.status() ?? null;
                 await page.waitForTimeout(5000);
                 await page.screenshot({ path: "visual-audit/" + profile.name + "-home.png", fullPage: true, animations: "disabled" });
@@ -137,6 +162,7 @@ jobs:
               await page.close();
             }
             await browser.close();
+            server.kill();
             fs.writeFileSync("visual-audit/report.json", JSON.stringify(results, null, 2));
             console.log(JSON.stringify(results, null, 2));
             const failed = results.some(r =>
