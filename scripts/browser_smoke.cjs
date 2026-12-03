@@ -52,6 +52,26 @@ const path = require("node:path");
     await page.locator('#side [data-view="home"]').click();
     await page.waitForSelector("#view-home.active");
 
+    // Quick tools must return to the view from which they were opened.
+    for (const view of ["home", "labs", "dashboard"]) {
+      if (view !== "home") {
+        await page.locator(`#side [data-view="${view}"]`).click();
+        await page.waitForSelector(`#view-${view}.active`);
+      }
+      for (const id of ["calculator", "prime", "converter"]) {
+        await page.locator(`#side [data-quick="${id}"]`).click();
+        await page.waitForSelector("#view-tool.active");
+        await page.locator("#toolBack").click();
+        await page.waitForSelector(`#view-${view}.active`);
+      }
+    }
+    await page.locator('#side [data-view="home"]').click();
+    await page.waitForSelector("#view-home.active");
+    await page.locator('#view-home [data-quick="graph"]').click();
+    await page.waitForSelector("#view-tool.active");
+    await page.locator("#toolBack").click();
+    await page.waitForSelector("#view-home.active");
+
     if (pageErrors.length) {
       throw new Error("Browser JavaScript errors:\\n" + pageErrors.join("\\n"));
     }

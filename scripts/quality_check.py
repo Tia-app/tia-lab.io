@@ -2,6 +2,8 @@
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit, unquote
+from datetime import date
+import xml.etree.ElementTree as ET
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -75,6 +77,48 @@ def main():
             checked_refs += 1
             if not target.is_file():
                 errors.append(f"{rel}: broken local {kind} reference: {value}")
+
+    # Keep the published sitemap aligned with generated page routes.
+    sitemap = ROOT / "sitemap.xml"
+    if not sitemap.is_file():
+        errors.append("sitemap.xml: file is missing")
+    else:
+        try:
+            tree = ET.parse(sitemap)
+            namespace = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+            entries = tree.findall("sm:url", namespace)
+            locations = []
+            expected_base = "https://tia-app.github.io/tia-lab.io/"
+            for entry in entries:
+                loc = entry.findtext("sm:loc", default="", namespaces=namespace).strip()
+                lastmod = entry.findtext("sm:lastmod", default="", namespaces=namespace).strip()
+                if not loc.startswith(expected_base):
+                    errors.append(f"sitemap.xml: unexpected or missing canonical URL: {loc}")
+                    continue
+                if loc in locations:
+                    errors.append(f"sitemap.xml: duplicate URL: {loc}")
+                locations.append(loc)
+                relative = loc[len(expected_base):]
+                target = ROOT / relative / "index.html" if relative else ROOT / "index.html"
+                if not target.is_file():
+                    errors.append(f"sitemap.xml: URL has no matching page: {loc}")
+                try:
+                    modified = date.fromisoformat(lastmod)
+                    if modified > date.today():
+                        errors.append(f"sitemap.xml: future lastmod date for {loc}: {lastmod}")
+                except ValueError:
+                    errors.append(f"sitemap.xml: invalid lastmod date for {loc}: {lastmod}")
+            expected_pages = {"" if p.parent == ROOT else p.relative_to(ROOT).parent.as_posix() for p in pages if p.name == "index.html"}
+            actual_pages = {"" if loc == expected_base else loc[len(expected_base):].rstrip("/") for loc in locations}
+            if expected_pages != actual_pages:
+                missing = sorted(expected_pages - actual_pages)
+                stale = sorted(actual_pages - expected_pages)
+                if missing:
+                    errors.append("sitemap.xml: missing page routes: " + ", ".join(missing[:20]))
+                if stale:
+                    errors.append("sitemap.xml: stale page routes: " + ", ".join(stale[:20]))
+        except (ET.ParseError, OSError) as exc:
+            errors.append(f"sitemap.xml: cannot parse sitemap: {exc}")
 
     if errors:
         print(f"FAILED: {len(errors)} issue(s) across {len(pages)} HTML page(s).")
