@@ -106,7 +106,9 @@ jobs:
                             const overlap = all.some((a, i) => all.slice(i + 1).some(b =>
                               a.x < b.right && a.right > b.x && a.y < b.bottom && a.bottom > b.y
                             ));
-                            const duplicateToolbar = !!el.closest(".canvaswrap")?.querySelector(".tia-viz-toolbar");
+                            const toolbar = el.closest(".canvaswrap")?.querySelector(".tia-viz-toolbar");
+                            const toolbarStyle = toolbar ? getComputedStyle(toolbar) : null;
+                            const duplicateToolbar = !!toolbar && toolbarStyle.display !== "none" && toolbarStyle.visibility !== "hidden" && Number(toolbarStyle.opacity) > 0;
                             return { overlap, duplicateToolbar, buttons, badge };
                           });
                           await page.locator("#toolContent .d3").screenshot({ path: "visual-audit/mobile-3d-controls.png", animations: "disabled" });
@@ -141,7 +143,7 @@ jobs:
               r.fatalError || r.responseStatus !== 200 || !r.title || r.bodyTextLength < 100 ||
               r.horizontalOverflow || r.pageErrors.length || r.failedRequests.length ||
               (r.moduleAudit && (
-                r.moduleAudit.totalModules < 34 ||
+                r.moduleAudit.totalModules < 94 ||
                 r.moduleAudit.labs.some(l => l.modules.some(m => m.failure || m.errors?.length || !m.title || m.toolTextLength < 20)) ||
                 (r.moduleAudit.threeDControls && (r.moduleAudit.threeDControls.overlap || r.moduleAudit.threeDControls.duplicateToolbar))
               ))
