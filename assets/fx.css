@@ -40,7 +40,7 @@ body.light #stars{opacity:.12}
 
 .sfoot{display:block!important;border-top:1px solid var(--line);margin-top:40px;padding:34px 0 18px;color:var(--muted);font-size:13px!important;line-height:2}
 .sfoot .fg{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:28px}
-.sfoot h5{margin:0 0 10px;font-size:14px;color:var(--text)}
+.sfoot h2{margin:0 0 10px;font-size:14px;color:var(--text)}
 .sfoot a{display:block;color:var(--muted);text-decoration:none;padding:2px 0;transition:.2s}.sfoot a:hover{color:#fff;transform:translateX(-3px)}
 .sfoot .fb{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--text);font-size:16px;margin-bottom:8px}
 .sfoot .fb img{width:34px;height:34px;border-radius:9px}
