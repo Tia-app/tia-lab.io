@@ -14,7 +14,7 @@ style.textContent=[
 ".canvaswrap:fullscreen canvas,.canvaswrap:-webkit-full-screen canvas{width:100%!important;height:auto!important;max-height:calc(100vh - 16px)!important;object-fit:contain}",
 ".b3:fullscreen canvas,.b3:-webkit-full-screen canvas{width:100%!important;height:100%!important}",
 ".tia-viz:fullscreen .tia-viz-toolbar,.tia-viz:-webkit-full-screen .tia-viz-toolbar{top:14px;right:14px}",
-"@media(max-width:600px){.tia-viz-toolbar{top:8px;right:8px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;opacity:1}.tia-viz-tool{min-height:30px;padding:4px 7px;font-size:10px;white-space:nowrap}}",
+"@media(max-width:600px){.tia-viz-toolbar{opacity:1}.tia-viz-tool{min-height:30px;padding:4px 7px;font-size:10px}}",
 "@media(prefers-reduced-motion:reduce){.tia-viz-toolbar{transition:none}}"
 ].join("");
 document.head.appendChild(style);
@@ -40,7 +40,6 @@ const saveCanvas=async(canvas,button)=>{
  }catch(e){notify(button,"ذخیره ممکن نیست");}
 };
 const addTools=target=>{
- if(target.closest(".d3"))return;
  if(target.dataset.tiaTools==="1")return;
  target.dataset.tiaTools="1";
  target.classList.add("tia-viz");

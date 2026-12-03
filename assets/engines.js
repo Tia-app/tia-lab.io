@@ -14,16 +14,24 @@ window.TIA={E,F,R,Bt,cv,loop,pt,g,L,en};
 E["0-0"]=h=>{
 h.innerHTML=`<div class="ctl">${F("sn","حد بالا (هر عدد طبیعی)",100)}${R("ss","سرعت نمایش",1,100,35)}${Bt("sgo","شروع غربال")}${Bt("sx","توقف","ghost")}</div><div class="bar"><i id="sb"></i></div><div class="result" id="so">حد را وارد کن و غربال را آغاز کن. تا ۲۵۰۰ عدد، خط‌خوردن مضرب‌ها گام‌به‌گام دیده می‌شود؛ برای عددهای بزرگ‌تر شمارش قطعه‌ای با نوار پیشرفت اجرا می‌شود (بدون سقف).</div>`;
 const W=1000,H=500,c=cv(h,W,H),x=c.getContext("2d");let S=null,stop={v:0};
+cv(h,10,10);const c2=[...h.querySelectorAll("canvas")].pop(),fig=new TC.Figure(c2,{panels:[]});c2.parentNode.style.display="none";
+const primeChart=n=>{const m=Math.min(n,6e6),fl=TM.flags(m),K=170,samp=[...new Set(Array.from({length:K+1},(_,i)=>Math.round(10*Math.pow(m/10,i/K))))].filter(v=>v>=10&&v<=m);
+const pi=[],xln=[],li=[],ra=[],rb=[];let ci=0,k=0;const lf=u=>1/Math.log(u);let Lc=TC.integrate(lf,2,samp[0],2000),prev=samp[0];
+for(let j=2;j<=m&&ci<samp.length;j++){if(fl[j])k++;if(samp[ci]===j){const u=j;if(ci>0){Lc+=TC.integrate(lf,prev,u,200);prev=u}const xl=u/Math.log(u);pi.push([u,k]);xln.push([u,xl]);li.push([u,Lc]);ra.push([u,k/xl]);rb.push([u,k/Lc]);ci++}}
+const P=TC.theme.pal;return{panels:[{h:360,title:"شمارش اعداد اول: π(x) و دو تقریب",subtitle:n>m?"نمودار تا "+L(m)+" رسم شده است؛ مقدار دقیق تا "+L(n)+" در نتیجهٔ بالا آمده.":"قضیهٔ اعداد اول: π(x) ~ x/ln x و تقریب بهتر Li(x)",x:{label:"x",scale:"log",short:"x"},y:{label:"π(x)",scale:"log"},
+series:[{type:"line",data:li,color:P[2],label:"Li(x) = ∫₂ˣ dt/ln t",dash:[7,5],width:2},{type:"line",data:xln,color:P[3],label:"x / ln x",dash:[2,4],width:2.2},{type:"line",data:pi,color:P[0],label:"π(x) — شمارش واقعی",width:2.8}]},
+{h:290,title:"نسبت تقریب‌ها به مقدار واقعی",subtitle:"هر دو نسبت به ۱ میل می‌کنند؛ Li(x) بسیار سریع‌تر",x:{label:"x",scale:"log",short:"x"},y:{label:"π(x) ÷ تقریب",min:.75,max:1.3},
+series:[{type:"hline",y:1,color:P[1],text:"۱ = تطابق کامل",dash:[6,5]},{type:"line",data:ra,color:P[3],label:"π(x) ÷ (x/ln x)",width:2.4},{type:"line",data:rb,color:P[2],label:"π(x) ÷ Li(x)",width:2.4}]}]}};
 const paint=(i,col)=>{const{cols,cell}=S,px=(i-1)%cols*cell,py=Math.floor((i-1)/cols)*cell;x.fillStyle=col;x.fillRect(px+1,py+1,cell-2,cell-2);if(cell>=20){x.fillStyle="#fff";x.font=`${cell*.36}px Vazirmatn,Arial`;x.textAlign="center";x.textBaseline="middle";x.fillText(i,px+cell/2,py+cell/2)}};
 const fin=()=>{S.done=1;let k=0;for(let i=2;i<=S.n;i++)if(!S.cp[i]){k++;paint(i,"#59d6a3")}g("sb").style.width="100%";g("so").innerHTML=`تعداد اعداد اول تا ${L(S.n)}: <b>${L(k)}</b><br>سبز: اول · قرمز تیره: مرکب`};
 const step=()=>{if(S.k<=S.n){if(!S.cp[S.k]){S.cp[S.k]=1;paint(S.k,"#5a2f4a")}S.k+=S.p}else{paint(S.p,"#59d6a3");do S.p++;while(S.p*S.p<=S.n&&S.cp[S.p]);if(S.p*S.p>S.n)fin();else{S.k=S.p*S.p;paint(S.p,"#f0bc72")}}};
 g("sx").onclick=()=>{stop.v=1;if(S)S.done=1};
-g("sgo").onclick=async()=>{stop.v=1;await 0;const my=stop={v:0},n=Math.floor(Number(en(g("sn").value)));x.clearRect(0,0,W,H);g("sb").style.width="0";
+g("sgo").onclick=async()=>{stop.v=1;await 0;const my=stop={v:0},n=Math.floor(Number(en(g("sn").value)));c.parentNode.style.display="";c2.parentNode.style.display="none";x.clearRect(0,0,W,H);g("sb").style.width="0";
 if(!(n>=2)){g("so").textContent="یک عدد صحیح ۲ یا بزرگ‌تر وارد کن.";return}
 if(n<=2500){const cols=Math.ceil(Math.sqrt(n*W/H)),rows=Math.ceil(n/cols),cell=Math.floor(Math.min(W/cols,H/rows));S={n,cols,cell,cp:new Uint8Array(n+2),p:2,k:4,acc:0,done:0};for(let i=1;i<=n;i++)paint(i,i===1?"#222c40":"#1c2a46");paint(2,"#f0bc72");g("so").textContent="در حال اجرا…";if(n<4)fin()}
 else{S=null;g("so").textContent="در حال شمارش قطعه‌ای…";const t0=performance.now(),r=await cnt(n,p=>g("sb").style.width=p*100+"%",my);if(r===null){g("so").textContent="متوقف شد.";return}g("sb").style.width="100%";
 g("so").innerHTML=`π(${L(n)}) = <b>${L(r)}</b><br>زمان: ${((performance.now()-t0)/1e3).toFixed(2)} ثانیه · تقریب n/ln n: ${L(Math.round(n/Math.log(n)))} (نسبت ${(r/(n/Math.log(n))).toFixed(4)})`;
-x.fillStyle="#a99aff";x.font="64px Vazirmatn,Arial";x.textAlign="center";x.fillText(L(r),W/2,H/2);x.font="20px Vazirmatn,Arial";x.fillStyle="#9aa8c0";x.fillText("عدد اول تا "+L(n),W/2,H/2+50)}};
+c.parentNode.style.display="none";c2.parentNode.style.display="";fig.set(primeChart(n))}};
 loop(c,dt=>{if(!S||S.done)return;S.acc+=dt*2*10**(g("ss").value/20);let q=0;while(S.acc>=1&&!S.done&&q++<4e5){S.acc--;step()}g("sb").style.width=Math.min(100,S.p/Math.sqrt(S.n)*100)+"%"});
 g("sgo").click()};
 
@@ -43,33 +51,50 @@ g("uz").oninput=sched;g("un").onchange=sched;g("ugo").onclick=()=>{const n=Math.
 
 E["0-2"]=h=>{
 h.innerHTML=`<div class="ctl">${F("pn","عدد (بدون محدودیت طول)","170141183460469231731687303715884105727")}${Bt("pg","بررسی")}</div><div class="result" id="po"></div>`;
-const go=()=>{const o=g("po");try{const s=en(g("pn").value);if(!/^\d+$/.test(s))throw Error("فقط رقم وارد کن.");const n=BigInt(s),t0=performance.now();let r=`<span class="mono">${s.length>40?s.slice(0,18)+"…"+s.slice(-18):s}</span> (${L(s.length)} رقم)<br>`;
+cv(h,10,10);const c2=[...h.querySelectorAll("canvas")].pop(),fig=new TC.Figure(c2,{panels:[]}),wrp=c2.parentNode;wrp.style.display="none";
+const lnB=b=>{const t=b.toString();return t.length<16?Math.log(Number(t)):Math.log(Number(t.slice(0,15)))+(t.length-15)*Math.LN10};
+const go=()=>{const o=g("po");wrp.style.display="none";try{const s=en(g("pn").value);if(!/^\d+$/.test(s))throw Error("فقط رقم وارد کن.");const n=BigInt(s),t0=performance.now();let r=`<span class="mono">${s.length>40?s.slice(0,18)+"…"+s.slice(-18):s}</span> (${L(s.length)} رقم)<br>`;
 const p=bp(n);r+=`نتیجه: <b>${p?"اول":n<2n?"نه اول و نه مرکب":"مرکب"}</b> — ${n<(1n<<81n)?"آزمون میلر–رابین قطعی":"آزمون میلر–رابین با ۱۲ پایه (احتمالی، خطای ناچیز)"}<br>`;
 if(n>=2n){let a=n+1n,k=0;while(!bp(a)&&performance.now()-t0<2500){a++;k++}r+=`عدد اول بعدی: <span class="mono">${bp(a)?a:"یافت نشد (زمان)"}</span><br>`;if(n>2n){let b=n-1n;while(b>1n&&!bp(b)&&performance.now()-t0<3500)b--;r+=`عدد اول قبلی: <span class="mono">${b>1n&&bp(b)?b:"یافت نشد"}</span><br>`}}
 if(p&&bp(2n*n+1n))r+="عدد اول سوفی ژرمن است (۲n+۱ هم اول است).<br>";
 if(p&&n>2n)r+=`باقیمانده بر ۶: ${n%6n} ${(n%6n===1n||n%6n===5n)?"":"(غیرعادی)"}<br>`;
-o.innerHTML=r+`<small>زمان محاسبه: ${(performance.now()-t0).toFixed(1)} میلی‌ثانیه</small>`}catch(e){o.textContent="خطا: "+e.message}};
+o.innerHTML=r+`<small>زمان محاسبه: ${(performance.now()-t0).toFixed(1)} میلی‌ثانیه</small>`;
+if(n>=2n){const P=TC.theme.pal,Wn=30,lo=n-BigInt(Wn)<2n?2n:n-BigInt(Wn),cells=[];let np=0;for(let m=lo;m<=n+BigInt(Wn);m++){const pp=bp(m);if(pp)np++;cells.push({k:Number(m-n),p:pp})}
+const obs=np/cells.length*100,pred=100/lnB(n);
+const strip=(c,rc,T)=>{const cols=21,cw=Math.min(34,(rc.w-24)/cols),ch=cw*.92,rows=Math.ceil(cells.length/cols),x0=rc.x+rc.w/2-cols*cw/2,y0=rc.y+10;cells.forEach((q,i)=>{const cx=x0+(i%cols)*cw,cy=y0+Math.floor(i/cols)*ch;c.fillStyle=q.p?P[1]:"#17233d";c.beginPath();if(c.roundRect)c.roundRect(cx+1.5,cy+1.5,cw-3,ch-3,5);else c.rect(cx+1.5,cy+1.5,cw-3,ch-3);c.fill();if(q.k===0){c.strokeStyle=P[2];c.lineWidth=2.4;c.stroke()}T.txt(c,q.k>0?"+"+q.k:String(q.k).replace("-","\u2212"),cx+cw/2,cy+ch/2,{size:Math.max(9,cw*.34),color:q.p?"#052018":"#8b9ab6",align:"center",base:"middle",dir:"ltr",weight:q.p?700:400})});
+const yb=y0+rows*ch+22;c.fillStyle=P[1];c.fillRect(rc.x+rc.w/2+10,yb-8,14,14);T.txt(c,"اول",rc.x+rc.w/2+30,yb,{size:12.5,color:T.theme.text,align:"left",base:"middle"});c.fillStyle="#17233d";c.fillRect(rc.x+rc.w/2-74,yb-8,14,14);T.txt(c,"مرکب",rc.x+rc.w/2-54,yb,{size:12.5,color:T.theme.text,align:"left",base:"middle"});T.txt(c,"کادر زرد = خود عدد (۰)",rc.x+rc.w/2,yb+26,{size:11.5,color:T.theme.sub,align:"center"})};
+fig.set({layout:"row",weights:[1.5,.9],panels:[{h:330,title:"اعداد اطراف n (۳۰ عدد قبل و بعد)",custom:strip},{h:330,title:"چگالی اول‌ها",subtitle:"مشاهده‌شده در این پنجره در برابر پیش‌بینی 1/ln n",x:{label:"",cat:{0:"مشاهده‌شده",1:"پیش‌بینی نظری"},short:"",min:-.6,max:1.6},y:{label:"٪ از اعداد",zero:true},series:[{type:"bar",data:[[0,obs],[1,pred]],colors:[P[0],P[2]],color:P[0],label:"چگالی",w:.6,tipFmt:y=>(+y.toFixed(2))+"٪"}]}]});wrp.style.display=""}}catch(e){o.textContent="خطا: "+e.message}};
 g("pg").onclick=go;g("pn").onkeydown=e=>{if(e.key==="Enter")go()};go()};
 
 E["0-5"]=h=>{
 h.innerHTML=`<div class="ctl">${F("fn","عدد صحیح (بدون محدودیت طول)","600851475143")}${Bt("fg","تجزیه کن")}</div><div class="result" id="fo"></div>`;
-const go=()=>{const o=g("fo");try{const s=en(g("fn").value);if(!/^\d+$/.test(s)||BigInt(s)<2n)throw Error("عدد صحیح ۲ یا بزرگ‌تر وارد کن.");const n=BigInt(s),t0=performance.now();let f;try{f=fac(n)}catch(e){if(e.message==="HARD")throw Error("این عدد عامل‌های اول بسیار بزرگ دارد و در مرورگر زمان‌بر است.");throw e}
+cv(h,10,10);const c2=[...h.querySelectorAll("canvas")].pop(),fig=new TC.Figure(c2,{panels:[]}),wrp=c2.parentNode;wrp.style.display="none";
+const lnB=b=>{const t=b.toString();return t.length<16?Math.log(Number(t)):Math.log(Number(t.slice(0,15)))+(t.length-15)*Math.LN10};
+const go=()=>{const o=g("fo");wrp.style.display="none";try{const s=en(g("fn").value);if(!/^\d+$/.test(s)||BigInt(s)<2n)throw Error("عدد صحیح ۲ یا بزرگ‌تر وارد کن.");const n=BigInt(s),t0=performance.now();let f;try{f=fac(n)}catch(e){if(e.message==="HARD")throw Error("این عدد عامل‌های اول بسیار بزرگ دارد و در مرورگر زمان‌بر است.");throw e}
 const m=new Map();f.forEach(p=>m.set(p,(m.get(p)||0)+1));const ex=[...m];let tau=1n,sig=1n,phi=n;ex.forEach(([p,e])=>{tau*=BigInt(e+1);sig*=(p**BigInt(e+1)-1n)/(p-1n);phi=phi/p*(p-1n)});
 const cls=sig-n>n?"فراوان":sig-n===n?"کامل":"ناقص";
-o.innerHTML=`<span class="mono">${s} = ${ex.map(([p,e])=>e>1?`${p}<sup>${e}</sup>`:p).join(" × ")}</span><br>تعداد مقسوم‌علیه‌ها τ: <span class="mono">${tau}</span><br>مجموع مقسوم‌علیه‌ها σ: <span class="mono">${sig}</span> (${cls})<br>تابع اویلر φ: <span class="mono">${phi}</span><br><small>${f.length===1?"عدد اول است · ":""}زمان: ${(performance.now()-t0).toFixed(1)} میلی‌ثانیه</small>`}catch(e){o.textContent="خطا: "+e.message}};
+o.innerHTML=`<span class="mono">${s} = ${ex.map(([p,e])=>e>1?`${p}<sup>${e}</sup>`:p).join(" × ")}</span><br>تعداد مقسوم‌علیه‌ها τ: <span class="mono">${tau}</span><br>مجموع مقسوم‌علیه‌ها σ: <span class="mono">${sig}</span> (${cls})<br>تابع اویلر φ: <span class="mono">${phi}</span><br><small>${f.length===1?"عدد اول است · ":""}زمان: ${(performance.now()-t0).toFixed(1)} میلی‌ثانیه</small>`;
+if(!(ex.length===1&&ex[0][1]===1)){const P=TC.theme.pal,ln=lnB(n),cat={},bars=ex.map(([p,e],i)=>{cat[i]=e>1?p+String(e).split("").map(d=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[+d]).join(""):String(p);return[i,e*lnB(p)/ln*100]}),panels=[{h:330,title:"سهم هر عامل اول در اندازهٔ عدد",subtitle:"ln n = Σ eᵢ·ln pᵢ ؛ ارتفاع هر میله سهم آن عامل از ln n است",x:{label:"عامل اول (pᵉ)",cat,short:"عامل",min:-.6,max:ex.length-.4},y:{label:"سهم از ln n (٪)",zero:true,max:100},series:[{type:"bar",data:bars,colors:bars.map((_,i)=>P[i%P.length]),color:P[0],label:"سهم از ln n",w:.7,tipFmt:(y)=>(+y.toFixed(2))+"٪"}]}];
+const tauN=Number(tau);if(tauN<=4000&&s.length<=150){const ds=[1n];ex.forEach(([p,e])=>{const cur=ds.slice();let pw=1n;for(let k=1;k<=e;k++){pw*=p;cur.forEach(d=>ds.push(d*pw))}});ds.sort((a,b)=>a<b?-1:a>b?1:0);const N=Number(n),pts=ds.map(d=>[Number(d),Number(n/d)]);
+if(Number.isFinite(N)){panels.push({h:340,title:"زوج‌های مقسوم‌علیه",subtitle:"هر نقطه یک زوج (d ، n÷d) با حاصل‌ضرب n است؛ نقطه‌ها روی هذلولی و متقارن حول √n‌اند",x:{label:"مقسوم‌علیه d",scale:"log",short:"d"},y:{label:"n ÷ d",scale:"log"},series:[{type:"line",fn:u=>N/u,a:1,b:N,logx:true,n:120,color:P[2],label:"d × (n÷d) = n",dash:[6,5],width:1.8},{type:"scatter",data:pts,color:P[0],label:"مقسوم‌علیه‌ها ("+ds.length+")",r:4.4},{type:"vline",x:Math.sqrt(N),color:P[1],text:"√n",dash:[4,4]}]})}}
+fig.set({panels});wrp.style.display=""}}catch(e){o.textContent="خطا: "+e.message}};
 g("fg").onclick=go;g("fn").onkeydown=e=>{if(e.key==="Enter")go()};go()};
 
 E["0-8"]=h=>{
-h.innerHTML=`<div class="ctl">${F("f1","f₁(x)","sin(x)*x")}${F("f2","f₂(x)","x^2/10-3")}${F("f3","f₃(x)","5*exp(-x^2)")}${Bt("fr","بازنشانی نما","ghost")}</div><div class="result" id="fo" dir="ltr">sin cos tan asin acos atan sinh cosh tanh exp ln log sqrt abs floor ceil round pi e</div>`;
-const W=1000,H=600,c=cv(h,W,H),x=c.getContext("2d"),col=["#a99aff","#59d6a3","#f0bc72"];let cx=0,cy=0,sc=50,dr=null;
-const draw=()=>{x.fillStyle="#091321";x.fillRect(0,0,W,H);const st=10**Math.floor(Math.log10(W/sc/6));x.font="12px Arial";x.textAlign="left";x.lineWidth=1;
-for(let v=Math.ceil((cx-W/2/sc)/st)*st;v<=cx+W/2/sc;v+=st){const px=(v-cx)*sc+W/2;x.strokeStyle=Math.abs(v)<st/2?"#7184a4":"#1c2a44";x.beginPath();x.moveTo(px,0);x.lineTo(px,H);x.stroke();x.fillStyle="#6d7c98";x.fillText(+v.toPrecision(6),px+3,H-6)}
-for(let v=Math.ceil((cy-H/2/sc)/st)*st;v<=cy+H/2/sc;v+=st){const py=(cy-v)*sc+H/2;x.strokeStyle=Math.abs(v)<st/2?"#7184a4":"#1c2a44";x.beginPath();x.moveTo(0,py);x.lineTo(W,py);x.stroke();x.fillStyle="#6d7c98";x.fillText(+v.toPrecision(6),4,py-3)}
-[1,2,3].forEach(i=>{const s=g("f"+i).value.trim();if(!s)return;let f;try{f=compile(s)}catch(e){g("fo").textContent="f"+i+": "+e.message;return}x.strokeStyle=col[i-1];x.lineWidth=2.4;x.beginPath();let on=false,p0=0;for(let px=0;px<=W;px++){let Y;try{Y=f(cx+(px-W/2)/sc)}catch{Y=NaN}const py=(cy-Y)*sc+H/2;if(!Number.isFinite(Y)||Math.abs(py-H/2)>5e3){on=false;continue}if(on&&Math.abs(py-p0)<H*2)x.lineTo(px,py);else x.moveTo(px,py);on=true;p0=py}x.stroke()})};
-c.onpointerdown=e=>{dr=pt(c,e);c.setPointerCapture(e.pointerId)};c.onpointerup=()=>dr=null;
-c.onpointermove=e=>{const p=pt(c,e);if(dr){cx-=(p[0]-dr[0])/sc;cy+=(p[1]-dr[1])/sc;dr=p;draw()}};
-c.addEventListener("wheel",e=>{e.preventDefault();const p=pt(c,e),k=e.deltaY<0?1.15:1/1.15,ax=cx+(p[0]-W/2)/sc,ay=cy-(p[1]-H/2)/sc;sc*=k;cx=ax-(p[0]-W/2)/sc;cy=ay+(p[1]-H/2)/sc;draw()},{passive:false});
-["f1","f2","f3"].forEach(i=>g(i).oninput=draw);g("fr").onclick=()=>{cx=cy=0;sc=50;draw()};draw()};
+h.innerHTML=`<div class="ctl">${F("f1","f₁(x)","sin(x)*x")}${F("f2","f₂(x)","x^2/10-3")}${F("f3","f₃(x)","5*exp(-x^2)")}${Bt("fr","بازنشانی نما","ghost")}${Bt("ffit","برازش محور y","ghost")}</div><div class="result" id="fo"></div>`;
+const c=cv(h,1000,600),sb=["₁","₂","₃"],pal=TC.theme.pal;let last="";
+const nf=v=>TC.fmtFull(Math.abs(v)<1e-9?0:+v.toPrecision(5)),pr=m=>"("+nf(m.x)+", "+nf(m.y)+")",row=(h,b)=>`<div style="display:flex;gap:10px;align-items:baseline;margin:3px 0"><span style="min-width:30px;font-weight:700">${h}</span><span style="flex:1">${b}</span></div>`;
+const info=(marks,P)=>{const L=[];P.errs.forEach(e=>L.push(row("⚠",`<span style="color:#f27d8d">${e}</span>`)));
+const by=(fi,t)=>marks.filter(m=>m.fi===fi&&m.t===t).sort((a,b)=>a.x-b.x);
+P.fns.forEach((f,i)=>{if(!f.f||P.hidden.has(i))return;const r=by(i,"root"),e=by(i,"ext"),k=sb[f.n];
+let s=r.length?`ریشه‌ها: <span dir="ltr">${r.slice(0,8).map(m=>nf(m.x)).join(" ,  ")}</span>`:"ریشه‌ای در این نما نیست";
+if(e.length)s+=`<br>اکسترمم‌های موضعی: <span dir="ltr">${e.slice(0,5).map(pr).join("  ")}</span>`;L.push(row(`<span style="color:${f.color}">f${k}</span>`,s))});
+const it=marks.filter(m=>m.t==="int").sort((a,b)=>a.x-b.x);if(it.length)L.push(row("∩",`نقاط تقاطع توابع: <span dir="ltr">${it.slice(0,6).map(pr).join("  ")}</span>`));
+L.push(`<div style="margin-top:8px;color:#8b9ab6;font-size:10.5px">○ ریشه · ◆ اکسترمم موضعی · ◉ تقاطع &nbsp;|&nbsp; کشیدن: جابه‌جایی · چرخ ماوس: زوم (Shift فقط x، Alt فقط y) · دوبار کلیک: بازنشانی · کلیک روی راهنما: پنهان/نمایش تابع</div>`);
+const out=L.join("");if(out!==last){last=out;g("fo").innerHTML=out}};
+const P=new TC.Plotter(c,{onMarks:info});P.errs=[];
+const upd=()=>{P.errs=[];const list=[];["f1","f2","f3"].forEach((id,i)=>{const s=g(id).value.trim();if(!s)return;try{list.push({expr:s,f:compile(s),n:i,color:pal[i]})}catch(e){P.errs.push("f"+sb[i]+": "+e.message);list.push({expr:s,f:null,n:i,err:1,color:pal[i]})}});P.setFunctions(list)};
+["f1","f2","f3"].forEach(i=>{g(i).oninput=upd;g(i).dir="ltr";g(i).style.textAlign="left";g(i).spellcheck=false});g("fr").onclick=()=>P.reset();g("ffit").onclick=()=>P.fitY();upd()};
 
 E["2-1"]=h=>{
 h.innerHTML=`<div class="ctl">${Bt("p1","دو جسم","ghost")}${Bt("p2","هشت‌شکل سه‌جسمی","ghost")}${Bt("p3","منظومه کوچک","ghost")}${Bt("p4","خوشه تصادفی","ghost")}${R("nsp","سرعت زمان",1,30,8)}${Bt("ntr","ردپا","ghost")}</div><div class="result" id="no">برای افزودن جرم تازه روی صفحه کلیک کن. انتگرال‌گیر: ورله سرعتی (پایستار)، با نرم‌سازی کوچک.</div>`;
