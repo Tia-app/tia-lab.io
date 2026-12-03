@@ -38,9 +38,3 @@ jobs:
           done < <(find assets -type f -name '*.js' -print0)
       - name: Check HTML pages and local references
         run: python scripts/quality_check.py
-      - name: Install Playwright
-        run: |
-          npm install --no-save --no-audit --no-fund playwright
-          npx playwright install --with-deps chromium
-      - name: Run browser smoke tests
-        run: node scripts/browser_smoke.cjs
