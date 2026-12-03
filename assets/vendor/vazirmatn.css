@@ -4,7 +4,7 @@
   font-family:"Vazirmatn";
   font-style:normal;
   font-weight:100 900;
-  font-display:optional;
+  font-display:block;
   src:url("Vazirmatn-variable.woff2") format("woff2"),
       url("https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/webfonts/Vazirmatn%5Bwght%5D.woff2") format("woff2");
 }
