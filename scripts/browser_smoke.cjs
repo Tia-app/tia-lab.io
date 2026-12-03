@@ -22,6 +22,8 @@ const path = require("node:path");
     browser = await chromium.launch({ headless: true });
     const page = await browser.newPage();
     const pageErrors = [];
+    const consoleErrors = [];
+    page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
     page.on("pageerror", error => pageErrors.push(error.message));
 
     await page.addInitScript(() => {
@@ -33,7 +35,7 @@ const path = require("node:path");
     await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
     await page.waitForSelector("#view-home.active");
     const labCards = await page.locator("#homeCards .lab").count();
-    if (labCards !== 9) throw new Error(`Expected 9 home lab cards, found ${labCards}.`);
+    if (labCards !== 9) throw new Error(`Expected 9 home lab cards, found ${labCards}.\nPage errors: ${pageErrors.join(" | ") || "none"}\nConsole errors: ${consoleErrors.join(" | ") || "none"}`);
 
     for (const view of ["labs", "favorites", "history", "dashboard"]) {
       await page.locator(`#side [data-view="${view}"]`).click();
