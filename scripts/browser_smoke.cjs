@@ -24,7 +24,7 @@ const path = require("node:path");
     const pageErrors = [];
     const consoleErrors = [];
     page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
-    page.on("pageerror", error => pageErrors.push(error.message));
+    page.on("pageerror", error => pageErrors.push(error.stack || error.message));
 
     await page.addInitScript(() => {
       localStorage.setItem("tia_hist", "{broken-json");
