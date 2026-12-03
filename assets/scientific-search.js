@@ -20,8 +20,8 @@ const wrapper=document.createElement("div");wrapper.className="tia-search-wrap";
 input.parentElement.parentElement.insertBefore(wrapper,input.parentElement);wrapper.appendChild(input.parentElement);
 const panel=document.createElement("div");panel.className="tia-search-panel";panel.id="tiaSearchResults";
 panel.setAttribute("role","listbox");panel.setAttribute("aria-label","نتایج جست‌وجوی علمی");panel.hidden=true;wrapper.appendChild(panel);
-input.setAttribute("aria-controls",panel.id);input.setAttribute("aria-expanded","false");
-input.setAttribute("autocomplete","off");input.setAttribute("aria-autocomplete","list");
+input.setAttribute("role","combobox");input.setAttribute("aria-haspopup","listbox");input.setAttribute("aria-controls",panel.id);input.setAttribute("aria-expanded","false");
+input.setAttribute("aria-autocomplete","list");input.setAttribute("autocomplete","off");
 const style=document.createElement("style");
 style.textContent=
 ".tia-search-wrap{position:relative;display:flex;align-items:center}"+
@@ -43,7 +43,7 @@ style.textContent=
 "body.light .tia-search-result{color:#17243b}body.light .tia-search-result small{color:#4d5b73}";
 document.head.appendChild(style);
 let active=-1,lastQuery="";
-const close=()=>{panel.hidden=true;input.setAttribute("aria-expanded","false");active=-1};
+const close=()=>{panel.hidden=true;input.setAttribute("aria-expanded","false");input.removeAttribute("aria-activedescendant");active=-1};
 const open=()=>{panel.hidden=false;input.setAttribute("aria-expanded","true")};
 const score=(record,query)=>{
  const words=query.split(" ").filter(Boolean);if(!words.length)return 0;
@@ -79,7 +79,7 @@ const render=()=>{
  const hint=document.createElement("div");hint.className="tia-search-hint";
  hint.textContent="برای بازکردن یک نتیجه، روی آن کلیک کن یا با کلیدهای جهت‌نما انتخابش کن.";panel.appendChild(hint);
  results.forEach(({record},index)=>{
-  const button=document.createElement("button");button.type="button";button.className="tia-search-result";
+  const button=document.createElement("div");button.className="tia-search-result";button.id="tiaSearchOption"+index;button.tabIndex=-1;
   button.setAttribute("role","option");button.setAttribute("aria-selected","false");
   const icon=document.createElement("span");icon.className="tsr-icon";icon.textContent="⌕";
   const copy=document.createElement("span");copy.className="tsr-copy";
@@ -95,6 +95,7 @@ const setActive=index=>{
  const items=[...panel.querySelectorAll(".tia-search-result")];if(!items.length){active=-1;return}
  active=(index+items.length)%items.length;
  items.forEach((item,i)=>item.setAttribute("aria-selected",i===active?"true":"false"));
+ input.setAttribute("aria-activedescendant",items[active].id);
  items[active].scrollIntoView({block:"nearest"});
 };
 input.addEventListener("input",render);
