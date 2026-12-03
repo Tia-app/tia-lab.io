@@ -140,10 +140,9 @@ const labs=[
 {name:"زیست‌شناسی",en:"Biology",icon:"<svg class='ic' viewBox='0 0 24 24' width='1em' height='1em' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' style='vertical-align:-.15em'><path d='M9 4h6v5h5v6h-5v5H9v-5H4V9h5z'/></svg>",tone:"#8be26e",desc:"دستگاه عصبی، حس و حرکت؛ مدل‌های سه‌بعدی و شبیه‌ساز",mods:["دستگاه عصبی؛ نقشهٔ تعاملی","مغز سه‌بعدی","بازتاب و نخاع","نورون سه‌بعدی","پتانسیل عمل","سیناپس و ناقل‌های عصبی","حافظه و تغییرپذیری مغز","بیماری‌ها، اعتیاد و محافظت","گیرنده‌ها و اندام‌های حسی","چشم و دیدن","گوش، بویایی و چشایی","اسکلت و استخوان","مفصل و ماهیچه","خلاصه و آزمون"]}
 ];
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const readStoredArray=(key)=>{try{const raw=localStorage.getItem(key);if(!raw)return [];const value=JSON.parse(raw);return Array.isArray(value)?value:[]}catch(e){return []}};
-const state={view:"home",lab:null,back:"home",history:readStoredArray("tia_hist"),favs:readStoredArray("tia_favs")};
+const state={view:"home",lab:null,back:"home",history:JSON.parse(localStorage.getItem("tia_hist")||"[]"),favs:JSON.parse(localStorage.getItem("tia_favs")||"[]")};
 const digits=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[+d]);
-function save(){try{localStorage.setItem("tia_hist",JSON.stringify(state.history));localStorage.setItem("tia_favs",JSON.stringify(state.favs));}catch(e){}}
+function save(){localStorage.setItem("tia_hist",JSON.stringify(state.history));localStorage.setItem("tia_favs",JSON.stringify(state.favs));}
 function toast(s){let t=$("#toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)}
 function log(s){state.history.unshift({s,t:new Date().toLocaleString("fa-IR")});state.history=state.history.slice(0,80);save();stats();recent()}
 function stats(){$("#activityN").textContent=digits(state.history.length);$("#favN").textContent=digits(state.favs.length)}
@@ -445,7 +444,7 @@ document.addEventListener("keydown",e=>{if(e.key==="/"&&!["INPUT","TEXTAREA"].in
 <script src="assets/scene3d.js?v=10"></script>
 <script src="assets/scene3d2.js?v=10"></script>
 <script src="assets/vendor-loader.js?v=1"></script>
-<script src="assets/scene3d3.js?v=10"></script>
+<script src="assets/scene3d3.js?v=11"></script>
 <script src="assets/bio-core.js?v=10"></script>
 <script src="assets/bio1.js?v=10"></script>
 <script src="assets/bio2.js?v=10"></script>
@@ -453,4 +452,5 @@ document.addEventListener("keydown",e=>{if(e.key==="/"&&!["INPUT","TEXTAREA"].in
 <script src="assets/bio4.js?v=10"></script>
 <script src="assets/engines6.js?v=10"></script>
 <script src="assets/fx.js?v=15"></script>
+<script src="assets/tia-ai-widget.js?v=1" defer></script>
 </body></html>
