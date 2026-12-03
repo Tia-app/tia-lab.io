@@ -108,7 +108,7 @@ def main():
                         errors.append(f"sitemap.xml: future lastmod date for {loc}: {lastmod}")
                 except ValueError:
                     errors.append(f"sitemap.xml: invalid lastmod date for {loc}: {lastmod}")
-            expected_pages = {p.relative_to(ROOT).parent.as_posix() for p in pages if p.name == "index.html"}
+            expected_pages = {"" if p.parent == ROOT else p.relative_to(ROOT).parent.as_posix() for p in pages if p.name == "index.html"}
             actual_pages = {"" if loc == expected_base else loc[len(expected_base):].rstrip("/") for loc in locations}
             if expected_pages != actual_pages:
                 missing = sorted(expected_pages - actual_pages)
