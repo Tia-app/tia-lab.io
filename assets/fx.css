@@ -4,7 +4,7 @@
 .nav{font-size:14px}.crumb,.search input,.filter,.filter input{font-size:13px}.metric small,.lab p,.module small,.heading p,.page-title p,.tool>p,.activity,.empty{font-size:12px}
 .lab h3,.module b{font-size:15px}.lab .labfoot{font-size:12px}.btn{font-size:13px;padding:11px 18px}.hero p{font-size:14px}.kicker{font-size:12px}
 .field label{font-size:12px}.field input,.field select,.field textarea{font-size:14px}.result{font-size:14px}.subtle{font-size:12px}.footer,footer{font-size:12px}
-@keyframes up{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes up{from{opacity:0}to{opacity:1}}
 @keyframes flow{to{background-position:200% 0}}@keyframes pulse{50%{box-shadow:0 0 0 7px #59d6a300;opacity:.6}}@keyframes shine{to{transform:translateX(-260%) skewX(-20deg)}}@keyframes halo{50%{box-shadow:0 8px 44px #7567ffaa}}
 .cards>*,.modules>*,.metric,.panel,.detailhead{animation:up .75s cubic-bezier(.2,.8,.2,1) both}
 .hero{animation:up .9s cubic-bezier(.2,.8,.2,1) both}.mark{animation:halo 4s ease-in-out infinite}
