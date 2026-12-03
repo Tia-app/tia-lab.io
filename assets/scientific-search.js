@@ -18,9 +18,9 @@ labs.forEach((lab,li)=>lab.mods.forEach((module,mi)=>{
 }));
 const wrapper=document.createElement("div");wrapper.className="tia-search-wrap";
 input.parentElement.parentElement.insertBefore(wrapper,input.parentElement);wrapper.appendChild(input.parentElement);
-const panel=document.createElement("div");panel.className="tia-search-panel";panel.id="tiaSearchResults";
-panel.setAttribute("role","listbox");panel.setAttribute("aria-label","نتایج جست‌وجوی علمی");panel.hidden=true;wrapper.appendChild(panel);
-input.setAttribute("role","combobox");input.setAttribute("aria-haspopup","listbox");input.setAttribute("aria-controls",panel.id);input.setAttribute("aria-expanded","false");
+const panel=document.createElement("div");panel.className="tia-search-panel";panel.id="tiaSearchResults";panel.hidden=true;wrapper.appendChild(panel);
+const listbox=document.createElement("div");listbox.id="tiaSearchList";listbox.setAttribute("role","listbox");listbox.setAttribute("aria-label","نتایج جست‌وجوی علمی");panel.appendChild(listbox);
+input.setAttribute("role","combobox");input.setAttribute("aria-haspopup","listbox");input.setAttribute("aria-controls",listbox.id);input.setAttribute("aria-expanded","false");
 input.setAttribute("aria-autocomplete","list");input.setAttribute("autocomplete","off");
 const style=document.createElement("style");
 style.textContent=
@@ -67,17 +67,17 @@ const choose=record=>{
  }
 };
 const render=()=>{
- const raw=input.value.trim(),query=normalize(raw);lastQuery=raw;panel.replaceChildren();active=-1;
+ const raw=input.value.trim(),query=normalize(raw);lastQuery=raw;panel.replaceChildren();listbox.replaceChildren();panel.appendChild(listbox);active=-1;
  if(!query){close();return}
  const results=records.map(record=>({record,rank:score(record,query)}))
   .filter(x=>x.rank>0).sort((a,b)=>b.rank-a.rank||a.record.title.localeCompare(b.record.title,"fa")).slice(0,9);
  if(!results.length){
-  const empty=document.createElement("div");empty.className="tia-search-empty";
+  const empty=document.createElement("div");empty.className="tia-search-empty";empty.setAttribute("role","status");
   empty.textContent="نتیجه‌ای پیدا نشد. نام یک مفهوم علمی یا آزمایشگاه را امتحان کن.";
   panel.appendChild(empty);open();return;
  }
  const hint=document.createElement("div");hint.className="tia-search-hint";
- hint.textContent="برای بازکردن یک نتیجه، روی آن کلیک کن یا با کلیدهای جهت‌نما انتخابش کن.";panel.appendChild(hint);
+ hint.textContent="برای بازکردن یک نتیجه، روی آن کلیک کن یا با کلیدهای جهت‌نما انتخابش کن.";panel.insertBefore(hint,listbox);
  results.forEach(({record},index)=>{
   const button=document.createElement("div");button.className="tia-search-result";button.id="tiaSearchOption"+index;button.tabIndex=-1;
   button.setAttribute("role","option");button.setAttribute("aria-selected","false");
@@ -87,12 +87,12 @@ const render=()=>{
   const desc=document.createElement("small");desc.textContent=record.description.slice(0,170);
   const meta=document.createElement("em");meta.textContent=record.category+" · "+record.route;
   copy.append(title,desc,meta);button.append(icon,copy);
-  button.addEventListener("mouseenter",()=>setActive(index));button.addEventListener("click",()=>choose(record));panel.appendChild(button);
+  button.addEventListener("mouseenter",()=>setActive(index));button.addEventListener("click",()=>choose(record));listbox.appendChild(button);
  });
  panel._records=results.map(x=>x.record);open();
 };
 const setActive=index=>{
- const items=[...panel.querySelectorAll(".tia-search-result")];if(!items.length){active=-1;return}
+ const items=[...listbox.querySelectorAll(".tia-search-result")];if(!items.length){active=-1;return}
  active=(index+items.length)%items.length;
  items.forEach((item,i)=>item.setAttribute("aria-selected",i===active?"true":"false"));
  input.setAttribute("aria-activedescendant",items[active].id);
