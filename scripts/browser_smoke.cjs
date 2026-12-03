@@ -28,6 +28,8 @@ const path = require("node:path");
     page.on("pageerror", error => pageErrors.push(error.stack || error.message));
 
     await page.addInitScript(() => {
+      window.__scriptLoadErrors = [];
+      window.addEventListener("error", event => window.__scriptLoadErrors.push({ message: event.message, source: event.filename, line: event.lineno, column: event.colno }));
       localStorage.setItem("tia_hist", "{broken-json");
       localStorage.setItem("tia_favs", JSON.stringify({ unexpected: true }));
       localStorage.setItem("tia_theme", "dark");
@@ -36,7 +38,7 @@ const path = require("node:path");
     await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
     await page.waitForSelector("#view-home.active");
     const labCards = await page.locator("#homeCards .lab").count();
-    if (labCards !== 9) throw new Error(`Expected 9 home lab cards, found ${labCards}.\nPage errors: ${pageErrors.join(" | ") || "none"}\nConsole errors: ${consoleErrors.join(" | ") || "none"}`);
+    if (labCards !== 9) { const scriptLoadErrors = await page.evaluate(() => window.__scriptLoadErrors || []); throw new Error(`Expected 9 home lab cards, found ${labCards}.\nPage errors: ${pageErrors.join(" | ") || "none"}\nScript errors: ${JSON.stringify(scriptLoadErrors)}\nConsole errors: ${consoleErrors.join(" | ") || "none"}`); }
 
     for (const view of ["labs", "favorites", "history", "dashboard"]) {
       await page.locator(`#side [data-view="${view}"]`).click();
