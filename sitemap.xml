@@ -104,4 +104,8 @@
 <url><loc>https://tia-app.github.io/tia-lab.io/biology/skeleton-bone/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
 <url><loc>https://tia-app.github.io/tia-lab.io/biology/joint-muscle/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
 <url><loc>https://tia-app.github.io/tia-lab.io/biology/summary-quiz/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url>
+    <loc>https://tia-app.github.io/tia-lab.io/quiz/</loc>
+    <lastmod>2026-12-04</lastmod>
+  </url>
 </urlset>
