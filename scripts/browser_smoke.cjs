@@ -13,7 +13,8 @@ const path = require("node:path");
     for (let attempt = 0; attempt < 40; attempt++) {
       try {
         const response = await fetch("http://127.0.0.1:4173/");
-        if (response.ok) { ready = true; break; }
+        const body = await response.arrayBuffer();
+        if (response.ok && body.byteLength > 0) { ready = true; break; }
       } catch (_) {}
       await new Promise(resolve => setTimeout(resolve, 250));
     }
