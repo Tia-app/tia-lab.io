@@ -101,7 +101,6 @@ jobs:
                 const response = await page.goto("http://127.0.0.1:4173/", { waitUntil: "domcontentloaded", timeout: 60000 });
                 responseStatus = response?.status() ?? null;
                 await page.waitForTimeout(5000);
-                await page.screenshot({ path: "visual-audit/" + profile.name + "-home.png", fullPage: true, animations: "disabled" });
                 const home = await page.evaluate(() => ({
                   title: document.title,
                   bodyTextLength: (document.body?.innerText || "").trim().length,
@@ -114,6 +113,8 @@ jobs:
                   brokenImages: [...document.images].filter(i => i.complete && i.naturalWidth === 0).map(i => i.src).slice(0, 20)
                 }));
                 results.push({ profile: profile.name, responseStatus, ...home, pageErrors: [...pageErrors], failedRequests: [...failedRequests] });
+                // Capture the initial-load metrics before screenshot tooling can fast-forward CSS animations.
+                await page.screenshot({ path: "visual-audit/" + profile.name + "-home.png", fullPage: true, animations: "disabled" });
                 if (profile.name === "mobile") {
                   const labResults = [];
                   let totalModules = 0;
