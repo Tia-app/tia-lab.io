@@ -142,7 +142,6 @@ const labs=[
 {name:"زیست‌شناسی",en:"Biology",icon:"<svg class='ic' viewBox='0 0 24 24' width='1em' height='1em' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' style='vertical-align:-.15em'><path d='M9 4h6v5h5v6h-5v5H9v-5H4V9h5z'/></svg>",tone:"#8be26e",desc:"دستگاه عصبی، حس و حرکت؛ مدل‌های سه‌بعدی و شبیه‌ساز",mods:["دستگاه عصبی؛ نقشهٔ تعاملی","مغز سه‌بعدی","بازتاب و نخاع","نورون سه‌بعدی","پتانسیل عمل","سیناپس و ناقل‌های عصبی","حافظه و تغییرپذیری مغز","بیماری‌ها، اعتیاد و محافظت","گیرنده‌ها و اندام‌های حسی","چشم و دیدن","گوش، بویایی و چشایی","اسکلت و استخوان","مفصل و ماهیچه","خلاصه و آزمون"]}
 ];
 const $=s=>document.querySelector(s), qAll=s=>[...document.querySelectorAll(s)];
-window.$=qAll;
 function readStoredArray(key){try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value:[]}catch(_){return []}}
 function readStoredValue(key,fallback=null){try{const value=localStorage.getItem(key);return value===null?fallback:value}catch(_){return fallback}}
 function writeStoredValue(key,value){try{localStorage.setItem(key,value);return true}catch(_){return false}}
