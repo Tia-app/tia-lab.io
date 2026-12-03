@@ -106,7 +106,7 @@ jobs:
                 const home = await page.evaluate(() => ({
                   fontReady: document.fonts.check('16px "Vazirmatn"'),
                   fontFaces: [...document.fonts].filter(face => face.family.includes("Vazirmatn")).map(face => ({ family: face.family, status: face.status, weight: face.weight })),
-                  fontResources: performance.getEntriesByType("resource").filter(entry => /Vazirmatn.*woff2/i.test(entry.name)).map(entry => ({ name: entry.name, duration: entry.duration, transferSize: entry.transferSize, decodedBodySize: entry.decodedBodySize })),
+                  fontResources: performance.getEntriesByType("resource").filter(entry => /Vazirmatn.*woff2/i.test(entry.name)).map(entry => ({ name: entry.name, startTime: entry.startTime, duration: entry.duration, transferSize: entry.transferSize, decodedBodySize: entry.decodedBodySize, initiatorType: entry.initiatorType })),
                   title: document.title,
                   bodyTextLength: (document.body?.innerText || "").trim().length,
                   viewportWidth: window.innerWidth,
