@@ -169,7 +169,7 @@ function canvas(id="plot",h=300){return `<div class="canvaswrap"><canvas id="${i
 function toolShell(l,i,body){return `<div class="tool"><div class="kicker">${l.en.toUpperCase()} / MODULE ${String(i+1).padStart(2,"0")}</div><h1>${l.mods[i]}</h1><p>${toolDescription(l,i)}</p>${body}</div>`}
 function toolDescription(l,i){return ["پارامترها را تغییر بده و نتیجه را بررسی کن. محاسبات در مرورگر انجام می‌شود.","مقادیر ورودی را وارد کن؛ نتیجه بر اساس همان داده‌ها نمایش داده می‌شود."][i%2]}
 function openModule(li,mi){state.back="detail";$("#toolBack").onclick=()=>show("detail",labs[li].name);let body=moduleBody(li,mi);$("#toolContent").innerHTML=toolShell(labs[li],mi,body);show("tool",labs[li].mods[mi]);wireModule(li,mi);log(labs[li].name+" / "+labs[li].mods[mi])}
-function openQuick(id){state.back=state.view;$("#toolBack").onclick=()=>show(state.back);let map={calculator:[0,6],prime:[0,2],converter:[3,2],graph:[0,8]};let [li,mi]=map[id];openModule(li,mi);state.back=state.view==="tool"?"home":state.back}
+function openQuick(id){const returnView=state.view;const map={calculator:[0,6],prime:[0,2],converter:[3,2],graph:[0,8]};const target=map[id];if(!target)return;openModule(target[0],target[1]);state.back=returnView;$("#toolBack").onclick=()=>show(returnView)}
 function moduleBody(li,mi){
  let body="";
  if(li===0){
