@@ -19,7 +19,7 @@ if(!document.getElementById("d3css")){const s=document.createElement("style");s.
 @media(max-width:760px){
 .d3tb{left:8px;top:8px;right:8px;max-width:none}
 .d3tb button{padding:5px 7px;font-size:11px}
-.d3live{top:52px;right:8px;left:auto;font-size:11px;padding:4px 9px}
+.d3live{top:auto;bottom:8px;right:8px;left:auto;font-size:11px;padding:4px 9px}
 }
 `;document.head.appendChild(s)}
 const three=(c,key)=>{const f=TIA.scn(key);if(!f)return;const wrap=c.parentNode,w=wrap.clientWidth||1000,h=Math.round(w*.46),R=new THREE.WebGLRenderer({antialias:true});const isMobile=!!(window.matchMedia&&window.matchMedia("(max-width: 760px)").matches);let pr=Math.min(isMobile?1.25:2,window.devicePixelRatio||1);R.setPixelRatio(pr);R.setSize(w,h);R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.18;const el=R.domElement;el.style.width="100%";el.style.borderRadius="12px";el.style.touchAction="none";c.style.display="none";const bx=document.createElement("div");bx.className="d3box";bx.appendChild(el);wrap.appendChild(bx);el.setAttribute("role","img");
