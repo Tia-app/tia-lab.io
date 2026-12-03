@@ -1,4 +1,4 @@
-name: Production visual audit
+name: Repository visual and module audit
 
 on:
   push:
@@ -39,7 +39,7 @@ jobs:
         run: |
           npm install --no-save --no-audit --no-fund playwright
           npx playwright install --with-deps chromium
-      - name: Inspect production site and all modules
+      - name: Inspect checked-out site and all modules
         id: audit
         continue-on-error: true
         run: |
@@ -100,8 +100,13 @@ jobs:
               try {
                 const response = await page.goto("http://127.0.0.1:4173/", { waitUntil: "domcontentloaded", timeout: 60000 });
                 responseStatus = response?.status() ?? null;
-                await page.waitForTimeout(5000);
+                await page.waitForTimeout(1000);
+                await page.evaluate(() => document.fonts.ready);
+                await page.waitForTimeout(500);
                 const home = await page.evaluate(() => ({
+                  fontReady: document.fonts.check('16px "Vazirmatn"'),
+                  fontFaces: [...document.fonts].filter(face => face.family.includes("Vazirmatn")).map(face => ({ family: face.family, status: face.status, weight: face.weight })),
+                  fontResources: performance.getEntriesByType("resource").filter(entry => /Vazirmatn.*woff2/i.test(entry.name)).map(entry => ({ name: entry.name, duration: entry.duration, transferSize: entry.transferSize, decodedBodySize: entry.decodedBodySize })),
                   title: document.title,
                   bodyTextLength: (document.body?.innerText || "").trim().length,
                   viewportWidth: window.innerWidth,
