@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b14">
+<title>آزمون‌های علمی | آزمایشگاه تیا</title>
+<meta name="description" content="آزمون‌های تعاملی علوم، ریاضی، فیزیک، زیست‌شناسی، فضا و هوش مصنوعی در آزمایشگاه تیا.">
+<link rel="preload" href="../assets/vendor/Vazirmatn-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/vendor/vazirmatn.css?v=1">
+<link rel="icon" href="../favicon-32.png">
+<style>
+:root{color-scheme:dark;--bg:#080b14;--panel:#111a2a;--line:#263249;--text:#edf2ff;--muted:#9aa8c0;--accent:#9c8cff;--green:#59d6a3;--red:#f27d8d;font-family:Vazirmatn,Tahoma,sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 75% -15%,#28204d 0,transparent 34%),var(--bg);color:var(--text)}
+button{font:inherit;cursor:pointer;color:inherit}.wrap{width:min(920px,calc(100% - 32px));margin:auto;padding:26px 0 50px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:11px}.brand img{width:42px;height:42px;border-radius:12px}.brand b{display:block}.brand small{color:var(--muted);font-size:11px}.back,.secondary{border:1px solid var(--line);background:#ffffff08;border-radius:10px;padding:9px 13px;text-decoration:none;font-size:12px}
+.hero,.panel{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#151e32,#101827);padding:24px;box-shadow:0 18px 50px #0003}
+.kicker{font-size:11px;color:#b2a5ff}.hero h1{font-size:clamp(25px,5vw,36px);margin:8px 0}.hero p{color:var(--muted);font-size:13px;line-height:2;margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.stat{padding:14px;border:1px solid var(--line);border-radius:13px;background:#111a2a}.stat b{display:block;font-size:22px}.stat span{font-size:10px;color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}.primary{background:linear-gradient(110deg,#8b78ff,#547fdb);border:0;border-radius:10px;padding:11px 18px;font-size:12px}.secondary{font-size:12px}
+.quiz{display:none;margin-top:16px}.quiz.active{display:block}.qhead{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:11px}.track{height:7px;background:#ffffff12;border-radius:10px;overflow:hidden;margin:13px 0 22px}.track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b78ff,#51d5e8);transition:width .2s}
+.question{font-size:20px;line-height:1.8;margin:0 0 18px}.answers{display:grid;gap:10px}.answer{border:1px solid #35435e;background:#0d1626;border-radius:12px;padding:13px;text-align:right;font-size:13px;transition:.15s}.answer:hover:not(:disabled){border-color:var(--accent);background:#8d7cff14}.answer:disabled{cursor:default}.answer.correct{border-color:var(--green);background:#59d6a314}.answer.wrong{border-color:var(--red);background:#f27d8d14}.explain{min-height:40px;margin-top:14px;color:var(--muted);font-size:12px;line-height:1.9}.next{display:none;margin-top:14px}.result{display:none;margin-top:16px}.result.active{display:block}.score{font-size:48px;font-weight:800;color:#b7aaff}.review{display:grid;gap:8px;margin-top:16px}.review div{padding:11px;border:1px solid var(--line);border-radius:10px;font-size:12px}.review small{display:block;color:var(--muted);margin-top:5px}
+@media(max-width:560px){.hero,.panel{padding:18px}.stats{gap:7px}.stat{padding:10px}.stat b{font-size:18px}.question{font-size:17px}.top{align-items:flex-start}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div class="brand"><img src="../assets/icon-192.png" alt=""><div><b>آزمایشگاه تیا</b><small>مرکز سنجش یادگیری</small></div></div><a class="back" href="../">بازگشت به تیا ←</a></header>
+<section class="hero" id="intro"><div class="kicker">یادگیری، با سنجش واقعی</div><h1>آزمون‌های علمی تیا</h1><p>در هر نوبت ۱۰ پرسش تصادفی از موضوع‌های گوناگون پاسخ بده. نتیجه و بهترین امتیازت روی همین دستگاه ذخیره می‌شود.</p>
+<div class="stats"><div class="stat"><b id="attempts">۰</b><span>تعداد آزمون‌ها</span></div><div class="stat"><b id="best">۰٪</b><span>بهترین نتیجه</span></div><div class="stat"><b id="last">—</b><span>آخرین نتیجه</span></div></div>
+<div class="actions"><button class="primary" id="start">شروع آزمون ۱۰ سؤالی</button><a class="secondary" href="../">مرور آزمایشگاه‌ها</a></div></section>
+<section class="panel quiz" id="quiz" aria-live="polite"><div class="qhead"><span id="counter">پرسش ۱ از ۱۰</span><span id="category">علوم</span></div><div class="track"><i id="progress"></i></div><h2 class="question" id="question"></h2><div class="answers" id="answers"></div><div class="explain" id="explain" aria-live="polite"></div><button class="primary next" id="next">پرسش بعدی ←</button></section>
+<section class="panel result" id="result"><div class="kicker">نتیجه آزمون</div><div class="score" id="score">۰٪</div><h2 id="message">آفرین!</h2><p id="summary" style="color:var(--muted);font-size:13px"></p><div class="review" id="review"></div><div class="actions"><button class="primary" id="again">آزمون دوباره</button><a class="secondary" href="../">بازگشت به آزمایشگاه</a></div></section>
+</main>
+<script>
+(function(){
+"use strict";
+const bank=[
+{c:"ریاضیات",q:"کدام عدد، عدد اول است؟",a:["۲۱","۲۹","۳۳","۳۹"],k:1,e:"۲۹ فقط بر ۱ و خودش بخش‌پذیر است."},
+{c:"ریاضیات",q:"مجموع زاویه‌های داخلی یک مثلث چند درجه است؟",a:["۹۰","۱۸۰","۲۷۰","۳۶۰"],k:1,e:"مجموع زاویه‌های داخلی هر مثلث در هندسه اقلیدسی ۱۸۰ درجه است."},
+{c:"ریاضیات",q:"در دنباله فیبوناچی، هر جمله معمولاً چگونه ساخته می‌شود؟",a:["دو جمله قبلی جمع می‌شوند","دو جمله قبلی ضرب می‌شوند","یک واحد کم می‌شود","در دو ضرب می‌شود"],k:0,e:"هر جمله از جمع دو جمله پیش از خودش به دست می‌آید."},
+{c:"فیزیک",q:"واحد نیرو در دستگاه SI چیست؟",a:["ژول","وات","نیوتن","پاسکال"],k:2,e:"واحد نیرو نیوتن (N) است."},
+{c:"فیزیک",q:"اگر سرعت جسم ثابت و جهت حرکتش هم ثابت باشد، شتاب آن چیست؟",a:["صفر","مثبت","منفی","بی‌نهایت"],k:0,e:"شتاب تغییر بردار سرعت است؛ در حرکت مستقیم‌الخط یکنواخت صفر است."},
+{c:"فیزیک",q:"کدام وسیله انرژی الکتریکی را به نور تبدیل می‌کند؟",a:["موتور","لامپ","ژنراتور","باتری"],k:1,e:"لامپ انرژی الکتریکی را عمدتاً به نور و مقداری گرما تبدیل می‌کند."},
+{c:"زیست‌شناسی",q:"کدام اندامک بیشتر انرژی قابل استفاده سلول را تولید می‌کند؟",a:["هسته","ریبوزوم","میتوکندری","دستگاه گلژی"],k:2,e:"میتوکندری محل اصلی تولید ATP در بیشتر سلول‌های یوکاریوتی است."},
+{c:"زیست‌شناسی",q:"فتوسنتز در کدام اندامک سلول گیاهی انجام می‌شود؟",a:["کلروپلاست","میتوکندری","هسته","واکوئل"],k:0,e:"کلروپلاست دارای رنگیزه‌های فتوسنتزی مانند کلروفیل است."},
+{c:"زیست‌شناسی",q:"واحد بنیادی ساختار و عملکرد جانداران چیست؟",a:["بافت","اندام","سلول","دستگاه"],k:2,e:"سلول کوچک‌ترین واحد زنده ساختاری و عملکردی جانداران است."},
+{c:"فضا",q:"نزدیک‌ترین ستاره به زمین کدام است؟",a:["شباهنگ","خورشید","پروکسیما قنطورس","قطبی"],k:1,e:"خورشید نزدیک‌ترین ستاره به زمین است."},
+{c:"فضا",q:"کدام سیاره به خاطر حلقه‌های برجسته‌اش شناخته می‌شود؟",a:["مریخ","زهره","زحل","عطارد"],k:2,e:"زحل سامانه حلقه‌ای گسترده و درخشانی دارد."},
+{c:"فضا",q:"یک سال زمینی تقریباً چه مدت است؟",a:["۲۴ ساعت","۳۰ روز","۳۶۵ روز","۱۲ ساعت"],k:2,e:"زمین تقریباً در ۳۶۵٫۲۵ روز یک بار به دور خورشید می‌گردد."},
+{c:"هوش مصنوعی",q:"یادگیری نظارت‌شده با چه نوع داده‌ای آموزش می‌بیند؟",a:["داده بدون برچسب","داده برچسب‌دار","فقط تصویر","داده تصادفی"],k:1,e:"در یادگیری نظارت‌شده، نمونه‌ها همراه با پاسخ یا برچسب درست ارائه می‌شوند."},
+{c:"هوش مصنوعی",q:"در الگوریتم K-means هدف اصلی چیست؟",a:["خوشه‌بندی داده‌ها","ترجمه زبان","فشرده‌سازی تصویر","رمزنگاری"],k:0,e:"K-means داده‌ها را بر اساس نزدیکی به مراکز خوشه گروه‌بندی می‌کند."},
+{c:"علم داده",q:"میانه یک مجموعه داده پس از مرتب‌سازی چه چیزی است؟",a:["بزرگ‌ترین مقدار","مقدار میانی","مجموع داده‌ها","تعداد داده‌ها"],k:1,e:"میانه مقدار وسط داده‌های مرتب‌شده است؛ در تعداد زوج میانگین دو مقدار وسط است."},
+{c:"زمین",q:"بزرگ‌ترین لایه زمین از نظر حجم کدام است؟",a:["پوسته","گوشته","هسته داخلی","جو"],k:1,e:"گوشته بخش عمده حجم زمین را تشکیل می‌دهد."},
+{c:"فناوری",q:"HTML در توسعه وب عمدتاً چه نقشی دارد؟",a:["ساختاردهی محتوا","مدیریت پایگاه داده","پردازش تصویر","مسیریابی شبکه"],k:0,e:"HTML ساختار و معنای محتوای صفحه وب را مشخص می‌کند."},
+{c:"فناوری",q:"کدام گزینه یک زبان برنامه‌نویسی مرورگر است؟",a:["HTML","CSS","JavaScript","SVG"],k:2,e:"JavaScript برای افزودن رفتار و تعامل به صفحات وب استفاده می‌شود."}
+];
+const $=id=>document.getElementById(id), digits=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[+d]);
+const read=()=>{try{const x=JSON.parse(localStorage.getItem("tia_quiz_stats")||"{}");return {attempts:Number(x.attempts)||0,best:Number(x.best)||0,last:Number(x.last)||0}}catch(_){return {attempts:0,best:0,last:0}}};
+let stats=read(),questions=[],index=0,correct=0,locked=false,review=[];
+function paintStats(){$("attempts").textContent=digits(stats.attempts);$("best").textContent=digits(stats.best)+"٪";$("last").textContent=stats.attempts?digits(stats.last)+"٪":"—"}
+function shuffle(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function start(){questions=shuffle(bank).slice(0,10);index=0;correct=0;locked=false;review=[];$("intro").style.display="none";$("result").classList.remove("active");$("quiz").classList.add("active");render()}
+function render() {const q=questions[index];locked=false;$("counter").textContent="پرسش "+digits(index+1)+" از ۱۰";$("category").textContent=q.c;$("progress").style.width=(index/10*100)+"%";$("question").textContent=q.q;$("explain").textContent="";$("next").style.display="none";$("next").textContent=index===9?"دیدن نتیجه":"پرسش بعدی ←";$("answers").textContent="";q.a.forEach((v,i)=>{const b=document.createElement("button");b.type="button";b.className="answer";b.textContent=digits(i+1)+" . "+v;b.addEventListener("click",()=>choose(i));$("answers").appendChild(b)})}
+function choose(choice){if(locked)return;locked=true;const q=questions[index],ok=choice===q.k;if(ok)correct++;review.push({q:q.q,chosen:q.a[choice],right:q.a[q.k],ok});[...$("answers").children].forEach((b,i)=>{b.disabled=true;if(i===q.k)b.classList.add("correct");else if(i===choice)b.classList.add("wrong")});$("explain").textContent=(ok?"درست است. ":"پاسخ درست: "+q.a[q.k]+". ")+q.e;$("progress").style.width=((index+1)/10*100)+"%";$("next").style.display="inline-block"}
+function finish(){const pct=correct*10;stats.attempts++;stats.last=pct;stats.best=Math.max(stats.best,pct);try{localStorage.setItem("tia_quiz_stats",JSON.stringify(stats));localStorage.setItem("tia_quiz_last_review",JSON.stringify(review))}catch(_){}paintStats();$("quiz").classList.remove("active");$("result").classList.add("active");$("score").textContent=digits(pct)+"٪";$("message").textContent=pct===100?"عالی! همه پاسخ‌ها درست بود.":pct>=70?"عملکردت خیلی خوب بود!":pct>=50?"خوب پیش رفتی؛ با مرور دوباره بهتر می‌شوی.":"این آزمون فرصت خوبیه برای مرور مطالب."; $("summary").textContent="از ۱۰ پرسش، "+digits(correct)+" پاسخ درست و "+digits(10-correct)+" پاسخ نادرست داشتی."; $("review").textContent="";review.forEach((r,i)=>{const d=document.createElement("div");const b=document.createElement("b");b.textContent=digits(i+1)+". "+r.q;const sm=document.createElement("small");sm.textContent=(r.ok?"پاسخ تو: ":"پاسخ تو: "+r.chosen+" · ")+"پاسخ صحیح: "+r.right;d.append(b,sm);$("review").appendChild(d)})}
+$("start").addEventListener("click",start);$("again").addEventListener("click",()=>{$("intro").style.display="block";start()});$("next").addEventListener("click",()=>{if(!locked)return;if(index===9)finish();else{index++;render()}});paintStats();
+})();
+</script></body></html>

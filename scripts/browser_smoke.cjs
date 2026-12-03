@@ -76,7 +76,19 @@ const path = require("node:path");
       throw new Error("Browser JavaScript errors:\\n" + pageErrors.join("\\n"));
     }
 
-    console.log("PASS: home renders, invalid stored JSON is tolerated, and labs/favorites/history/dashboard navigation works.");
+    // The standalone learning quiz must load, accept answers, and persist its result.
+    await page.goto("http://127.0.0.1:4173/quiz/", { waitUntil: "networkidle" });
+    await page.locator("#start").click();
+    for (let question = 0; question < 10; question++) {
+      await page.locator("#answers .answer").first().click();
+      await page.locator("#next").waitFor({ state: "visible" });
+      await page.locator("#next").click();
+    }
+    await page.locator("#result.active").waitFor();
+    const attempts = await page.locator("#attempts").textContent();
+    if (!attempts || !attempts.trim()) throw new Error("Quiz attempt count was not saved.");
+
+    console.log("PASS: home renders, invalid stored JSON is tolerated, and labs/favorites/history/dashboard navigation and the learning quiz work.");
   } finally {
     if (browser) await browser.close();
     server.kill();
