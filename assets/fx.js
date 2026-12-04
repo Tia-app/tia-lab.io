@@ -24,3 +24,5 @@ document.addEventListener("pointerout",e=>{const l=e.target.closest&&e.target.cl
 (()=>{const current=document.currentScript;if(!current)return;const script=document.createElement("script");script.src=new URL("space-theme.js?v=3",current.src).href;script.async=false;document.head.appendChild(script)})();
 
 (()=>{const current=document.currentScript;if(!current)return;const script=document.createElement("script");script.src=new URL("tia-birthday-upgrade.js?v=1",current.src).href;script.async=false;document.head.appendChild(script)})();
+
+(()=>{const current=document.currentScript;if(!current)return;const script=document.createElement('script');script.src=new URL('tia-lab-experience.js?v=1',current.src).href;script.async=false;document.head.appendChild(script)})();
