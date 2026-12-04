@@ -56,11 +56,12 @@
   ];
 
   var CSS = [
-    ":host{display:block}",
+    ":host{display:block;position:fixed;inset:0;z-index:2147482999;pointer-events:none}",
     ".tia{--accent:#4a3fd0;--accent-ink:#ffffff;--surface:#ffffff;--ink:#17212b;--muted:#566674;--bubble:#eef0fb;--line:#d7deeb;--link:#4a3fd0;--danger-bg:#fdecec;--danger-ink:#8a1c1c;--shadow:0 12px 40px rgba(10,30,45,.22);",
     "direction:rtl;font-family:inherit;font-size:15px;line-height:1.7;color:var(--ink)}",
     ".tia.dark{--accent:#5b4cff;--accent-ink:#ffffff;--surface:#0e1430;--ink:#e6ebf7;--muted:#a8b3d1;--bubble:#1a2247;--line:#2a3768;--link:#b3a8ff;--danger-bg:#3a1b1b;--danger-ink:#ffc9c9;--shadow:0 12px 40px rgba(0,0,0,.55)}",
     ".tia *{box-sizing:border-box}",
+    ".launcher,.hint,.panel{pointer-events:auto}",
     "button,textarea{font:inherit;color:inherit}",
     "button{cursor:pointer}",
     ":focus-visible{outline:3px solid #f2b705;outline-offset:2px}",
@@ -376,6 +377,8 @@
   function mount() {
     var host = document.createElement("div");
     host.id = "tia-ai-root";
+    /* The host must never become a page-wide click shield. */
+    host.style.cssText = "position:fixed;inset:0;z-index:2147482999;pointer-events:none;";
     var shadow = host.attachShadow({ mode: "open" });
     shadow.innerHTML = "<style>" + CSS + "</style>" + HTML;
     document.body.appendChild(host);
