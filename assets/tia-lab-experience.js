@@ -56,7 +56,7 @@ function init(tool){
   if(name==="preset-save"){const n=$("[data-preset-name]",panel),v=n.value.trim();if(!v){toast("برای نسخه یک نام بنویس");return}saved.presets.push({name:v,values:values(tool)});saved.presets=saved.presets.slice(-12);n.value="";persist();render();toast("نسخه پارامتر ذخیره شد")}
   if(name==="compare")compare();
   if(name==="restore"){apply(tool,saved.lastValues.length?saved.lastValues:initial);toast("آخرین ورودی‌ها بازیابی شد")}
-  if(name==="reset"){fields(tool).forEach(e=>{if(e.type==="checkbox")e.checked=false;else if(e.tagName==="SELECT")e.selectedIndex=0;else e.value=""});toast("ورودی‌ها پاک شدند؛ برای محاسبه دوباره اجرا را بزن")}
+  if(name==="reset"){apply(tool,initial);signature=JSON.stringify(values(tool));saved.lastValues=values(tool);persist();toast("مقادیر اولیهٔ آزمایش بازیابی شد")}
   if(name==="copy"){try{await navigator.clipboard.writeText(report());toast("گزارش کپی شد")}catch{toast("کپی در این مرورگر در دسترس نیست")}}
   if(name==="export"){const html='<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>گزارش آزمایشگاه تیا</title><style>body{font:15px Tahoma;line-height:2;max-width:850px;margin:40px auto;padding:20px;color:#172033}pre{white-space:pre-wrap;font:14px/2 Tahoma}</style><h1>گزارش آزمایشگاه تیا</h1><pre>'+safe(report())+'</pre></html>';const url=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="tia-lab-report.html";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);toast("فایل گزارش ساخته شد")}
   if(name==="focus"){document.body.classList.toggle("tia-focus-mode");$('[data-act="focus"]',panel).textContent=document.body.classList.contains("tia-focus-mode")?"خروج از حالت ارائه":"ورود به حالت ارائه"}
