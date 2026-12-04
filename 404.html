@@ -9,4 +9,17 @@
 <body>
 <a href="./">بازگشت به آزمایشگاه تیا</a>
 </body>
+<style>
+:root{color-scheme:dark;--bg:#080b14;--panel:#111a2a;--line:#263249;--text:#edf2ff;--muted:#9aa8c0;--accent:#9c8cff;--green:#59d6a3;--red:#f27d8d;font-family:Vazirmatn,Tahoma,sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 75% -15%,#28204d 0,transparent 34%),var(--bg);color:var(--text)}
+button{font:inherit;cursor:pointer;color:inherit}.wrap{width:min(920px,calc(100% - 32px));margin:auto;padding:26px 0 50px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:11px}.brand img{width:42px;height:42px;border-radius:12px}.brand b{display:block}.brand small{color:var(--muted);font-size:11px}.back,.secondary{border:1px solid var(--line);background:#ffffff08;border-radius:10px;padding:9px 13px;text-decoration:none;font-size:12px}
+.hero,.panel{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#151e32,#101827);padding:24px;box-shadow:0 18px 50px #0003}
+.kicker{font-size:11px;color:#b2a5ff}.hero h1{font-size:clamp(25px,5vw,36px);margin:8px 0}.hero p{color:var(--muted);font-size:13px;line-height:2;margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.stat{padding:14px;border:1px solid var(--line);border-radius:13px;background:#111a2a}.stat b{display:block;font-size:22px}.stat span{font-size:10px;color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}.primary{background:linear-gradient(110deg,#8b78ff,#547fdb);border:0;border-radius:10px;padding:11px 18px;font-size:12px}.secondary{font-size:12px}
+.quiz{display:none;margin-top:16px}.quiz.active{display:block}.qhead{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:11px}.track{height:7px;background:#ffffff12;border-radius:10px;overflow:hidden;margin:13px 0 22px}.track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b78ff,#51d5e8);transition:width .2s}
+.question{font-size:20px;line-height:1.8;margin:0 0 18px}.answers{display:grid;gap:10px}.answer{border:1px solid #35435e;background:#0d1626;border-radius:12px;padding:13px;text-align:right;font-size:13px;transition:.15s}.answer:hover:not(:disabled){border-color:var(--accent);background:#8d7cff14}.answer:disabled{cursor:default}.answer.correct{border-color:var(--green);background:#59d6a314}.answer.wrong{border-color:var(--red);background:#f27d8d14}.explain{min-height:40px;margin-top:14px;color:var(--muted);font-size:12px;line-height:1.9}.next{display:none;margin-top:14px}.result{display:none;margin-top:16px}.result.active{display:block}.score{font-size:48px;font-weight:800;color:#b7aaff}.review{display:grid;gap:8px;margin-top:16px}.review div{padding:11px;border:1px solid var(--line);border-radius:10px;font-size:12px}.review small{display:block;color:var(--muted);margin-top:5px}
+@media(max-width:560px){.hero,.panel{padding:18px}.stats{gap:7px}.stat{padding:10px}.stat b{font-size:18px}.question{font-size:17px}.top{align-items:flex-start}}
+</style>
 </html>
