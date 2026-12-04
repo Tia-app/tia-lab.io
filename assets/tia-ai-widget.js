@@ -377,6 +377,8 @@
   function mount() {
     var host = document.createElement("div");
     host.id = "tia-ai-root";
+    /* The host must never become a page-wide click shield. */
+    host.style.cssText = "position:fixed;inset:0;z-index:2147482999;pointer-events:none;";
     var shadow = host.attachShadow({ mode: "open" });
     shadow.innerHTML = "<style>" + CSS + "</style>" + HTML;
     document.body.appendChild(host);
