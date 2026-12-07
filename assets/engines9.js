@@ -33,7 +33,13 @@ if(tool==="e"){const i=vm.findIndex(m=>{const q=vmid(m);return Math.hypot(p[0]-q
 const q=nearEdge(p);if(!q)return;const k=ek(...q),ex=ed[k];
 if(ex&&ex.t===tool){if(tool==="b")ex.fa=!ex.fa;else if(tool==="s")ex.on=!ex.on}else put(q[0],q[1],tool);
 sel=k;const s=ed[k];if(DV[s.t])g("val").value=s.v;solve()};
-loop(c,dt=>{x.fillStyle="#091321";x.fillRect(0,0,W,H);x.strokeStyle="#1a2540";x.lineWidth=1;x.setLineDash([3,6]);for(let r=0;r<N;r++)for(let q=0;q<C;q++){if(q<C-1){const a=xy(nd(r,q)),b=xy(nd(r,q+1));x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke()}if(r<N-1){const a=xy(nd(r,q)),b=xy(nd(r+1,q));x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke()}}x.setLineDash([]);
+cv(h,10,10);const cw=[...h.querySelectorAll("canvas")].pop(),fg=new TC.Figure(cw,{panels:[]});let sgc="";
+const TN={b:"باتری",r:"مقاومت",l:"لامپ",s:"کلید",a:"آمپرسنج"};
+const upd=()=>{const P=TC.theme.pal,cnt={},items=[];for(const k in ed){const e=ed[k];if(!TN[e.t])continue;cnt[e.t]=(cnt[e.t]||0)+1;items.push({k,lab:TN[e.t]+" "+cnt[e.t]+(e.t==="r"||e.t==="l"?" ("+e.v+" Ω)":e.t==="b"?" ("+e.v+" V)":""),U:Math.abs(V[e.a]-V[e.b]),I:Math.abs(cur[k]||0)*1e3,col:{b:P[1],r:P[0],l:P[2],s:P[5],a:P[3]}[e.t]})}
+ const sg=items.map(q=>q.lab+q.U.toFixed(4)+q.I.toFixed(4)).join("|");if(sg===sgc)return;sgc=sg;cw.parentNode.style.display=items.length?"":"none";if(!items.length){fg.set({panels:[]});return}
+ const cat={};items.forEach((q,i)=>cat[i+1]=q.lab);const mk=(t,sub,yl,key,un)=>({h:230,title:t,subtitle:sub,x:{label:"قطعه‌های مدار",short:"قطعه",cat,min:.4,max:items.length+.6,pad:true,nice:false},y:{label:yl,zero:true},series:[{type:"bar",data:items.map((q,i)=>[i+1,q[key]]),colors:items.map(q=>q.col),label:yl,tip:true,tipFmt:v=>TC.fmtFull(+v.toPrecision(4))+" "+un}]});
+ fg.set({layout:"col",panels:[mk("ولتاژ دو سر هر قطعه","از حل شبکهٔ مدار؛ مقدار قدر مطلق","ولتاژ (V)","U","V"),mk("جریان عبوری از هر قطعه","قدر مطلق جریان بر حسب میلی‌آمپر","جریان (mA)","I","mA")]})};
+loop(c,dt=>{upd();x.fillStyle="#091321";x.fillRect(0,0,W,H);x.strokeStyle="#1a2540";x.lineWidth=1;x.setLineDash([3,6]);for(let r=0;r<N;r++)for(let q=0;q<C;q++){if(q<C-1){const a=xy(nd(r,q)),b=xy(nd(r,q+1));x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke()}if(r<N-1){const a=xy(nd(r,q)),b=xy(nd(r+1,q));x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke()}}x.setLineDash([]);
 x.fillStyle="#2c3a5e";for(let k=0;k<n;k++){const p=xy(k);x.beginPath();x.arc(p[0],p[1],pend===k?7:3,0,7);if(pend===k)x.fillStyle="#f0bc72";x.fill();x.fillStyle="#2c3a5e"}
 for(const k in ed){const e=ed[k],a=xy(e.a),b=xy(e.b),I=cur[k]||0,A=Math.abs(I),L=Math.hypot(b[0]-a[0],b[1]-a[1]),ang=Math.atan2(b[1]-a[1],b[0]-a[0]),al=Math.min(1,.25+A*.6);
 x.strokeStyle=k===sel?"#ffffff":`rgba(240,188,114,${A>1e-4?al:.35})`;x.lineWidth=k===sel?5:4;x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke();

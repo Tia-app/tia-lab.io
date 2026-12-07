@@ -32,8 +32,15 @@ const W=1000,H=560,cy=280,cx=500,c=cv(h,W,H),x=c.getContext("2d");let md=1,core=
 const mode=k=>{md=k;g("m1").className="btn "+(k===1?"primary":"ghost");g("m2").className="btn "+(k===2?"primary":"ghost")};g("m1").onclick=()=>mode(1);g("m2").onclick=()=>mode(2);
 g("cf").onclick=()=>{core=!core;g("cf").textContent="هسته‌ی آهنی: "+(core?"روشن":"خاموش")};g("cr").onclick=()=>sg=-sg;c.onpointermove=e=>mp=pt(c,e);
 const Bf=(X,Y,q,d)=>{let bx=0,by=0;[[cx+d,q],[cx-d,-q]].forEach(([px,qq])=>{const dx=X-px,dy=Y-cy,r2=dx*dx+dy*dy+100,k=qq*1e4/(r2*Math.sqrt(r2));bx+=k*dx;by+=k*dy});return[bx,by]};
+cv(h,10,10);const cwm=[...h.querySelectorAll("canvas")].pop(),fgm=new TC.Figure(cwm,{panels:[]});let sgm="",lq=0,ld=95;
+const mchart=(q,d)=>{lq=q;ld=d;const sg=q.toFixed(4)+"|"+d;if(sg===sgm)return;sgm=sg;cwm.parentNode.style.display=Math.abs(q)>.02?"":"none";if(Math.abs(q)<=.02){fgm.set({panels:[]});return}
+ const P=TC.theme.pal,ax=[],eq=[],R0=[];for(let r=15;r<=480;r*=1.03){ax.push([r,Math.hypot(...Bf(cx+r,cy,q,d))]);eq.push([r,Math.hypot(...Bf(cx,cy-r,q,d))])}
+ const ref=Math.hypot(...Bf(cx+300,cy,q,d)),f=v=>TC.fmtFull(+v.toPrecision(3));
+ fgm.set({panels:[{h:300,title:"بزرگی میدان مغناطیسی |B| بر حسب فاصله از مرکز آهنربا",subtitle:"هر دو محور لگاریتمی‌اند؛ در فاصله‌های دور، شیب نمودار به ‎−۳ می‌رسد (رفتار دوقطبی)",x:{label:"فاصله از مرکز r (واحد شبیه‌ساز، پیکسل)",short:"r",scale:"log",min:15,max:480,pad:false},y:{label:"میدان |B| (واحد دلخواه شبیه‌ساز)",scale:"log"},
+  series:[{type:"line",data:ax,color:P[0],label:"روی محور آهنربا",width:2.5,tipFmt:f},{type:"line",data:eq,color:P[3],label:"روی عمودمنصف (استوایی)",width:2.5,tipFmt:f},{type:"line",data:ax.filter(q=>q[0]>=120).map(q=>[q[0],ref*Math.pow(300/q[0],3)]),color:P[2],label:"مرجع r⁻³",width:1.5,dash:[6,5],tipFmt:f}]}]})};
+fgm.onOverlay=(cx_,F)=>{const p=F.panels[0];if(!p||p.isCustom||Math.abs(lq)<=.02)return;const r=Math.hypot(mp[0]-cx,mp[1]-cy),b=Math.hypot(...Bf(mp[0],mp[1],lq,ld));TC.live(cx_,p,r,[[r,b,TC.theme.pal[4]]],{line:false})};
 loop(c,dt=>{ph+=dt;const I=g("ci").value/10,Nn=+g("cn").value,S=Nn*I*(core?5:1),q=md===1?1.2:S/90*sg,d=md===1?95:105,clips=md===2?Math.min(12,Math.floor(S/30)):0;
-x.fillStyle="#091321";x.fillRect(0,0,W,H);
+mchart(q,d);fgm.sched();x.fillStyle="#091321";x.fillRect(0,0,W,H);
 for(let i=24;i<W;i+=26)for(let j=20;j<H;j+=22){const[bx,by]=Bf(i,j,q,d),m=Math.hypot(bx,by);if(m<1e-3)continue;const a=Math.atan2(by,bx),al=Math.min(1,m*1.3),L=9;x.strokeStyle=`rgba(190,200,255,${al*.8})`;x.lineWidth=1.6;x.beginPath();x.moveTo(i-Math.cos(a)*L,j-Math.sin(a)*L);x.lineTo(i+Math.cos(a)*L,j+Math.sin(a)*L);x.stroke()}
 x.lineWidth=1.3;x.strokeStyle="rgba(255,255,255,.35)";if(Math.abs(q)>.02){const s0=q>0?1:-1,Np=q>0?cx+d:cx-d;for(let k=0;k<14;k++){const a=k/14*TP;let X=Np+17*Math.cos(a),Y=cy+17*Math.sin(a);x.beginPath();x.moveTo(X,Y);for(let i=0;i<600;i++){const[bx,by]=Bf(X,Y,q,d),m=Math.hypot(bx,by);if(m<1e-9)break;X+=s0*bx/m*5;Y+=s0*by/m*5;x.lineTo(X,Y);if(X<0||X>W||Y<0||Y>H||Math.hypot(X-(q>0?cx-d:cx+d),Y-cy)<12)break}x.stroke()}}
 if(md===1){x.fillStyle="#ff4d63";x.fillRect(cx,cy-24,d,48);x.fillStyle="#4d7bff";x.fillRect(cx-d,cy-24,d,48);x.fillStyle="#fff";x.font="bold 22px Arial";x.textAlign="center";x.fillText("S",cx-d/2,cy+8);x.fillText("N",cx+d/2,cy+8)}

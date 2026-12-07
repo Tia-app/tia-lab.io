@@ -98,7 +98,9 @@ const upd=()=>{P.errs=[];const list=[];["f1","f2","f3"].forEach((id,i)=>{const s
 
 E["2-1"]=h=>{
 h.innerHTML=`<div class="ctl">${Bt("p1","دو جسم","ghost")}${Bt("p2","هشت‌شکل سه‌جسمی","ghost")}${Bt("p3","منظومه کوچک","ghost")}${Bt("p4","خوشه تصادفی","ghost")}${R("nsp","سرعت زمان",1,30,8)}${Bt("ntr","ردپا","ghost")}</div><div class="result" id="no">برای افزودن جرم تازه روی صفحه کلیک کن. انتگرال‌گیر: ورله سرعتی (پایستار)، با نرم‌سازی کوچک.</div>`;
-const W=1000,H=560,c=cv(h,W,H),x=c.getContext("2d");let bd=[],sc=220,tr=true,E0=0,tm=0;TIA.nb=()=>({bd,sc});
+const W=1000,H=560,c=cv(h,W,H),x=c.getContext("2d");let bd=[],sc=220,tr=true,E0=0,tm=0,hist=[],lastG=0;TIA.nb=()=>({bd,sc});
+cv(h,10,10);const cwg=[...h.querySelectorAll("canvas")].pop(),fgg=new TC.Figure(cwg,{panels:[]});
+const kp=()=>{let k=0,u=0;bd.forEach((a,i)=>{k+=.5*a.m*(a.vx**2+a.vy**2);for(let j=i+1;j<bd.length;j++){const b=bd[j];u-=a.m*b.m/Math.sqrt((a.x-b.x)**2+(a.y-b.y)**2+4e-4)}});return[k,u]};
 const acc=()=>bd.map(a=>{let ax=0,ay=0;for(const b of bd)if(b!==a){const dx=b.x-a.x,dy=b.y-a.y,r=b.m*Math.pow(dx*dx+dy*dy+4e-4,-1.5);ax+=dx*r;ay+=dy*r}return[ax,ay]});
 const step=dt=>{let a=acc();bd.forEach((p,i)=>{p.vx+=a[i][0]*dt/2;p.vy+=a[i][1]*dt/2;p.x+=p.vx*dt;p.y+=p.vy*dt});a=acc();bd.forEach((p,i)=>{p.vx+=a[i][0]*dt/2;p.vy+=a[i][1]*dt/2})};
 const en_=()=>{let e=0;bd.forEach((a,i)=>{e+=.5*a.m*(a.vx**2+a.vy**2);for(let j=i+1;j<bd.length;j++){const b=bd[j];e-=a.m*b.m/Math.sqrt((a.x-b.x)**2+(a.y-b.y)**2+4e-4)}});return e};
@@ -106,13 +108,19 @@ const pre={p1:()=>{sc=240;return[{m:1,x:-.5,y:0,vx:0,vy:-.7071},{m:1,x:.5,y:0,vx
 p2:()=>{sc=240;return[{m:1,x:-.97000436,y:.24308753,vx:.466203685,vy:.43236573},{m:1,x:0,y:0,vx:-.93240737,vy:-.86473146},{m:1,x:.97000436,y:-.24308753,vx:.466203685,vy:.43236573}]},
 p3:()=>{sc=190;return[{m:1,x:0,y:0,vx:0,vy:0},...[.35,.6,.9,1.3].map((r,i)=>{const a=i*1.9;return{m:1e-3,x:r*Math.cos(a),y:r*Math.sin(a),vx:-Math.sin(a)/Math.sqrt(r),vy:Math.cos(a)/Math.sqrt(r)}})]},
 p4:()=>{sc=220;return Array.from({length:7},()=>({m:.2+Math.random()*.8,x:(Math.random()-.5)*1.6,y:(Math.random()-.5)*1.6,vx:(Math.random()-.5)*.5,vy:(Math.random()-.5)*.5}))}};
-const set=k=>{bd=pre[k]();E0=en_();tm=0;x.fillStyle="#091321";x.fillRect(0,0,W,H)};
+const set=k=>{bd=pre[k]();E0=en_();tm=0;hist=[];x.fillStyle="#091321";x.fillRect(0,0,W,H)};
 ["p1","p2","p3","p4"].forEach(k=>g(k).onclick=()=>set(k));g("ntr").onclick=()=>tr=!tr;
-c.onpointerdown=e=>{const p=pt(c,e),px=(p[0]-W/2)/sc,py=(p[1]-H/2)/sc,r=Math.hypot(px,py)||1;bd.push({m:.05,x:px,y:py,vx:-py/r*.6,vy:px/r*.6});E0=en_()};
+c.onpointerdown=e=>{const p=pt(c,e),px=(p[0]-W/2)/sc,py=(p[1]-H/2)/sc,r=Math.hypot(px,py)||1;bd.push({m:.05,x:px,y:py,vx:-py/r*.6,vy:px/r*.6});E0=en_();hist=[]};
 set("p2");
 loop(c,()=>{const n=+g("nsp").value;for(let i=0;i<n;i++)step(.002);tm+=n*.002;x.fillStyle=tr?"rgba(9,19,33,.12)":"#091321";x.fillRect(0,0,W,H);
 bd.forEach((b,i)=>{x.fillStyle=`hsl(${(i*67+200)%360} 85% 68%)`;x.shadowColor=x.fillStyle;x.shadowBlur=14;x.beginPath();x.arc(b.x*sc+W/2,b.y*sc+H/2,3+4*Math.cbrt(b.m),0,7);x.fill()});x.shadowBlur=0;
-const e=en_();g("no").innerHTML=`اجسام: ${bd.length} · زمان شبیه‌سازی: ${tm.toFixed(2)} · انرژی کل: ${e.toFixed(5)} · رانش انرژی: ${(Math.abs((e-E0)/E0)*100).toFixed(4)}٪`})};
+const e=en_();{const[ke,pe]=kp();hist.push([tm,ke,pe,e,Math.max(1e-12,Math.abs((e-E0)/E0)*100)]);if(hist.length>1200)hist.splice(0,hist.length-1200);const now=performance.now();
+if(now-lastG>180&&hist.length>3){lastG=now;const P=TC.theme.pal,st=Math.max(1,Math.ceil(hist.length/320)),d=hist.filter((_,i)=>i%st===0),f=(v,u)=>TC.fmtFull(+v.toPrecision(5))+" "+u;
+fgg.set({panels:[{h:260,title:"انرژی جنبشی، پتانسیل و کل",subtitle:"یکاهای بی‌بعد (G = 1)؛ انرژی کل باید تقریباً ثابت بماند",x:{label:"زمان شبیه‌سازی t (یکای بی‌بعد)",short:"t",pad:false},y:{label:"انرژی (یکای بی‌بعد)"},
+ series:[{type:"line",data:d.map(q=>[q[0],q[1]]),color:P[4],label:"جنبشی K",width:2,tipFmt:v=>f(v,"")},{type:"line",data:d.map(q=>[q[0],q[2]]),color:P[3],label:"پتانسیل U",width:2,tipFmt:v=>f(v,"")},{type:"line",data:d.map(q=>[q[0],q[3]]),color:P[1],label:"کل K + U",width:2.6,dash:[6,4],tipFmt:v=>f(v,"")}]},
+ {h:220,title:"رانش نسبی انرژی کل",subtitle:"خطای عددی انتگرال‌گیر ورله؛ محور عمودی لگاریتمی",x:{label:"زمان شبیه‌سازی t (یکای بی‌بعد)",short:"t",pad:false},y:{label:"رانش نسبی انرژی (٪)",scale:"log"},
+ series:[{type:"line",data:d.map(q=>[q[0],q[4]]),color:P[2],label:"|ΔE ÷ E₀|",width:2.2,tipFmt:v=>f(v,"٪")}]}]})}}
+g("no").innerHTML=`اجسام: ${bd.length} · زمان شبیه‌سازی: ${tm.toFixed(2)} · انرژی کل: ${e.toFixed(5)} · رانش انرژی: ${(Math.abs((e-E0)/E0)*100).toFixed(4)}٪`})};
 
 E["2-6"]=h=>{
 h.innerHTML=`<div class="ctl">${R("pa","زاویه اولیه (درجه)",10,179,120)}${R("pd","اختلاف دو آونگ (میکرو‌رادیان)",1,1000,1)}${Bt("pgo","شروع دوباره")}</div><div class="result" id="po"></div><div class="subtle">مدل: دو جرم و دو میله هم‌طول، بدون اصطکاک و با g = 9.81 m/s². نمودار پایین، خطای نسبی انرژی مکانیکی را نشان می‌دهد.</div>`;
