@@ -67,3 +67,6 @@ input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px #51d5
  .mo-rip,.result.mo-flash::after,.nav.active,.side.open .nav,.d3box:not(.mo-ready)::before{animation:none!important}
  body:has(.side.open)::after{animation:none!important}
 }
+
+/* منوی کناری روی صفحه‌نمایش کوتاه باید اسکرول شود تا همهٔ گزینه‌ها در دسترس بمانند */
+.side{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#3a4766 transparent}

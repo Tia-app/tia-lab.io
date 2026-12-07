@@ -22,13 +22,7 @@ fig.onOverlay=(cx,F)=>{if(!A||!F.panels[1]||F.panels[1].isCustom)return;const pa
 const go=()=>{A=sim(0);B=sim(g("k").value/1e4);i=0;const m=P=>[P.at(-1)[0],Math.max(...P.map(q=>q[1])),P.length*.01];const a=m(A),b=m(B);g("po").innerHTML=`خلأ: برد ${L(+a[0].toFixed(1))} m · اوج ${a[1].toFixed(1)} m · پرواز ${a[2].toFixed(2)} s<br>با هوا: برد ${L(+b[0].toFixed(1))} m · اوج ${b[1].toFixed(1)} m · پرواز ${b[2].toFixed(2)} s`;fig.set(spec())};
 g("go").onclick=go;g("k").oninput=go;go();
 loop(c,()=>{i+=2;fig.sched();if(i>Math.max(A.length,B.length)+60)i=0})};
-E["2-2"]=h=>{h.innerHTML=`<div class="ctl">${F("ra","نیم‌محور بزرگ (km)",8000)}${R("re","خروج از مرکز (٪)",0,90,30)}${R("rt","سرعت زمان",1,100,50)}</div><div class="result" id="ro"></div>`;
-const W=1000,H=560,c=cv(h,W,H),x=c.getContext("2d"),MU=398600.4418,Re=6371;let M=0;
-loop(c,dt=>{const a=Math.max(100,+en(g("ra").value)||8000),e=g("re").value/100,T=2*Math.PI*Math.sqrt(a**3/MU);M+=dt*10**(g("rt").value/20)*2*Math.PI/T;const s=Math.min(H/2-25,W/2-25)/(a*(1+e)),cx=W/2-a*e*s*0+0,cy=H/2;
-const rp=a*(1-e);g("ro").innerHTML=`دوره: ${(T/60).toFixed(1)} دقیقه · تندی در حضیض: ${Math.sqrt(MU*(1+e)/rp).toFixed(2)} km/s · در اوج: ${Math.sqrt(MU*(1-e)/(a*(1+e))).toFixed(2)} km/s · ارتفاع حضیض: ${(rp-Re).toFixed(0)} km${rp<Re?" — <b>برخورد با زمین!</b>":""}`;
-x.fillStyle="#050a14";x.fillRect(0,0,W,H);const ox=cx-a*e*s;x.strokeStyle="#a99aff55";x.beginPath();x.ellipse(ox,cy,a*s,a*Math.sqrt(1-e*e)*s,0,0,7);x.stroke();
-x.fillStyle="#3f7fd9";x.shadowColor="#5ab0ff";x.shadowBlur=24;x.beginPath();x.arc(cx,cy,Math.max(3,Re*s),0,7);x.fill();x.shadowBlur=0;
-const u=kep(M%(2*Math.PI),e),px=ox+a*Math.cos(u)*s,py=cy+a*Math.sqrt(1-e*e)*Math.sin(u)*s;x.strokeStyle="#f0bc7244";x.beginPath();x.moveTo(cx,cy);x.lineTo(px,py);x.stroke();x.fillStyle="#f0bc72";x.beginPath();x.arc(px,py,6,0,7);x.fill()})};
+/* 2-2: تعریف قدیمی حذف شد؛ نسخهٔ نهایی در فایل بعدی است */
 E["2-5"]=h=>{h.innerHTML=`<div class="ctl">${R("w1","بسامد چشمه ۱",2,20,8)}${R("w2","بسامد چشمه ۲",2,20,8)}${R("wd","فاصله چشمه‌ها",20,300,120)}</div><div class="result">دو چشمه موج: جاهای روشن تقویت و جاهای تیره خنثی‌سازی است؛ الگوی تداخل را ببین.</div>`;
 const c=cv(h,1000,560),x=c.getContext("2d"),o=document.createElement("canvas");o.width=250;o.height=140;const ox=o.getContext("2d"),im=ox.createImageData(250,140);let t=0;x.imageSmoothingEnabled=true;
 cv(h,10,10);const cw=[...h.querySelectorAll("canvas")].pop(),fg=new TC.Figure(cw,{panels:[]});let sg="";const XS=235;

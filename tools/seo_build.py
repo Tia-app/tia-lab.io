@@ -1,3 +1,7 @@
+# هشدار: این ابزار صفحه‌های ماژول را از نو می‌سازد و خروجی‌اش با صفحه‌های منتشرشده (که شامل
+# motion.css/motion.js، نسخهٔ فایل‌ها و تنظیمات بعدی است) یکسان نیست. پیش از اجرا از پوشه‌ها
+# پشتیبان بگیرید و پس از اجرا `git diff` را بررسی کنید؛ برای تغییر نسخهٔ فایل‌ها از
+# scripts/bump_version.py استفاده کنید.
 import re,os,sys,json,html,shutil,datetime
 BASE=(sys.argv[1] if len(sys.argv)>1 else "https://tia-app.github.io/tia-lab.io").rstrip("/")
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

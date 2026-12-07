@@ -1,0 +1,39 @@
+name: Science and browser checks
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'assets/**'
+      - 'index.html'
+      - 'scripts/science_check.cjs'
+      - 'scripts/browser_smoke.cjs'
+      - '.github/workflows/science-check.yml'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  science:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright
+        run: |
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+      - name: Known-value scientific checks (primes, factorization, bases, projectile)
+        run: node scripts/science_check.cjs
+      - name: Browser smoke test
+        run: node scripts/browser_smoke.cjs
