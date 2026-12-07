@@ -22,9 +22,9 @@ const P=TC.theme.pal;return{panels:[{h:360,title:"شمارش اعداد اول: 
 series:[{type:"line",data:li,color:P[2],label:"Li(x) = ∫₂ˣ dt/ln t",dash:[7,5],width:2},{type:"line",data:xln,color:P[3],label:"x / ln x",dash:[2,4],width:2.2},{type:"line",data:pi,color:P[0],label:"π(x) — شمارش واقعی",width:2.8}]},
 {h:290,title:"نسبت تقریب‌ها به مقدار واقعی",subtitle:"هر دو نسبت به ۱ میل می‌کنند؛ Li(x) بسیار سریع‌تر",x:{label:"x",scale:"log",short:"x"},y:{label:"π(x) ÷ تقریب",min:.75,max:1.3},
 series:[{type:"hline",y:1,color:P[1],text:"۱ = تطابق کامل",dash:[6,5]},{type:"line",data:ra,color:P[3],label:"π(x) ÷ (x/ln x)",width:2.4},{type:"line",data:rb,color:P[2],label:"π(x) ÷ Li(x)",width:2.4}]}]}};
-const paint=(i,col)=>{const{cols,cell}=S,px=(i-1)%cols*cell,py=Math.floor((i-1)/cols)*cell;x.fillStyle=col;x.fillRect(px+1,py+1,cell-2,cell-2);if(cell>=20){x.fillStyle="#fff";x.font=`${cell*.36}px Vazirmatn,Arial`;x.textAlign="center";x.textBaseline="middle";x.fillText(i,px+cell/2,py+cell/2)}};
+const paint=(i,col,st)=>{const{cols,cell}=S,px=(i-1)%cols*cell,py=Math.floor((i-1)/cols)*cell;x.fillStyle=col;x.fillRect(px+1,py+1,cell-2,cell-2);if(cell>=20){x.fillStyle="#fff";x.font=`${cell*.36}px Vazirmatn,Arial`;x.textAlign="center";x.textBaseline="middle";x.fillText(i,px+cell/2,py+cell/2)}if(st&&cell>=14){x.strokeStyle="#ff8da1";x.lineWidth=Math.max(1.5,cell*.07);x.lineCap="round";x.beginPath();x.moveTo(px+cell*.16,py+cell*.5);x.lineTo(px+cell*.84,py+cell*.5);x.stroke()}};
 const fin=()=>{S.done=1;let k=0;for(let i=2;i<=S.n;i++)if(!S.cp[i]){k++;paint(i,"#59d6a3")}g("sb").style.width="100%";g("so").innerHTML=`تعداد اعداد اول تا ${L(S.n)}: <b>${L(k)}</b><br>سبز: اول · قرمز تیره: مرکب`};
-const step=()=>{if(S.k<=S.n){if(!S.cp[S.k]){S.cp[S.k]=1;paint(S.k,"#5a2f4a")}S.k+=S.p}else{paint(S.p,"#59d6a3");do S.p++;while(S.p*S.p<=S.n&&S.cp[S.p]);if(S.p*S.p>S.n)fin();else{S.k=S.p*S.p;paint(S.p,"#f0bc72")}}};
+const step=()=>{if(S.k<=S.n){if(!S.cp[S.k]){S.cp[S.k]=1;paint(S.k,"#5a2f4a",1)}S.k+=S.p}else{paint(S.p,"#59d6a3");do S.p++;while(S.p*S.p<=S.n&&S.cp[S.p]);if(S.p*S.p>S.n)fin();else{S.k=S.p*S.p;paint(S.p,"#f0bc72")}}};
 g("sx").onclick=()=>{stop.v=1;if(S)S.done=1};
 g("sgo").onclick=async()=>{stop.v=1;await 0;const my=stop={v:0},n=Math.floor(Number(en(g("sn").value)));c.parentNode.style.display="";c2.parentNode.style.display="none";x.clearRect(0,0,W,H);g("sb").style.width="0";
 if(!(n>=2)){g("so").textContent="یک عدد صحیح ۲ یا بزرگ‌تر وارد کن.";return}
@@ -122,31 +122,7 @@ fgg.set({panels:[{h:260,title:"انرژی جنبشی، پتانسیل و کل",s
  series:[{type:"line",data:d.map(q=>[q[0],q[4]]),color:P[2],label:"|ΔE ÷ E₀|",width:2.2,tipFmt:v=>f(v,"٪")}]}]})}}
 g("no").innerHTML=`اجسام: ${bd.length} · زمان شبیه‌سازی: ${tm.toFixed(2)} · انرژی کل: ${e.toFixed(5)} · رانش انرژی: ${(Math.abs((e-E0)/E0)*100).toFixed(4)}٪`})};
 
-E["2-6"]=h=>{
-h.innerHTML=`<div class="ctl">${R("pa","زاویه اولیه (درجه)",10,179,120)}${R("pd","اختلاف دو آونگ (میکرو‌رادیان)",1,1000,1)}${Bt("pgo","شروع دوباره")}</div><div class="result" id="po"></div><div class="subtle">مدل: دو جرم و دو میله هم‌طول، بدون اصطکاک و با g = 9.81 m/s². نمودار پایین، خطای نسبی انرژی مکانیکی را نشان می‌دهد.</div>`;
-const W=1000,H=620,c=cv(h,W,H),x=c.getContext("2d");let A,B,TA,TB,EA,EB,t,E0A,E0B,maxA,maxB;
-const f=s=>{const[a,b,u,v]=s,d=a-b,den=3-Math.cos(2*d),G=9.81;return[u,v,(-3*G*Math.sin(a)-G*Math.sin(a-2*b)-2*Math.sin(d)*(v*v+u*u*Math.cos(d)))/den,2*Math.sin(d)*(2*u*u+2*G*Math.cos(a)+v*v*Math.cos(d))/den]};
-const rk=(s,dt)=>{const ad=(a,b,k)=>a.map((v,i)=>v+b[i]*k),k1=f(s),k2=f(ad(s,k1,dt/2)),k3=f(ad(s,k2,dt/2)),k4=f(ad(s,k3,dt));return s.map((v,i)=>v+dt/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]))};
-const energy=s=>{const[a,b,u,v]=s,d=a-b,T=.5*(2*u*u+v*v+2*u*v*Math.cos(d)),V=-9.81*(2*Math.cos(a)+Math.cos(b));return T+V};
-const reset=()=>{const a=g("pa").value*Math.PI/180,d=g("pd").value*1e-6;A=[a,a,0,0];B=[a+d,a,0,0];TA=[];TB=[];EA=[];EB=[];t=0;E0A=energy(A);E0B=energy(B);maxA=maxB=0};
-const pos=s=>{const X0=W/2,Y0=125,k=112,x1=X0+k*Math.sin(s[0]),y1=Y0+k*Math.cos(s[0]);return[X0,Y0,x1,y1,x1+k*Math.sin(s[1]),y1+k*Math.cos(s[1])]};
-g("pgo").onclick=reset;g("pa").oninput=reset;g("pd").oninput=reset;reset();
-loop(c,()=>{
-for(let i=0;i<6;i++){A=rk(A,.004);B=rk(B,.004)}
-t+=.024;
-const pa=pos(A),pb=pos(B),da=Math.abs((energy(A)-E0A)/(Math.abs(E0A)||1))*100,db=Math.abs((energy(B)-E0B)/(Math.abs(E0B)||1))*100;
-maxA=Math.max(maxA,da);maxB=Math.max(maxB,db);
-TA.push([pa[4],pa[5]]);TB.push([pb[4],pb[5]]);EA.push(da);EB.push(db);
-if(TA.length>500){TA.shift();TB.shift();EA.shift();EB.shift()}
-x.fillStyle="#091321";x.fillRect(0,0,W,H);
-[[TA,"#a99aff",pa],[TB,"#f0bc72",pb]].forEach(([T,co,p])=>{x.strokeStyle=co;x.globalAlpha=.48;x.lineWidth=1.5;x.beginPath();T.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();x.globalAlpha=1;x.lineWidth=3;x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(p[2],p[3]);x.lineTo(p[4],p[5]);x.stroke();x.fillStyle=co;[[p[2],p[3]],[p[4],p[5]]].forEach(q=>{x.beginPath();x.arc(q[0],q[1],9,0,7);x.fill()})});
-const top=440,bottom=565,left=78,right=930,peak=Math.max(1e-9,...EA,...EB)*1.15;
-x.fillStyle="#101b2c";x.fillRect(left,top,right-left,bottom-top);
-x.strokeStyle="#34435d";x.lineWidth=1;x.beginPath();x.moveTo(left,bottom);x.lineTo(right,bottom);x.stroke();
-x.fillStyle="#9aa8c0";x.font="14px Vazirmatn,Arial";x.textAlign="left";x.fillText("خطای نسبی انرژی (%)",left,top-12);
-[[EA,"#a99aff"],[EB,"#f0bc72"]].forEach(([arr,co])=>{x.strokeStyle=co;x.lineWidth=2;x.beginPath();arr.forEach((v,i)=>{const px=left+i/Math.max(1,arr.length-1)*(right-left),py=bottom-v/peak*(bottom-top-12);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()});
-g("po").innerHTML=`زمان شبیه‌سازی: <b>${t.toFixed(2)} s</b> · اختلاف زاویه دو آونگ: <b>${Math.abs(A[1]-B[1]).toExponential(2)} rad</b><br>بیشینه خطای انرژی آونگ بنفش: <b>${maxA.toExponential(2)}٪</b> · آونگ زرد: <b>${maxB.toExponential(2)}٪</b><br><small>اختلاف مسیرها رشد آشوبناک را نشان می‌دهد؛ خطای انرژی، دقت عددی انتگرال‌گیر را پایش می‌کند.</small>`
-})};
+/* 2-6: تعریف قدیمی حذف شد؛ نسخهٔ نهایی در فایل بعدی است */
 
 E["4-0"]=h=>{
 const D=[["عطارد",.387,.206,87.97,4879,3.7,"#b9b2a7"],["زهره",.723,.007,224.7,12104,8.87,"#e8c07a"],["زمین",1,.017,365.25,12742,9.81,"#5ab0ff"],["مریخ",1.524,.093,687,6779,3.71,"#e2735a"],["مشتری",5.203,.049,4332.6,139820,24.79,"#d9a878"],["زحل",9.537,.054,10759,116460,10.44,"#e6d29a"],["اورانوس",19.19,.047,30688,50724,8.69,"#8fe0e6"],["نپتون",30.07,.009,60182,49244,11.15,"#6f8cff"]];
