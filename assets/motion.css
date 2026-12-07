@@ -1,0 +1,70 @@
+/* آزمایشگاه تیا — لایهٔ حرکت: گذارها، افشاگری هنگام اسکرول، ریزتعامل‌ها (افزایشی، سبک، سازگار با reduced-motion) */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:mo-out .2s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(root){animation:mo-in .42s cubic-bezier(.16,1,.3,1) both}
+@keyframes mo-out{to{opacity:0;transform:translateY(-8px)}}
+@keyframes mo-in{from{opacity:0;transform:translateY(14px)}}
+@keyframes mo-fade{from{opacity:0}}
+@keyframes mo-slide{from{opacity:0;transform:translateX(18px)}}
+@keyframes mo-rip{from{transform:scale(0);opacity:.28}to{transform:scale(1);opacity:0}}
+@keyframes mo-flash{0%{box-shadow:0 0 0 0 #8b78ff55,inset 0 0 0 1px #8b78ff88}100%{box-shadow:0 0 0 12px #8b78ff00,inset 0 0 0 1px #8b78ff00}}
+@keyframes mo-nav{from{box-shadow:inset 0 0 var(--accent)}}
+@keyframes mo-spin{to{transform:rotate(1turn)}}
+
+/* نوار پیشرفت اسکرول و سایهٔ سربرگ */
+#mo-prog{position:fixed;top:0;right:0;left:0;height:2px;z-index:60;transform-origin:100% 50%;transform:scaleX(var(--sp,0));background:linear-gradient(90deg,#8b78ff,#51d5e8);pointer-events:none;opacity:0;transition:opacity .3s}
+#mo-prog.on{opacity:.9}
+.top{transition:box-shadow .3s ease,background-color .3s ease}
+.top.mo-stuck{box-shadow:0 14px 28px -22px #000}
+body.light .top.mo-stuck{box-shadow:0 14px 28px -24px #28375a88}
+
+/* افشاگری ملایم عناصر آزمایشگاه هنگام ورود به دید */
+.mo-pre{opacity:0;transform:translateY(18px)}
+.mo-in{transition:opacity .6s cubic-bezier(.16,1,.3,1),transform .6s cubic-bezier(.16,1,.3,1)}
+
+/* دکمه‌ها */
+.btn{transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,background-color .2s ease,border-color .2s ease,color .2s ease;position:relative;overflow:hidden}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(0) scale(.97)}
+.btn:focus-visible,.nav:focus-visible,.module:focus-visible,.lab:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #51d5e8;outline-offset:2px}
+.mo-rip{position:absolute;border-radius:50%;background:currentColor;pointer-events:none;transform:scale(0);animation:mo-rip .65s cubic-bezier(.2,.8,.2,1) forwards}
+.module,.lab{transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s ease,box-shadow .25s ease}
+.module:active,.lab:active{transform:scale(.988)}
+
+/* ناوبری */
+.nav.active{animation:mo-nav .4s cubic-bezier(.16,1,.3,1)}
+.nav{position:relative}
+@media(max-width:800px){
+ body:has(.side.open)::after{content:"";position:fixed;inset:0;background:#02061088;backdrop-filter:blur(3px);z-index:9;animation:mo-fade .25s ease}
+ .side{transition:transform .38s cubic-bezier(.16,1,.3,1)}
+ .side.open .nav{animation:mo-slide .45s cubic-bezier(.16,1,.3,1) both}
+ .side.open .nav:nth-child(2){animation-delay:.03s}.side.open .nav:nth-child(3){animation-delay:.06s}.side.open .nav:nth-child(4){animation-delay:.09s}.side.open .nav:nth-child(5){animation-delay:.12s}.side.open .nav:nth-child(6){animation-delay:.15s}.side.open .nav:nth-child(7){animation-delay:.18s}.side.open .nav:nth-child(8){animation-delay:.21s}.side.open .nav:nth-child(n+9){animation-delay:.24s}
+}
+
+/* لغزنده‌ها: پرشدن مسیر، دستگیرهٔ پاسخگو */
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:30px;cursor:pointer;--p:50%;--tk:#27324f}
+body.light input[type=range]{--tk:#c9d3e6}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:9px;background:linear-gradient(to left,#9c8cff var(--p),var(--tk) var(--p));transition:background .12s}
+input[type=range]::-moz-range-track{height:5px;border-radius:9px;background:var(--tk)}
+input[type=range]::-moz-range-progress{height:5px;border-radius:9px;background:#9c8cff}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6.5px;border-radius:50%;background:#fff;border:3px solid #8b78ff;box-shadow:0 2px 8px #0006;transition:transform .15s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid #8b78ff;box-shadow:0 2px 8px #0006;transition:transform .15s cubic-bezier(.2,.8,.2,1)}
+input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.12)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.28);box-shadow:0 0 0 7px #8b78ff30,0 2px 8px #0006}
+input[type=range]:active::-moz-range-thumb{transform:scale(1.28)}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px #51d5e8aa}
+
+/* بازخورد: چشمک ملایم نتیجه پس از تغییر ورودی توسط کاربر */
+.result.mo-flash{animation:mo-flash .8s ease-out}
+
+/* وضعیت بارگذاری شبکه‌ای (اسکلت) برای صحنه‌های سه‌بعدی تا آماده شدن */
+.d3box:not(.mo-ready)::before{content:"";position:absolute;top:50%;left:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border:2px solid #8b78ff44;border-top-color:#8b78ff;border-radius:50%;animation:mo-spin .9s linear infinite;pointer-events:none;z-index:1}
+.d3box.mo-ready::before{content:none}
+
+@media(prefers-reduced-motion:reduce){
+ ::view-transition-old(root),::view-transition-new(root){animation:none!important}
+ .mo-pre{opacity:1!important;transform:none!important}.mo-in{transition:none!important}
+ .btn,.module,.lab,.top,input[type=range]::-webkit-slider-thumb,input[type=range]::-moz-range-thumb{transition:none!important}
+ .mo-rip,.result.mo-flash,.nav.active,.side.open .nav,.d3box:not(.mo-ready)::before{animation:none!important}
+ body:has(.side.open)::after{animation:none!important}
+}
