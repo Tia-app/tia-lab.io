@@ -70,7 +70,7 @@ def details():
 DET = details()
 FOOT_OLD = '<a href="biology/">زیست\u200cشناسی</a></div><div><h5>منابع</h5>'
 FOOT_NEW = '<a href="biology/">زیست\u200cشناسی</a><a href="chemistry/">شیمی</a></div><div><h5>منابع</h5>'
-SCRIPTS = ["kit.js?v=1", "newmods.js?v=1", "chem.js?v=1", "phys2.js?v=1", "bio5.js?v=1"]
+SCRIPTS = ["kit.js?v=1", "newmods.js?v=1", "chem.js?v=1", "phys2.js?v=1", "bio5.js?v=1","earth.js?v=1"]
 
 def patch_common(t):
     t = re.sub(r"const labs=\[.*?\n\];", lambda _: new_block, t, count=1, flags=re.S)
@@ -140,7 +140,7 @@ for li in range(len(labs)):
     path = f"{R[li]}/index.html"
     ni = lab_info(li)
     if os.path.exists(os.path.join(ROOT, path)):
-        if R[li] in ("physics", "biology"):
+        if R[li] in ("physics", "biology", "earth"):
             t = rd(path)
             n = re.sub(r"(\d+) ابزار و شبیه\u200cساز", "%d ابزار و شبیه\u200cساز" % len(labs[li]["mods"]), t)
             if n != t: wr(path, n)
