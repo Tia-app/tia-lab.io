@@ -5,7 +5,6 @@ const KC="#5fd6b0";
 const cvs=(vis,W,H)=>{const c=K.canvas(vis,W,H);return[c,c.getContext("2d")]};
 const fgc=(vis,H)=>{const w=document.createElement("div");w.className="canvaswrap";w.innerHTML="<canvas width='1000' height='"+(H||340)+"'></canvas>";vis.appendChild(w);return new TC.Figure(w.firstChild,{panels:[]})};
 const disc=(x,px,py,r,col,t,tc)=>{x.fillStyle=col;x.beginPath();x.arc(px,py,r,0,7);x.fill();if(t){x.fillStyle=tc||"#fff";x.font=`700 ${Math.round(r*1.2)}px Arial`;x.textAlign="center";x.textBaseline="middle";x.fillText(t,px,py+r*.06)}};
-const prng=K.rng; // نام‌های کوتاه
 const sl=K.rng;
 const pick=(el,items,cb)=>K.chips(el,items,cb);
 
@@ -103,7 +102,7 @@ E["9-3"]=h=>{
   else if(m===2){beaker(200,220,160,120,"بالن");x.strokeStyle=T.ink;x.lineWidth=3;x.beginPath();x.moveTo(285,200);x.lineTo(720,200);x.moveTo(285,220);x.lineTo(720,220);x.stroke();x.fillStyle="#4aa3ff22";x.fillRect(300,200,400,20);beaker(800,240,160,110,"آب خالص");
    dots(125,250,150,70,(px,py,k,col,r,s)=>{if(k===1){const q=Math.max(0,Math.min(1,p*1.4-s[2]*.6));if(q<.25)disc(x,px,py-q*200,r,col);else if(q<.75)disc(x,285+(q-.25)*2*430*.95,210,r,col);else disc(x,760+s[0]*80,260+(q-.75)*4*(40+s[1]*30),r,col)}else disc(x,px,py,r*1.2,col)})}
   else if(m===3){x.strokeStyle=T.ink;x.lineWidth=3;x.beginPath();x.moveTo(380,40);x.lineTo(620,40);x.lineTo(540,240);x.lineTo(460,240);x.closePath();x.stroke();x.fillStyle="#4aa3ff55";x.fillRect(458,170,84,68);beaker(500,300,120,60,"");
-   const lay=Math.min(1,p*2);dots(400,60,200,170,(px,py,k,col,r,s)=>{const y=k===0?py+(80-py+60)*0+(-(1-lay)*0):py;const ty=k===0?60+s[3]*70+(1-lay)*(s[1]*60):150+s[3]*60;const cy=py+(ty-py)*lay;disc(x,px*(1-.0)+ (540-px)*0*lay,cy,r,col)});if(p>.6){x.fillStyle="#4aa3ff";x.fillRect(490,240,20,(p-.6)*100)}}
+   const lay=Math.min(1,p*2);dots(400,60,200,170,(px,py,k,col,r,s)=>{const ty=k===0?70+s[3]*60:150+s[3]*70;disc(x,px,py+(ty-py)*lay,r,col)});if(p>.6){x.fillStyle="#4aa3ff";x.fillRect(490,240,20,(p-.6)*100)}}
   else{beaker(300,230,260,130,"مخلوط");beaker(780,300,160,60,"شن");x.fillStyle="#d9534f";x.fillRect(700-60*0,50,90,30);x.fillStyle="#ddd";x.fillRect(700,50,90,15);K.txt(x,"آهنربا",745,100,{size:13,color:T.mute});
    dots(180,250,240,100,(px,py,k,col,r,s)=>{if(k===0){const q=Math.max(0,Math.min(1,p*1.3-s[2]*.5));disc(x,px+(745-px)*q,py+(95-py)*q,r,col)}else disc(x,px,py,r*1.1,col)})}
   g("sp_r").innerHTML=`<b>${M[m][0]}</b> — مناسب برای ${M[m][1]}. ${M[m][2]}`;
@@ -162,8 +161,8 @@ E["9-6"]=h=>{
  V.insertAdjacentHTML("beforeend",`<div class="bstat"><div><b id="rr_a">—</b><small>فراورده ساخته‌شده</small></div><div><b id="rr_v">—</b><small>سرعت لحظه‌ای (در ثانیه)</small></div><div><b id="rr_tm">—</b><small>زمان (s)</small></div></div>`);
  let P=[],t=0,hist=[],prod=0,N0=25;
  const reset=()=>{N0=K.num("rr_n",25);const sp=K.num("rr_t",4)*40;P=[];for(let i=0;i<N0*2;i++){const a=Math.random()*6.28;P.push({x:20+Math.random()*960,y:20+Math.random()*290,vx:Math.cos(a)*sp*(.6+Math.random()*.8),vy:Math.sin(a)*sp*(.6+Math.random()*.8),k:i<N0?0:1})}t=0;hist=[[0,0]];prod=0;acc=0};
- let acc=0,last=0;
- loop(c,dt=>{dt=Math.min(dt,.04);t+=dt;const T=K.theme(),sp=K.num("rr_t",4)*40,E0=(sp*.9)**2*1.0;
+ let last=0;
+ loop(c,dt=>{dt=Math.min(dt,.04);t+=dt;const T=K.theme();
   P.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.x<10||p.x>990)p.vx*=-1;if(p.y<10||p.y>320)p.vy*=-1;p.x=Math.max(10,Math.min(990,p.x));p.y=Math.max(10,Math.min(320,p.y))});
   for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j];if(a.k===2||b.k===2||a.k===b.k)continue;if(Math.hypot(a.x-b.x,a.y-b.y)<14){const rv=Math.hypot(a.vx-b.vx,a.vy-b.vy);if(rv*rv>.18*(160)**2*1.0&&rv>120){a.k=2;b.k=3;b.vx=a.vx=(a.vx+b.vx)/2;b.vy=a.vy=(a.vy+b.vy)/2;prod++}else{const tx=a.vx;a.vx=b.vx;b.vx=tx;const ty=a.vy;a.vy=b.vy;b.vy=ty}}}
   if(t-last>=.25){last=t;hist.push([+t.toFixed(2),prod]);if(hist.length>400)hist.shift()}
@@ -184,7 +183,7 @@ E["9-7"]=h=>{
  const PRE=["H2 + O2 -> H2O","CH4 + O2 -> CO2 + H2O","Fe + O2 -> Fe2O3","N2 + H2 -> NH3","Al + HCl -> AlCl3 + H2","C3H8 + O2 -> CO2 + H2O","Mg + O2 -> MgO","KClO3 -> KCl + O2"];
  V.innerHTML=`<div class="kchips" id="eq_c"></div><div class="ctl"><div class="field"><label>معادله (با -> یا → یا =؛ اتم‌ها لاتین، اعداد پایین‌نویس با عدد معمولی)</label><input id="eq_i" dir="ltr" value="${PRE[1]}" autocomplete="off"></div></div><div class="result" id="eq_r" dir="ltr" style="font-size:22px;text-align:center"></div><div class="result" id="eq_t"></div>`;
  const sub=s=>s.replace(/\d/g,d=>"₀₁₂₃₄₅₆₇₈₉"[d]);
- const parse=f=>{const st=[{}];let i=0;const num=()=>{let n="";while(/\d/.test(f[i]||""))n+=f[i++];return n?+n:1};
+ const parse=f=>{let i=0;const num=()=>{let n="";while(/\d/.test(f[i]||""))n+=f[i++];return n?+n:1};
   const rec=()=>{const c={};while(i<f.length&&f[i]!==")"){if(f[i]==="("){i++;const inner=rec();i++;const n=num();for(const k in inner)c[k]=(c[k]||0)+inner[k]*n}else if(/[A-Z]/.test(f[i])){let e=f[i++];while(/[a-z]/.test(f[i]||""))e+=f[i++];const n=num();c[e]=(c[e]||0)+n}else throw new Error("نماد ناشناخته: "+f[i])}return c};return rec()};
  const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
  const fr=(n,d=1)=>{const g2=gcd(n,d)||1;return[n/g2,d/g2]};
@@ -218,7 +217,7 @@ E["9-8"]=h=>{
  V.innerHTML=`<div class="kchips" id="am_c"></div><div class="bctl" id="am_ctl">${sl("am_n","شمار ذره‌های آلفا",10,300,100)}${sl("am_b","پهنای باریکه",50,400,300)}</div><div class="kchips"><button class="kchip" id="am_go">پرتاب</button></div>`;
  const [c,x]=cvs(V,1000,380);V.insertAdjacentHTML("beforeend",`<div class="bstat"><div><b id="am_a">—</b><small>بدون انحراف</small></div><div><b id="am_s">—</b><small>انحراف کم تا زیاد</small></div><div><b id="am_r">—</b><small>بازگشت بیش از ۹۰°</small></div></div>`);
  let m=2,paths=[],t=0,stats=[0,0,0];
- const fire=()=>{const n=K.num("am_n",100),w=K.num("am_b",200),k=900; /* ضریب دافعهٔ کولن در واحد دلخواه */paths=[];stats=[0,0,0];
+ const fire=()=>{const n=K.num("am_n",100),w=K.num("am_b",200);paths=[];stats=[0,0,0];
   for(let i=0;i<n;i++){const b=(Math.random()-.5)*w;let px=-480,py=b,vx=240,vy=0;const pts=[];
    if(m===2||m===3){const C=1.0*240*240;for(let s=0;s<6000;s++){const r2=px*px+py*py+1,r=Math.sqrt(r2),a=C/r2;vx+=a*px/r*.002;vy+=a*py/r*.002;px+=vx*.002;py+=vy*.002;if(s%30===0)pts.push([px,py]);if(Math.abs(px)>520||Math.abs(py)>260)break}}else if(m===1){for(let s=0;s<600;s++){px+=vx*.01;py+=vy*.01;if(Math.abs(px)<90&&Math.hypot(px,b)<95)vy+=(Math.random()-.5)*.8;if(s%8===0)pts.push([px,py]);if(px>520)break}}
    else{for(let s=0;s<300;s++){px+=vx*.01;if(px>-5&&Math.abs(py)<110){px=-5;vx=-vx;}if(s%6===0)pts.push([px,py]);if(px<-520)break}}
@@ -227,15 +226,16 @@ E["9-8"]=h=>{
  loop(c,dt=>{t+=dt;const T=K.theme(),W=1000,H=380,cx=500,cy=190;x.fillStyle=T.bg;x.fillRect(0,0,W,H);
   // مدل اتم در مرکز
   if(m===0){disc(x,cx,cy,70,"#9aa6bd")}else if(m===1){disc(x,cx,cy,90,"#ff5d7366");for(let i=0;i<8;i++){const a=i*.8;disc(x,cx+Math.cos(a)*50,cy+Math.sin(a)*45,6,"#4d8dff","−")}}else{disc(x,cx,cy,6,"#ff5d73");x.strokeStyle=T.grid;x.beginPath();x.arc(cx,cy,110,0,7);x.stroke();for(let i=0;i<2;i++)disc(x,cx+Math.cos(t*2+i*3.14)*110,cy+Math.sin(t*2+i*3.14)*110,4,"#4d8dff");if(m===3){x.beginPath();x.arc(cx,cy,60,0,7);x.stroke();disc(x,cx+Math.cos(t*3)*60,cy+Math.sin(t*3)*60,4,"#4d8dff")}}
-  x.fillStyle=T.mute;x.fillRect(0,cy-0.5,0,0);const prog=Math.min(1,t*.6),shown=Math.floor(paths.length*Math.min(1,t*.9));
+  const shown=Math.floor(paths.length*Math.min(1,t*.9));
   paths.slice(0,shown).forEach(p=>{const col=p.ang<5?"#f0bc7266":p.ang<90?"#ff9d6e":"#ff5d73";x.strokeStyle=col;x.lineWidth=p.ang<5?1:1.8;x.beginPath();p.pts.forEach((q,i)=>{const X=cx+q[0],Y=cy+q[1];i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()});
   K.txt(x,"ذره‌های آلفا →",110,30,{size:13,color:T.mute});});
  pick(g("am_c"),MOD.map(a=>a[0]),i=>{m=i;L.set("مدل اتمی "+MOD[i][0],`<p>${MOD[i][1]}</p>${i===2?"<p>رادرفورد دید که بیشتر ذره‌های آلفا از ورق طلا بدون انحراف می‌گذرند، شمار کمی منحرف می‌شوند و گاهی یکی برمی‌گردد. نتیجه: جرم و بار مثبت اتم در هستهٔ بسیار کوچک جمع است.</p>":i===1?"<p>در مدل تامسون، ذره‌ها باید همه کمی منحرف شوند و برگشت دیده نشود؛ این با آزمایش نمی‌خواند.</p>":""}`,"شبیه‌سازی مقیاس واقعی ندارد؛ ذره‌ها با نیروی کولن (یا مدل ساده) حرکت می‌کنند.");fire()});g("am_go").onclick=fire;fire();
  g("am_c").children[2].click();
 };
-K.s3("9-8","آزمایش ورق طلا","ذره‌های آلفا از چپ به سمت هستهٔ مثبت می‌روند؛ هر کدام که نزدیک هسته باشد بیشتر منحرف می‌شود.",t=>{
- const L=[],P=[];P.push([0,0,0,"#ff5d73",14]);for(let k=0;k<8;k++){const b=-2.8+k*.8,u=(t*.5+k*.13)%1;let px=-5+u*10,py=b;const d=Math.max(.4,Math.hypot(px,py));const dev=b*0+(b>0?1:-1)*Math.exp(-Math.abs(b)*1.2)*Math.atan2(1,px+5.6)*0;let yy=b+(b>0?1:-1)*(px>0?2.6/(Math.abs(b)+.5)*(px/5):0);P.push([px,yy,0,"#4d8dff",7])}
- L.push([-5,0,0,5,0,0,"#2d3b5c",1]);return{l:L,p:P,c:"بیشتر ذره‌ها دور از هسته‌اند و تقریباً مستقیم می‌گذرند؛ نزدیک هسته مسیر خم می‌شود."}},KC);
+K.s3("9-8","آزمایش ورق طلا","ذره‌های آلفا از چپ می‌آیند و هستهٔ مثبت آن‌ها را می‌راند. هرچه فاصلهٔ برخورد کمتر باشد زاویهٔ انحراف بزرگ‌تر است؛ دور از هسته مسیر تقریباً مستقیم می‌ماند.",t=>{
+ const L=[],P=[[0,0,0,"#ff5d73",14]];for(let k=0;k<9;k++){const b=(k-4)*.7+(k===4?.12:0),th=2*Math.atan(.5/Math.abs(b)),sg=b>=0?1:-1,u=(t*.45+k*.11)%1,X=-5+u*10;let Y,Xp=X;if(X<0)Y=b;else{Y=b+sg*Math.tan(th)*X;Xp=X}
+  P.push([Xp,Y,0,"#4d8dff",7]);L.push([-5,b,0,0,b,0,"#2d3b5c",1],[0,b,0,5*Math.cos(th),b+sg*5*Math.sin(th),0,"#2d3b5c",1])}
+ return{l:L,p:P,c:"زاویهٔ انحراف θ از رابطهٔ tan(θ/2) = a/b به دست می‌آید؛ b فاصلهٔ برخورد است."}},KC);
 
 /* ۹ ـ ساخت اتم و ایزوتوپ */
 E["9-9"]=h=>{
@@ -246,7 +246,7 @@ E["9-9"]=h=>{
  const [c,x]=cvs(V,1000,440);V.insertAdjacentHTML("beforeend",`<div class="bstat"><div><b id="ab_A">—</b><small>عدد جرمی (A)</small></div><div><b id="ab_q">—</b><small>بار اتم</small></div><div><b id="ab_cf">—</b><small>آرایش لایه‌ای</small></div></div>`);
  let t=0;const shells=e=>{const a=[2,8,8,2];const o=[];let r=e;for(const s of a){const n=Math.min(s,r);o.push(n);r-=n;if(r<=0)break}return o};
  const info=()=>{const Z=K.num("ab_p",6),N=K.num("ab_n",6),e=K.num("ab_e",6),q=Z-e;g("ab_A").textContent=K.fa(Z+N);g("ab_q").textContent=q===0?"خنثی":(q>0?"+":"−")+K.fa(Math.abs(q));g("ab_cf").textContent=shells(e).map(K.fa).join("،");
-  const stable=N>=Z-1&&N<=Z*1.4+1;L.set(EL[Z][1]+" "+EL[Z][0]+(q?(q>0?(q>1?q:"")+"+":(q<-1?-q:"")+"−"):"")+"، "+K.fa(Z+N)+"A",`<p>عدد اتمی Z = شمار پروتون‌هاست و هویت عنصر را معین می‌کند (Z=${K.fa(Z)} ⇒ ${EL[Z][1]}).</p><p>عدد جرمی A = پروتون + نوترون = ${K.fa(Z+N)}. اتم‌هایی با Z یکسان و N متفاوت <b>ایزوتوپ</b>‌اند.</p><p>${q===0?"الکترون و پروتون برابرند؛ اتم خنثی است.":q>0?"الکترون کمتر از پروتون است؛ یون مثبت (کاتیون).":"الکترون بیشتر از پروتون است؛ یون منفی (آنیون)."}</p><p>لایه‌ها به ترتیب ۲، ۸، ۸، ۲ پر می‌شوند.</p>`,"پایداری هسته در این ابزار بررسی نمی‌شود؛ فقط ساختار نشان داده می‌شود.")};
+  L.set(EL[Z][1]+" "+EL[Z][0]+(q?(q>0?(q>1?q:"")+"+":(q<-1?-q:"")+"−"):"")+"، "+K.fa(Z+N)+"A",`<p>عدد اتمی Z = شمار پروتون‌هاست و هویت عنصر را معین می‌کند (Z=${K.fa(Z)} ⇒ ${EL[Z][1]}).</p><p>عدد جرمی A = پروتون + نوترون = ${K.fa(Z+N)}. اتم‌هایی با Z یکسان و N متفاوت <b>ایزوتوپ</b>‌اند.</p><p>${q===0?"الکترون و پروتون برابرند؛ اتم خنثی است.":q>0?"الکترون کمتر از پروتون است؛ یون مثبت (کاتیون).":"الکترون بیشتر از پروتون است؛ یون منفی (آنیون)."}</p><p>لایه‌ها به ترتیب ۲، ۸، ۸، ۲ پر می‌شوند.</p>`,"پایداری هسته در این ابزار بررسی نمی‌شود؛ فقط ساختار نشان داده می‌شود.")};
  K.wire(["ab_p","ab_n","ab_e"],info);pick(g("ab_c"),ISO.map(a=>a[0]),i=>{g("ab_p").value=ISO[i][1];g("ab_n").value=ISO[i][2];g("ab_e").value=ISO[i][1];["ab_p","ab_n","ab_e"].forEach(id=>g(id).dispatchEvent(new Event("input")))});
  loop(c,dt=>{t+=dt;const T=K.theme(),Z=K.num("ab_p",6),N=K.num("ab_n",6),e=K.num("ab_e",6),cx=500,cy=220,sh=shells(e);x.fillStyle=T.bg;x.fillRect(0,0,1000,440);
   const R=[70,125,175,215];sh.forEach((n,i)=>{x.strokeStyle=T.grid;x.lineWidth=1.3;x.beginPath();x.arc(cx,cy,R[i],0,7);x.stroke();for(let k=0;k<n;k++){const a=t*(1.5-i*.3)+k/n*6.28;disc(x,cx+Math.cos(a)*R[i],cy+Math.sin(a)*R[i],8,"#4d8dff","−")}});
