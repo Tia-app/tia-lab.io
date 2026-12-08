@@ -77,7 +77,7 @@ def patch_common(t):
     t = re.sub(r"<details><summary>.*?</details>", lambda _: DET, t, count=1, flags=re.S)
     if FOOT_OLD in t and FOOT_NEW not in t: t = t.replace(FOOT_OLD, FOOT_NEW, 1)
     for sname in SCRIPTS:  # remove old placement, then insert BEFORE engines6.js (it boots TIA_START)
-        t = re.sub(r'<script src="assets/%s"[^>]*></script>\n' % re.escape(sname), "", t)
+        t = re.sub(r'<script src="assets/%s(\?v=\d+)?"[^>]*></script>\n' % re.escape(sname.split("?")[0]), "", t)
     mm = re.search(r'<script src="assets/engines6\.js\?v=\d+"( defer)?></script>\n', t)
     assert mm, "engines6 tag not found"
     tags = "".join('<script src="assets/%s"%s></script>\n' % (sn, mm.group(1) or "") for sn in SCRIPTS)
