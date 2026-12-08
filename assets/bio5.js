@@ -33,14 +33,14 @@ E["8-14"]=h=>{
 };
 K.s3("8-14","غده، خون و اندام هدف","هورمون‌ها از غده (کره نارنجی) وارد جریان خون می‌شوند و به اندام هدف (کرهٔ سبز) می‌رسند؛ فقط یاخته‌های دارای گیرنده پاسخ می‌دهند.",t=>{
  const L=[],P=[];P.push([-4,0,0,"#ff9d6e",20],[4,0,0,"#59d6a3",20]);L.push([-4,-.8,0,4,-.8,0,"#ff5d73",4],[-4,.8,0,4,.8,0,"#ff5d73",4]);for(let i=0;i<14;i++){const u=((i/14)+t*.12)%1;P.push([-4+u*8,(i%2?.4:-.4)*Math.sin(u*9),0,"#ffb36a",6])}
- const r=Math.floor((t*3)%2);return{l:L,p:P,c:"هورمون‌ها با خون به اندام هدف می‌رسند و فعالیتش را کم یا زیاد می‌کنند."}},KC);
+ return{l:L,p:P,c:"هورمون‌ها با خون به اندام هدف می‌رسند و فعالیتش را کم یا زیاد می‌کنند."}},KC);
 
 /* ۱۵ ـ قند خون */
 E["8-15"]=h=>{
  const L=K.mod(h,KC),V=L.vis;
  V.innerHTML=`<div class="kchips" id="bg_c"></div><div class="kchips"><button class="kchip" id="bg_m">غذا بخور</button><button class="kchip" id="bg_r">شروع دوباره</button></div><div class="bctl">${sl("bg_s","سرعت شبیه‌سازی",1,10,4)}</div>`;
  const fg=fgc(V,380);V.insertAdjacentHTML("beforeend",`<div class="bstat"><div><b id="bg_g">—</b><small>قند خون (mg/dL، مدل)</small></div><div><b id="bg_i">—</b><small>سطح انسولین (نسبی)</small></div><div><b id="bg_k">—</b><small>سطح گلوکاگون (نسبی)</small></div></div>`);
- let m=0,G0=90,s={G:90,I:5,Gl:10,t:0},H=[],meal=0;
+ let m=0,s={G:90,I:5,Gl:10,t:0},H=[],meal=0;
  const reset=()=>{s={G:90,I:5,Gl:10,t:0};H=[];meal=0};
  const step=dt=>{const dia=m===1,Gb=90;const rise=meal>0?meal*60:0;meal=Math.max(0,meal-dt/1.5);
   const ins=Math.max(0,s.G-Gb)*.06*(dia?.12:1),glu=Math.max(0,Gb-s.G)*.5;s.I+=(ins*1.2+ (dia?.2:2)*0 -.2*(s.I-5))*dt;s.Gl+=(glu*.6-.25*(s.Gl-10))*dt;
@@ -62,11 +62,11 @@ E["8-16"]=h=>{
  const L=K.mod(h,KC),V=L.vis;
  V.innerHTML=`<div class="kchips" id="ca_c"></div><div class="bctl">${sl("ca_a","جذب کلسیم از غذا (تغییر ناگهانی)",-4,4,0,.5)}</div>`;
  const fg=fgc(V,380);V.insertAdjacentHTML("beforeend",`<div class="bstat"><div><b id="ca_v">—</b><small>کلسیم خون (mg/dL، مدل)</small></div><div><b id="ca_p">—</b><small>هورمون پاراتیروئید</small></div><div><b id="ca_t">—</b><small>کلسی‌تونین</small></div></div>`);
- let st={C:9.5,P:1,T:1,t:0},H=[],mode=0,pulse=0;const reset=()=>{st={C:9.5,P:1,T:1,t:0};H=[];pulse=0};
+ let st={C:9.5,P:1,T:1,t:0},H=[],mode=0;const reset=()=>{st={C:9.5,P:1,T:1,t:0};H=[]};
  const w=V.querySelector(".canvaswrap canvas");
  loop(w,dt=>{dt=Math.min(dt,.05);for(let k=0;k<5;k++){const d=dt;const hasP=mode!==1,hasT=mode!==2;
    const hp=hasP?Math.max(0,9.5-st.C)*1.2:0,ht=hasT?Math.max(0,st.C-9.5)*1.2:0;st.P+=(hp*2-st.P*.6+.0)*d*2;st.T+=(ht*2-st.T*.6)*d*2;st.P=Math.max(0,st.P);st.T=Math.max(0,st.T);
-   const inp=K.num("ca_a",0)*.5*(Math.exp(-st.t/1e9)),loss=.02*(st.C-9.5)*0;st.C+=(inp*.15+.35*(st.P-1)*(hasP?1:0)*.5-.35*(st.T-1)*(hasT?1:0)*.5-0.08*0*1)*d*.5+(K.num("ca_a",0)*0);st.C=Math.max(4,Math.min(16,st.C));st.t+=d}
+   const inp=K.num("ca_a",0)*.5;st.C+=(inp*.15+.175*(st.P-1)*(hasP?1:0)-.175*(st.T-1)*(hasT?1:0))*d*.5;st.C=Math.max(4,Math.min(16,st.C));st.t+=d}
   if(st.t-(H.at(-1)?.[0]||0)>=.4){H.push([+st.t.toFixed(1),st.C,st.P*2+4,st.T*2+4]);if(H.length>300)H.shift()}
   g("ca_v").textContent=K.fa(st.C.toFixed(1));g("ca_p").textContent=st.P>1.4?"زیاد":st.P<.6?"کم":"عادی";g("ca_t").textContent=st.T>1.4?"زیاد":st.T<.6?"کم":"عادی";
   if(!(w.__f=(w.__f||0)+1)%6){const tm=Math.max(30,st.t);fg.set({panels:[{h:360,title:"بازخورد منفی در تنظیم کلسیم خون",subtitle:"مدل ساده: پاراتیروئید کلسیم را بالا و کلسی‌تونین پایین می‌برد؛ لغزنده را حرکت بده تا اختلال ببینی",x:{label:"زمان (واحد مدل)",short:"t",min:Math.max(0,tm-60),max:tm,pad:false},y:{label:"کلسیم (mg/dL) و سطح هورمون‌ها (نسبی)",short:"C",min:2,max:16,pad:false},series:[{type:"band",data:[[0,8.5],[1e4,10.5]],color:"#59d6a3",label:"گسترهٔ عادی تقریبی"},{type:"line",data:H.map(q=>[q[0],q[1]]),color:"#f0bc72",label:"کلسیم خون",width:3},{type:"line",data:H.map(q=>[q[0],q[2]]),color:"#ff9d6e",label:"پاراتیروئید",width:2},{type:"line",data:H.map(q=>[q[0],q[3]]),color:"#6fb0ff",label:"کلسی‌تونین",width:2}]}]})}});

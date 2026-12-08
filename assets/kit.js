@@ -3,12 +3,12 @@
    - KIT.s3: ثبت صحنهٔ سه‌بعدی زنده         - KIT.board: تختهٔ نوشتن و کشیدن
    - KIT.quiz: آزمونک چندگزینه‌ای               - KIT.fa: ارقام فارسی */
 (()=>{
-const {E,loop,g,en}=TIA;
+const {g,en}=TIA;
 const K=window.KIT={};
-K.fa=n=>String(n).replace(/^-/,"\u2212").replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+K.fa=n=>String(n).replace(/^-/,"\u2212").replace(/(\d)\.(\d)/g,"$1٫$2").replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
 K.num=(id,d=0)=>{const e=g(id);if(!e)return d;const v=Number(en(e.value));return Number.isFinite(v)?v:d};
 K.clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-K.sci=v=>{if(!Number.isFinite(v))return"—";if(v===0)return"0";const a=Math.abs(v);return a>=1e5||a<1e-2?v.toExponential(2).replace("e+","×10^").replace("e-","×10^-"):String(+v.toPrecision(4))};
+K.sci=v=>{if(!Number.isFinite(v))return"—";if(v===0)return K.fa(0);const a=Math.abs(v);if(a>=1e5||a<1e-2){const [m,e]=v.toExponential(2).split("e");const sup=String(+e).replace(/[-0-9]/g,c=>({"-":"⁻"}[c]||"⁰¹²³⁴⁵⁶⁷⁸⁹"[c]));return K.fa(+m)+"×"+K.fa(10)+sup}return K.fa(+v.toPrecision(4))};
 
 const css=`
 .kit{--kc:#5fd6b0}
@@ -29,6 +29,11 @@ body.light .kit .kcv{background:radial-gradient(120% 90% at 50% 10%,#fbfcff,#e9e
 .kit table.kt th{background:#ffffff0c;font-weight:600}
 .kit .ktag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:11.5px;margin-left:4px;border:1px solid var(--line)}
 .kit .kbad{color:#ff8d9b}.kit .kgood{color:#59d6a3}.kit .kwarn{color:#f0bc72}
+.kdata{margin:14px 0;border:1px solid var(--line);border-radius:14px;background:#ffffff05;padding:0 12px}
+.kdata>summary{cursor:pointer;padding:12px 2px;font-weight:600;color:var(--kc)}
+.kd-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.kd-bar button{border:1px solid var(--line);background:#ffffff0a;color:var(--text);border-radius:10px;padding:7px 12px;font-size:12.5px;cursor:pointer;font-family:inherit}.kd-bar button:hover{border-color:var(--kc)}
+.kd-hint{font-size:12.5px;color:var(--muted);margin-bottom:8px}.kd-axes{display:flex;flex-wrap:wrap;gap:14px;margin:8px 0;font-size:13px}.kd-axes select{background:#ffffff0a;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-family:inherit;max-width:260px}.kd-axes option{color:#111}
+.kd-fit{margin:6px 0;font-size:13px}.kd-tw{overflow-x:auto;margin-bottom:12px}.kd-t{min-width:420px}
 /* تخته */
 .kb{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#ffffff06}
 .kb-bar{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-bottom:1px solid var(--line);background:#ffffff08;align-items:center}
@@ -50,12 +55,45 @@ body.light .kit .kcv{background:radial-gradient(120% 90% at 50% 10%,#fbfcff,#e9e
 const st=document.createElement("style");st.id="kitcss";st.textContent=css;document.head.appendChild(st);
 
 /* قالب دوستونه: نما در چپ، پنل توضیح در راست. kc رنگ تأکید ماژول */
-K.mod=(h,kc)=>{const L=BIO.layout(h,kc);h.classList.add("kit");h.style.setProperty("--kc",kc||"#5fd6b0");return L};
+K.mod=(h,kc)=>{const L=BIO.layout(h,kc);h.classList.add("kit");h.style.setProperty("--kc",kc||"#5fd6b0");K.lab(h,L);return L};
+
+/* ===== ابزار آزمایش: ثبت اندازه، جدول، CSV، نمودار دلخواه با برازش خطی، بازنشانی ===== */
+K.num2=s=>{const t=String(s).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/٫/g,".").replace(/[−–]/g,"-").replace(/×10([⁻⁺]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+)/,(_,e)=>"e"+e.replace(/⁻/g,"-").replace(/⁺/g,"+").replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,c=>"⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c))).replace(/[٬,\s]/g,"");const m=t.match(/^[+-]?\d*\.?\d+(e[+-]?\d+)?/i);return m?parseFloat(m[0]):NaN};
+K.lab=(h,L)=>{
+ const box=document.createElement("details");box.className="kdata";
+ box.innerHTML=`<summary>آزمایش من: ثبت داده، جدول و نمودار</summary><div class="kd-bar"><button class="kd-rec">ثبت اندازهٔ فعلی</button><button class="kd-clr">پاک‌کردن جدول</button><button class="kd-csv">دانلود CSV</button><button class="kd-rst">بازنشانی همهٔ ورودی‌ها</button></div><div class="kd-hint">ورودی‌ها را تغییر بده، هر بار «ثبت اندازهٔ فعلی» را بزن و بعد از دو ستون دلخواه نمودار بکش. خط برازش و R² خودکار محاسبه می‌شود.</div><div class="kd-axes"><label>محور افقی <select class="kd-x"></select></label><label>محور عمودی <select class="kd-y"></select></label></div><div class="kd-fit"></div><div class="canvaswrap kd-cv"><canvas width="1000" height="340"></canvas></div><div class="kd-tw"><table class="kt kd-t"></table></div>`;
+ h.appendChild(box);
+ let rows=[],cols=[],init=null,fig=null;
+ const read=()=>{const o={};L.vis.querySelectorAll('input[type=range]').forEach(r=>{const lb=r.closest("label"),nm=(lb?lb.childNodes[0].textContent:r.id).trim();o[nm]=+r.value});
+  L.vis.querySelectorAll(".bstat > div").forEach(d=>{const b=d.querySelector("b"),sm=d.querySelector("small");if(b&&sm)o[sm.textContent.trim()]=b.textContent.trim()});return o};
+ const snap=()=>{const ins=[...L.vis.querySelectorAll("input:not([type=checkbox]),select")];const chk=[...L.vis.querySelectorAll("input[type=checkbox]")];const ch=[...L.vis.querySelectorAll(".kchips")].map(c=>[...c.children].findIndex(b=>b.classList.contains("on")));init={v:ins.map(e=>e.value),c:chk.map(e=>e.checked),ch};
+  const has=ins.some(e=>e.type==="range")||L.vis.querySelector(".bstat");box.style.display=has?"":"none";return has};
+ const rst=()=>{if(!init)return;const ins=[...L.vis.querySelectorAll("input:not([type=checkbox]),select")];ins.forEach((e,i)=>{if(init.v[i]!==undefined){e.value=init.v[i];e.dispatchEvent(new Event("input",{bubbles:true}));e.dispatchEvent(new Event("change",{bubbles:true}))}});[...L.vis.querySelectorAll("input[type=checkbox]")].forEach((e,i)=>{e.checked=init.c[i];e.dispatchEvent(new Event("change",{bubbles:true}));e.dispatchEvent(new Event("input",{bubbles:true}))});[...L.vis.querySelectorAll(".kchips")].forEach((c,i)=>{const k=init.ch[i];if(k>=0&&c.children[k])c.children[k].click()})};
+ const numCols=()=>cols.filter(c=>rows.filter(r=>Number.isFinite(K.num2(r[c]))).length>=1);
+ const draw=()=>{const sx=box.querySelector(".kd-x"),sy=box.querySelector(".kd-y"),px=sx.value,py=sy.value;
+  box.querySelector(".kd-t").innerHTML=rows.length?"<tr><th>#</th>"+cols.map(c=>"<th>"+c+"</th>").join("")+"</tr>"+rows.map((r,i)=>"<tr><td>"+K.fa(i+1)+"</td>"+cols.map(c=>"<td>"+(r[c]===undefined?"—":typeof r[c]==="number"?K.fa(+r[c].toPrecision(5)):r[c])+"</td>").join("")+"</tr>").join(""):"";
+  const pts=rows.map(r=>[K.num2(r[px]),K.num2(r[py])]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1]));const fit=box.querySelector(".kd-fit");
+  if(!fig){fig=new TC.Figure(box.querySelector(".kd-cv canvas"),{panels:[]})}
+  if(pts.length<2){fit.textContent=pts.length?"برای برازش حداقل دو اندازه لازم است.":"";if(!pts.length){fig.set({panels:[{h:300,title:"نمودار داده‌های ثبت‌شده",subtitle:"هنوز دادهای ثبت نشده است",x:{label:"x",short:"x",min:0,max:1,pad:false},y:{label:"y",short:"y",min:0,max:1,pad:false},series:[]}]});return}}
+  const n=pts.length,mx=pts.reduce((a,p)=>a+p[0],0)/n,my=pts.reduce((a,p)=>a+p[1],0)/n;let sxx=0,sxy=0,syy=0;pts.forEach(p=>{sxx+=(p[0]-mx)**2;sxy+=(p[0]-mx)*(p[1]-my);syy+=(p[1]-my)**2});
+  const x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1])),dx=(x1-x0)||1,dy=(y1-y0)||1;
+  let ser=[{type:"scatter",data:pts,color:"#f0bc72",label:"اندازه‌ها"}];
+  if(n>=2&&sxx>0){const a=sxy/sxx,b=my-a*mx,r2=syy>0?(sxy*sxy)/(sxx*syy):1;const b0=Math.abs(b)<1e-3*Math.max(dy,Math.abs(my),1e-12)?0:b,fm=v=>K.sci(+v.toPrecision(4));fit.innerHTML=`برازش خطی: <b dir="ltr" style="unicode-bidi:isolate">y = ${fm(a)} x${b0===0?"":(b0<0?" − ":" + ")+fm(Math.abs(b0))}</b> · R² = <b>${K.fa(r2.toFixed(4))}</b> · شیب = <b dir="ltr" style="unicode-bidi:isolate">${fm(a)}</b>`;ser.push({type:"line",data:[[x0,a*x0+b],[x1,a*x1+b]],color:"#59d6a3",label:"برازش خطی",width:2.5,dash:[6,4]})}else if(n>=2)fit.textContent="مقدارهای محور افقی یکسان‌اند؛ برازش ممکن نیست.";
+  fig.set({panels:[{h:300,title:`${py} بر حسب ${px}`,subtitle:"هر نقطه یک اندازهٔ ثبت‌شده است؛ خط سبز برازش کمترین مربعات است",x:{label:px,short:"x",min:x0-dx*.08,max:x1+dx*.08,pad:false},y:{label:py,short:"y",min:y0-dy*.12,max:y1+dy*.12,pad:false},series:ser}]})};
+ const axes=()=>{const nc=numCols(),sx=box.querySelector(".kd-x"),sy=box.querySelector(".kd-y"),ox=sx.value,oy=sy.value;const o=nc.map(c=>`<option>${c}</option>`).join("");sx.innerHTML=o;sy.innerHTML=o;if(nc.includes(ox))sx.value=ox;if(nc.includes(oy))sy.value=oy;else if(nc.length>1&&!oy)sy.selectedIndex=nc.length-1;if(sx.value===sy.value&&nc.length>1)sy.selectedIndex=(sx.selectedIndex+1)%nc.length};
+ box.addEventListener("toggle",()=>{if(box.open)draw()});
+ box.querySelector(".kd-rec").onclick=()=>{box.open=true;const r=read();Object.keys(r).forEach(k=>{if(!cols.includes(k))cols.push(k)});rows.push(r);axes();draw()};
+ box.querySelector(".kd-clr").onclick=()=>{rows=[];draw()};
+ box.querySelector(".kd-rst").onclick=rst;
+ box.querySelector(".kd-csv").onclick=()=>{if(!rows.length)return;const q=v=>'"'+String(v===undefined?"":v).replace(/"/g,'""')+'"';const t="﻿"+cols.map(q).join(",")+"\n"+rows.map(r=>cols.map(c=>q(r[c])).join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv;charset=utf-8"}));a.download="tia-lab-data.csv";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+ box.querySelectorAll(".kd-x,.kd-y").forEach(e=>e.onchange=draw);
+ let tries=0;const tick=()=>{if(!h.isConnected)return;if(L.vis.children.length||tries>20){if(!snap()&&tries<20&&++tries){setTimeout(tick,150);return}}else if(++tries<40){setTimeout(tick,100)}};setTimeout(tick,300);
+};
 
 /* لغزنده با مقدار زنده */
 K.rng=(id,label,a,b,v,step=1,unit="",fmt)=>`<label>${label}<input type="range" id="${id}" min="${a}" max="${b}" step="${step}" value="${v}"><span class="kval" id="${id}_v" data-u="${unit}"></span></label>`;
 K.wire=(ids,cb,fmts={})=>{const upd=()=>{ids.forEach(id=>{const e=g(id),s=g(id+"_v");if(e&&s){const f=fmts[id];s.textContent=(f?f(+e.value):K.fa(e.value))+(s.dataset.u?" "+s.dataset.u:"")}});cb()};ids.forEach(id=>g(id).addEventListener("input",upd));upd();return upd};
-K.chips=(el,items,cb,first=0)=>{el.className="kchips";el.innerHTML=items.map((x,i)=>`<button class="kchip" data-i="${i}">${x}</button>`).join("");const f=i=>{[...el.children].forEach((c,j)=>c.classList.toggle("on",j===i));cb(i)};el.onclick=e=>{const b=e.target.closest("button");if(b)f(+b.dataset.i)};f(first);return f};
+K.chips=(el,items,cb,first=0)=>{el.className="kchips";el.innerHTML=items.map((x,i)=>`<button class="kchip" data-i="${i}">${x}</button>`).join("");const f=i=>{[...el.children].forEach((c,j)=>c.classList.toggle("on",j===i));cb(i)};el.onclick=e=>{const b=e.target.closest("button");if(b)f(+b.dataset.i)};if(first!==null)f(first);return f};
 
 /* بوم با اندازهٔ منطقی ثابت و کیفیت بالا */
 K.canvas=(vis,W=1000,H=520)=>{const c=document.createElement("canvas");c.width=W;c.height=H;c.className="kcv";vis.appendChild(c);return c};

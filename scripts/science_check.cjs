@@ -80,6 +80,58 @@ const ok = (name, cond, extra = "") => { console.log((cond ? "PASS " : "FAIL ") 
       ok("projectile: no page errors", errs.length === 0, errs.join("|"));
       await page.close();
     }
+    // 6) Coulomb: 2 uC and 3 uC at 30 cm -> F = k q1 q2 / r^2 = 0.6 N
+    {
+      const { page, errs } = await open("physics/coulomb-law");
+      await page.evaluate(() => { for (const [id, v] of [["cl_a", 2], ["cl_b", 3], ["cl_r", 30]]) { const r = document.getElementById(id); r.value = v; r.dispatchEvent(new Event("input")); } });
+      await page.waitForTimeout(400);
+      const f = parseFloat(norm(await text(page, "#cl_f")).replace("٫", "."));
+      ok("coulomb 2uC,3uC,30cm = 0.6 N", Math.abs(f - 0.6) < 0.01, String(f));
+      ok("coulomb: no page errors", errs.length === 0, errs.join("|"));
+      await page.close();
+    }
+    // 7) Electric field: dipole (+-1 uC at +-0.6 m) -> E at the midpoint = 2 k q / r^2 = 50 kN/C, V = 0
+    {
+      const { page, errs } = await open("physics/electric-field");
+      const box = await (await page.$("#eng canvas")).boundingBox();
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.waitForTimeout(400);
+      const e = parseFloat(norm(await text(page, "#ef_E")).replace("٫", "."));
+      const v = parseFloat(norm(await text(page, "#ef_V")).replace("٫", "."));
+      ok("electric field at dipole midpoint = 50 kN/C", Math.abs(e - 50) < 0.5, String(e));
+      ok("potential at dipole midpoint = 0", Math.abs(v) < 0.01, String(v));
+      ok("electric field: no page errors", errs.length === 0, errs.join("|"));
+      await page.close();
+    }
+    // 8) Equation balancer: CH4 + O2 -> CO2 + H2O
+    {
+      const { page, errs } = await open("chemistry/equation-balancer");
+      await page.fill("#eq_i", "C3H8 + O2 -> CO2 + H2O"); await page.waitForTimeout(300);
+      const t = await text(page, "#eq_r");
+      ok("balancer C3H8 + 5O2 -> 3CO2 + 4H2O", /C₃H₈ \+ 5O₂ → 3CO₂ \+ 4H₂O/.test(t), t);
+      ok("balancer: no page errors", errs.length === 0, errs.join("|"));
+      await page.close();
+    }
+    // 9) Ohm: slope of the fitted V-I line equals R
+    {
+      const { page, errs } = await open("physics/ohm-law");
+      await page.click(".kdata > summary");
+      for (const v of [2, 4, 6, 8, 10]) { await page.evaluate(x => { const r = document.getElementById("oh_v"); r.value = x; r.dispatchEvent(new Event("input")); }, v); await page.waitForTimeout(120); await page.click(".kd-rec"); }
+      await page.selectOption(".kd-x", { label: "جریان I (A)" }); await page.selectOption(".kd-y", { label: "ولتاژ V (ولت)" }); await page.waitForTimeout(300);
+      const t = norm(await text(page, ".kd-fit"));
+      const m = t.match(/شیب=([\d٫.]+)/);
+      ok("ohm fitted slope = R = 12", !!m && Math.abs(parseFloat(m[1].replace("٫", ".")) - 12) < 0.05, t.slice(0, 120));
+      ok("ohm: no page errors", errs.length === 0, errs.join("|"));
+      await page.close();
+    }
+    // 10) Blood glucose: a healthy model returns close to the baseline after a meal
+    {
+      const { page, errs } = await open("biology/blood-glucose");
+      await page.click("#bg_m"); await page.waitForTimeout(14000);
+      const g = parseFloat(norm(await text(page, "#bg_g")).replace("٫", "."));
+      ok("blood glucose returns near baseline (<=105)", g <= 105 && g >= 70, String(g));
+      ok("blood glucose: no page errors", errs.length === 0, errs.join("|"));
+      await page.close();
+    }
   } catch (e) { console.log("FAIL unexpected error: " + e.message); failed++; }
   await browser.close();
   server.kill();
