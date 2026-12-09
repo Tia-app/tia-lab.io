@@ -111,6 +111,7 @@
     ".opts input{width:16px;height:16px;margin:0;accent-color:var(--accent)}",
     ".fine{margin-top:6px;font-size:12px;color:var(--muted);line-height:1.5}",
 
+    "@media (min-width:801px){.launcher{right:auto;left:20px}.hint{right:auto;left:92px}.panel{right:auto;left:20px}}",
     "@media (max-width:480px){",
     ".panel{right:0;left:0;bottom:0;width:100%;height:100vh;height:100dvh;border-radius:0;border:0}",
     ".tia.is-open .launcher,.tia.is-open .hint{display:none}",

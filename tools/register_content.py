@@ -68,8 +68,8 @@ def details():
         out.append("<div><b>%s:</b> %s</div>" % (l["name"], "".join('<a href="%s/%s/">%s</a>' % (R[i], M[i][j], n) for j, n in enumerate(l["mods"]))))
     return "<details><summary>فهرست همهٔ بخش‌ها</summary>" + "".join(out) + "</details>"
 DET = details()
-FOOT_OLD = '<a href="biology/">زیست\u200cشناسی</a></div><div><h5>منابع</h5>'
-FOOT_NEW = '<a href="biology/">زیست\u200cشناسی</a><a href="chemistry/">شیمی</a></div><div><h5>منابع</h5>'
+FOOT_OLD = '<a href="biology/">زیست\u200cشناسی</a></div><div><h2>منابع</h2>'
+FOOT_NEW = '<a href="biology/">زیست\u200cشناسی</a><a href="chemistry/">شیمی</a></div><div><h2>منابع</h2>'
 SCRIPTS = ["kit.js?v=2", "newmods.js?v=2", "chem.js?v=2", "phys2.js?v=2", "bio5.js?v=2", "earth.js?v=2"]
 
 def patch_common(t):

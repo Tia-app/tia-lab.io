@@ -116,8 +116,8 @@ body.space-theme #view-home .metric small{font-size:11px}
 body.space-theme #view-home .heading{margin:42px 0 18px;align-items:center}
 body.space-theme #view-home .heading h2{font-size:25px;margin:5px 0}
 body.space-theme #view-home .heading p{font-size:12px}
-body.space-theme #view-home .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-body.space-theme #view-home .lab{min-height:188px;padding:19px;border-radius:18px;background:linear-gradient(145deg,#15213a,#0b1427)}
+body.space-theme #view-home .cards{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+body.space-theme #view-home .lab{min-height:176px;padding:16px;border-radius:18px;background:linear-gradient(145deg,#15213a,#0b1427)}
 body.space-theme #view-home .lab h3{font-size:16px;margin-top:17px}
 body.space-theme #view-home .lab p{font-size:11px;line-height:1.9}
 body.space-theme #view-home .labicon{width:44px;height:44px;border-radius:14px}
