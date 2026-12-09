@@ -32,8 +32,5 @@ python3 scripts/quality_check.py     # پیوندها و ساختار همهٔ �
 node scripts/browser_smoke.cjs       # بالا آمدن در مرورگر (Playwright)
 node scripts/science_check.cjs       # درستی عددی شبیه‌سازها
 python3 scripts/bump_version.py      # افزایش نسخهٔ فایل‌ها پس از تغییر
+python3 tools/build_sw.py            # ساخت دوبارهٔ sw.js (اجرای آفلاین) پس از تغییر فایل‌ها
 ```
-
-## یادداشت علمی
-
-شبیه‌سازها مدل‌های آموزشی‌اند. دادهٔ انحلال‌پذیری تقریبی است، مدل‌های قند خون و کلسیم کیفی‌اند و هیچ‌کدام جایگزین مرجع پزشکی یا آزمایشگاهی نیستند.

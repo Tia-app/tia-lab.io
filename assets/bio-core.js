@@ -30,6 +30,7 @@ const css=`
 .bstat div{border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:#ffffff06}
 .bstat b{display:block;font-size:19px;color:#8be26e}.bstat small{font-size:11.5px;color:var(--muted)}
 .bq{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px;background:#ffffff06}
+.bqtools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.bqtools .bbtn{font-size:12px;padding:6px 11px}.bqai{border-color:#9c8cff88!important}
 .bq h4{margin:0 0 10px;font-size:14.5px;line-height:1.9}
 .bq .ops{display:grid;gap:7px}.bq .ops button{text-align:right}
 .bq .ops button.ok{border-color:#59d6a3;background:#59d6a336}.bq .ops button.no{border-color:#ff6b81;background:#ff6b8130}
@@ -108,10 +109,29 @@ BIO.mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughnes
 BIO.tube=(pts,r,mat,seg=24,rs=8)=>{const T=THREE,cv=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)));return new T.Mesh(new T.TubeGeometry(cv,seg,r,rs,false),mat)};
 BIO.rnd=(s=7)=>()=>(s=(s*16807)%2147483647)/2147483647;
 
-/* آزمونک چندگزینه‌ای */
+/* آزمونک چندگزینه‌ای: راهنمایی و توضیح از هوش مصنوعی تیا، تلاش دوباره */
 BIO.quiz=(el,items,done)=>{
- let ok=0,ans=0;el.innerHTML=items.map((q,i)=>`<div class="bq" data-i="${i}"><h4>${i+1}) ${q[0]}</h4><div class="ops">${q[1].map((o,j)=>`<button class="bbtn" data-j="${j}">${o}</button>`).join("")}</div><div class="ex">${q[3]}</div></div>`).join("")+`<div class="result" id="bqs">به پرسش‌ها پاسخ بده؛ نتیجه همین‌جا نشان داده می‌شود.</div>`;
- el.onclick=e=>{const b=e.target.closest(".ops button");if(!b)return;const bq=b.closest(".bq");if(bq.classList.contains("done"))return;const q=items[+bq.dataset.i],j=+b.dataset.j;bq.classList.add("done");ans++;if(j===q[2]){ok++;b.classList.add("ok")}else{b.classList.add("no");bq.querySelectorAll("button")[q[2]].classList.add("ok")}
-  el.querySelector("#bqs").innerHTML=`پاسخ‌داده‌شده: <b>${digits(ans)}</b> از ${digits(items.length)} · درست: <b>${digits(ok)}</b>`+(ans===items.length?`<br>${ok===items.length?"عالی! همه را درست زدی.":ok>=items.length*.7?"خیلی خوب؛ مرور چند مبحث دیگر کافی است.":"یک بار دیگر توضیح‌های همین بخش‌ها را بخوان و دوباره امتحان کن."}`:"");if(done&&ans===items.length)done(ok)};
+ let ok=0,ans=0;
+ const tx=h=>{const d=document.createElement("div");d.innerHTML=h;return d.textContent.replace(/\s+/g," ").trim()};
+ const ai=(t)=>{if(window.TiaAI&&TiaAI.ask)TiaAI.ask(t);else if(window.toast)toast("هوش مصنوعی تیا در این صفحه در دسترس نیست.")};
+ const ask=(q,kind)=>{const ops=q[1].map((o,k)=>(k+1)+") "+tx(o)).join(" ، ");const base="سؤال: "+tx(q[0])+" گزینه‌ها: "+ops+".";
+  ai(kind==="hint"?base+" فقط یک راهنمایی کوتاه بده تا خودم به پاسخ برسم و پاسخ را مستقیم نگو.":base+" پاسخ درست گزینهٔ "+(q[2]+1)+" است. قدم‌به‌قدم و ساده توضیح بده چرا درست است و چرا بقیهٔ گزینه‌ها نادرست‌اند.")};
+ const build=()=>{ok=0;ans=0;el.innerHTML=items.map((q,i)=>`<div class="bq" data-i="${i}"><h4>${i+1}) ${q[0]}</h4><div class="ops">${q[1].map((o,j)=>`<button class="bbtn" data-j="${j}">${o}</button>`).join("")}</div><div class="bqtools"><button class="bbtn bqai" data-a="hint" type="button">راهنمایی از هوش مصنوعی تیا</button></div><div class="ex">${q[3]}</div></div>`).join("")+`<div class="result" id="bqs">به پرسش‌ها پاسخ بده؛ نتیجه همین‌جا نشان داده می‌شود.</div>`};
+ const upd=()=>{el.querySelector("#bqs").innerHTML=`پاسخ‌داده‌شده: <b>${digits(ans)}</b> از ${digits(items.length)} · درست: <b>${digits(ok)}</b>`+(ans===items.length?`<br>${ok===items.length?"عالی! همه را درست زدی.":ok>=items.length*.7?"خیلی خوب؛ مرور چند مبحث دیگر کافی است.":"یک بار دیگر توضیح‌های همین بخش‌ها را بخوان و دوباره امتحان کن."}<div class="bqtools"><button class="bbtn" data-a="again" type="button">شروع دوباره</button></div>`:"")};
+ build();
+ el.onclick=e=>{
+  const a=e.target.closest("[data-a]");
+  if(a){const bq=a.closest(".bq"),k=a.dataset.a;
+   if(k==="again"){build();return}
+   const q=items[+bq.dataset.i];
+   if(k==="hint"||k==="explain"){ask(q,k);return}
+   if(k==="retry"){if(bq.classList.contains("right"))return;bq.classList.remove("done");bq.querySelectorAll(".ops button").forEach(x=>x.classList.remove("ok","no"));ans--;bq.querySelector(".bqtools").innerHTML='<button class="bbtn bqai" data-a="hint" type="button">راهنمایی از هوش مصنوعی تیا</button>';upd();return}
+   return}
+  const b=e.target.closest(".ops button");if(!b)return;const bq=b.closest(".bq");if(bq.classList.contains("done"))return;const q=items[+bq.dataset.i],j=+b.dataset.j;bq.classList.add("done");ans++;
+  const t=bq.querySelector(".bqtools");
+  if(j===q[2]){ok++;bq.classList.add("right");b.classList.add("ok");t.innerHTML='<button class="bbtn bqai" data-a="explain" type="button">توضیح بیشتر از هوش مصنوعی تیا</button>'}
+  else{b.classList.add("no");bq.querySelectorAll("button")[q[2]].classList.add("ok");t.innerHTML='<button class="bbtn bqai" data-a="explain" type="button">کمک از هوش مصنوعی تیا</button><button class="bbtn" data-a="retry" type="button">تلاش دوباره</button>'}
+  upd();
+  if(ans===items.length){try{document.dispatchEvent(new CustomEvent("tia:quiz",{detail:{ok,total:items.length}}))}catch{}if(done)done(ok)}};
 };
 })();

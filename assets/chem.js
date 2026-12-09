@@ -37,7 +37,7 @@ E["9-1"]=h=>{
   g("sb_s").textContent=K.sci(+sv.toFixed(1));g("sb_x").textContent=K.sci(+ex.toFixed(1));g("sb_st").textContent=ex>0?"سیرشده + رسوب":m<sv-.01?"سیرنشده":"سیرشده";
   const pts=S.map((q,k)=>({type:"line",data:Array.from({length:21},(_,i)=>[i*5,sol(k,i*5)]),color:q.c,label:q.n,width:k===s?4:2,tipFmt:v=>K.sci(+v.toFixed(1))+" g"}));
   pts.push({type:"scatter",data:[[T,m]],color:"#59d6a3",label:"نقطهٔ شما"});
-  fg.set({panels:[{h:340,title:"نمودار انحلال‌پذیری بر حسب دما",subtitle:"مقدارها تقریبی و از جدول‌های معمول کتاب‌های درسی‌اند. نقطهٔ زیر منحنی: سیرنشده؛ روی منحنی: سیرشده؛ بالای آن: ماده ته‌نشین می‌شود.",x:{label:"دما (°C)",short:"T",min:0,max:100,pad:false},y:{label:"g در ۱۰۰ g آب",short:"S",min:0,max:Math.max(260,m*1.1),pad:false},series:pts}]});
+  fg.set({panels:[{h:340,title:"نمودار انحلال‌پذیری بر حسب دما",subtitle:"نقطهٔ زیر منحنی: سیرنشده؛ روی منحنی: سیرشده؛ بالای آن: ماده ته‌نشین می‌شود.",x:{label:"دما (°C)",short:"T",min:0,max:100,pad:false},y:{label:"g در ۱۰۰ g آب",short:"S",min:0,max:Math.max(260,m*1.1),pad:false},series:pts}]});
   const T2=K.theme(),W=1000,H=300;x.fillStyle=T2.bg;x.fillRect(0,0,W,H);x.fillStyle="#2c4b8a66";x.beginPath();x.roundRect(380,50,240,200,12);x.fill();x.strokeStyle=T2.ink;x.lineWidth=3;x.beginPath();x.roundRect(380,50,240,200,12);x.stroke();
   const t=performance.now()/1000;for(let i=0;i<40;i++){const px=395+((i*53+Math.sin(t+i)*8)%210),py=70+((i*97+t*(8+T*.4)*(1+i%3))%165);disc(x,px,py,2.6,"#7fb6ff55")}
   const dis=Math.min(m,sv),n=Math.round(dis/300*60);for(let i=0;i<n;i++){const px=395+((i*71+Math.sin(t*.7+i)*14)%210),py=75+((i*41+Math.cos(t*.6+i)*14+120)%160);disc(x,px,py,3.4,S[s].c)}
