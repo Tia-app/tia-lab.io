@@ -450,6 +450,10 @@
       },
       close: function () {
         setOpen(false);
+      },
+      ask: function (text) {
+        setOpen(true);
+        if (typeof text === "string" && text.trim()) send(text);
       }
     };
   }

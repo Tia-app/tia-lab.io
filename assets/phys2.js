@@ -155,7 +155,7 @@ E["2-14"]=h=>{
  V.innerHTML=`<div class="kchips" id="oh_c"></div><div class="bctl">${K.rng("oh_v","ولتاژ V (ولت)",0,12,6,.5)}${K.rng("oh_r","مقاومت R (اهم)",1,100,12)}</div>`;
  const [c,x]=cvs(V,1000,260);const w=document.createElement("div");w.className="canvaswrap";w.innerHTML="<canvas width='1000' height='360'></canvas>";V.appendChild(w);const fg=new TC.Figure(w.firstChild,{panels:[]});
  V.insertAdjacentHTML("beforeend",`<div class="bstat"><div><b id="oh_i">—</b><small>جریان I (A)</small></div><div><b id="oh_k">—</b><small>V ÷ I (Ω)</small></div><div><b id="oh_p">—</b><small>توان (W)</small></div></div>`);
- let m=0;const cur=(v,r)=>m===0?v/r:v/(r*(1+.35*v)); // مدل ساده: مقاومت لامپ با گرم شدن بالا می‌رود
+ let m=0;const cur=(v,r)=>m===0?v/r:v/(r*(1+.35*v));
  const draw=()=>{const v=K.num("oh_v",6),r=K.num("oh_r",12),i=cur(v,r),T=K.theme(),W=1000,H=260;
   x.fillStyle=T.bg;x.fillRect(0,0,W,H);x.strokeStyle=T.ink;x.lineWidth=3;x.strokeRect(200,60,600,130);x.fillStyle=T.bg;x.fillRect(180,95,40,60);x.fillRect(780,95,40,60);
   K.txt(x,"+",190,100,{size:16,color:"#ff5d73"});x.strokeStyle="#ff5d73";x.lineWidth=4;x.beginPath();x.moveTo(205,105);x.lineTo(205,150);x.stroke();x.strokeStyle=T.ink;x.beginPath();x.moveTo(190,115);x.lineTo(190,140);x.stroke();K.txt(x,K.fa(v)+" V",120,125,{size:15});
@@ -164,7 +164,7 @@ E["2-14"]=h=>{
   const dots=40,sp=i*.8;for(let k=0;k<dots;k++){const u=((k/dots+performance.now()/1000*sp*.3)%1)*2*(600+130);let px,py;if(u<600){px=200+u;py=60}else if(u<730){px=800;py=60+(u-600)}else if(u<1330){px=800-(u-730);py=190}else{px=200;py=190-(u-1330)}x.fillStyle="#4d8dffcc";x.beginPath();x.arc(px,py,3.5,0,7);x.fill()}
   g("oh_i").textContent=K.sci(+i.toFixed(4));g("oh_k").textContent=i>0?K.sci(+(v/i).toFixed(2)):"—";g("oh_p").textContent=K.sci(+(v*i).toFixed(3));
   const a=[];for(let vv=0;vv<=12;vv+=.25)a.push([vv,cur(vv,r)]);
-  fg.set({panels:[{h:330,title:m===0?"نمودار V–I برای مقاومت اهمی":"نمودار V–I برای لامپ (غیراهمی)",subtitle:m===0?"خط راست یعنی V/I ثابت است؛ شیب نمودار I بر V برابر ۱/R است":"با گرم‌شدن رشته مقاومت بالا می‌رود و نمودار خمیده می‌شود (مدل ساده)",x:{label:"ولتاژ V (V)",short:"V",min:0,max:12,pad:false},y:{label:"جریان I (A)",short:"I",min:0,max:Math.max(.2,cur(12,1)>cur(12,r)?cur(12,r)*1.2:cur(12,r)*1.2),pad:false},series:[{type:"line",data:a,color:m?"#ff9d6e":"#f0bc72",label:"I(V)",width:3,tipFmt:t=>K.sci(t)+" A"},{type:"scatter",data:[[v,i]],color:"#59d6a3",label:"وضعیت فعلی"}]}]});
+  fg.set({panels:[{h:330,title:m===0?"نمودار V–I برای مقاومت اهمی":"نمودار V–I برای لامپ (غیراهمی)",subtitle:m===0?"خط راست یعنی V/I ثابت است؛ شیب نمودار I بر V برابر ۱/R است":"با گرم‌شدن رشته مقاومت بالا می‌رود و نمودار خمیده می‌شود",x:{label:"ولتاژ V (V)",short:"V",min:0,max:12,pad:false},y:{label:"جریان I (A)",short:"I",min:0,max:Math.max(.2,cur(12,1)>cur(12,r)?cur(12,r)*1.2:cur(12,r)*1.2),pad:false},series:[{type:"line",data:a,color:m?"#ff9d6e":"#f0bc72",label:"I(V)",width:3,tipFmt:t=>K.sci(t)+" A"},{type:"scatter",data:[[v,i]],color:"#59d6a3",label:"وضعیت فعلی"}]}]});
   L.set(m===0?"قانون اهم":"لامپ اهمی نیست",m===0?`<p><b>V = R·I</b>. در رسانای اهمی نسبت V/I با تغییر ولتاژ ثابت می‌ماند و برابر مقاومت است.</p><p>اکنون I = ${K.fa(v)} ÷ ${K.fa(r)} = <b>${K.sci(+i.toFixed(4))} A</b></p>`:`<p>در لامپ رشتهٔ تنگستن با عبور جریان داغ می‌شود و مقاومتش زیاد می‌شود؛ پس V/I ثابت نیست. این رسانا از قانون اهم پیروی نمی‌کند.</p><p>در ${K.fa(v)} V مقاومت لحظه‌ای ≈ <b>${i>0?K.sci(+(v/i).toFixed(1)):"—"} Ω</b></p>`,"مدل لامپ برای نمایش مفهوم ساده شده است و دادهٔ دقیق یک لامپ مشخص نیست.")};
  K.chips(g("oh_c"),["مقاومت اهمی","لامپ رشته‌ای"],i=>{m=i;draw()});K.wire(["oh_v","oh_r"],draw,{oh_v:v=>K.fa(v),oh_r:v=>K.fa(v)});loop(c,draw);
 };
@@ -252,7 +252,7 @@ E["2-18"]=h=>{
  };
  V.innerHTML=`<div class="kchips" id="qb_c"></div><div id="qb_q"></div><div class="kcol" style="margin-top:14px"><div class="result" style="margin-bottom:8px"><b>تختهٔ حل مسئله:</b> برای هر سؤال می‌توانی داده‌ها را بنویسی، مدار بکشی و محاسبه کنی. نوشته‌ها در همین مرورگر می‌مانند.</div><div id="qb_b"></div></div>`;
  K.board(g("qb_b"),{h:420,stamps:true,key:"qbank"});
- const names=Object.keys(Q);K.chips(g("qb_c"),names.map(n=>n+" ("+K.fa(Q[n].length)+")"),i=>{const el=g("qb_q");el.innerHTML="";K.quiz(el,Q[names[i]]);L.set("بانک سؤال: "+names[i],`<p>سؤال‌ها را حل کن و پاسخ را روی تخته بنویس. بعد از انتخاب گزینه، توضیح حل نشان داده می‌شود.</p><p>این سؤال‌ها را برای همین مبحث‌ها خودم طراحی کرده‌ام و پاسخ هرکدام محاسبه شده است.</p>`,"سؤال‌ها از روی جزوه به‌صورت تمرین نوشته شده‌اند، نه کپی از آزمون.")});
+ const names=Object.keys(Q);K.chips(g("qb_c"),names.map(n=>n+" ("+K.fa(Q[n].length)+")"),i=>{const el=g("qb_q");el.innerHTML="";K.quiz(el,Q[names[i]]);L.set("بانک سؤال: "+names[i],`<p>سؤال‌ها را حل کن و پاسخ را روی تخته بنویس. بعد از انتخاب گزینه، توضیح حل نشان داده می‌شود.</p>`,"سؤال‌ها از روی جزوه به‌صورت تمرین نوشته شده‌اند، نه کپی از آزمون.")});
 };
 K.s3("2-18","میدان بین دو بار","خط‌های نیروی دو بار ناهم‌نام: از مثبت خارج و به منفی وارد می‌شوند؛ ذره‌های کوچک مسیر خط میدان را می‌روند.",t=>{
  const L=[],P=[];P.push([-2,0,0,"#ff5d73",16],[2,0,0,"#4d8dff",16]);
@@ -276,6 +276,18 @@ E["2-19"]=h=>{
  c.addEventListener("pointermove",e=>{const[p,q]=pos(e);mouse=[p,q];if(drag>=0){Q[drag].x=Math.max(-1.9,Math.min(1.9,wx(p)));Q[drag].y=Math.max(-1.05,Math.min(1.05,wy(q)));dirty=true}});
  c.addEventListener("pointerup",()=>drag=-1);c.addEventListener("pointerleave",()=>{mouse=null});
  c.addEventListener("dblclick",e=>{const[p,q]=pos(e),i=hit(p,q);if(i>=0){Q.splice(i,1);dirty=true}});
+ /* صفحه‌کلید: Tab روی بوم، [ و ] انتخاب بار، فلش‌ها حرکت بار (Shift بیشتر)، + و − افزودن بار، Delete حذف، Alt+فلش حرکت نشانگر */
+ let sel=0;c.tabIndex=0;c.setAttribute("role","application");
+ const desc=()=>{c.setAttribute("aria-label","میدان الکتریکی. "+(Q.length?Q.map((a,i)=>"بار "+K.fa(i+1)+(a.q>0?" مثبت":" منفی")+" در x برابر "+K.fa(a.x.toFixed(2))+" و y برابر "+K.fa(a.y.toFixed(2))+" متر").join("؛ "):"باری روی صفحه نیست. برای افزودن بار + یا − را بزن."))};
+ c.addEventListener("keydown",e=>{const k=e.key,st=e.shiftKey?.2:.05;let used=true;
+  if(e.altKey&&k.startsWith("Arrow")){const d=e.shiftKey?60:20,m=mouse||[500,280];mouse=[Math.max(0,Math.min(1000,m[0]+(k==="ArrowRight"?d:k==="ArrowLeft"?-d:0))),Math.max(0,Math.min(560,m[1]+(k==="ArrowDown"?d:k==="ArrowUp"?-d:0)))]}
+  else if(k==="]"){sel=(sel+1)%Math.max(1,Q.length)}else if(k==="["){sel=(sel-1+Q.length)%Math.max(1,Q.length)}
+  else if(k.startsWith("Arrow")&&Q[sel]){const a=Q[sel];a.x=Math.max(-1.9,Math.min(1.9,a.x+(k==="ArrowRight"?st:k==="ArrowLeft"?-st:0)));a.y=Math.max(-1.05,Math.min(1.05,a.y+(k==="ArrowUp"?st:k==="ArrowDown"?-st:0)))}
+  else if((k==="+"||k==="=")&&Q.length<12){Q.push({x:0,y:0,q:1});sel=Q.length-1}else if((k==="-"||k==="_")&&Q.length<12){Q.push({x:0,y:0,q:-1});sel=Q.length-1}
+  else if((k==="Delete"||k==="Backspace")&&Q[sel]){Q.splice(sel,1);sel=Math.max(0,sel-1)}
+  else used=false;
+  if(used){e.preventDefault();dirty=true;desc()}});
+ c.addEventListener("focus",desc);desc();const selRing=()=>{if(document.activeElement===c&&Q[sel]){const a=Q[sel],px=500+a.x*S,py=280-a.y*S;x.strokeStyle="#ffe2a0";x.lineWidth=3;x.setLineDash([6,4]);x.beginPath();x.arc(px,py,34,0,7);x.stroke();x.setLineDash([])}};
  K.chips(g("ef_b"),["+ بار مثبت","− بار منفی","دوقطبی","دو بار مثبت","خازن (صفحه‌ها)","پاک‌کردن"],i=>{const r=()=>(Math.random()-.5)*2;if(Q.length<12||i>=2){if(i===0)Q.push({x:r()*1.4,y:r()*.7,q:1});else if(i===1)Q.push({x:r()*1.4,y:r()*.7,q:-1});else if(i===2)Q=[{x:-.6,y:0,q:1},{x:.6,y:0,q:-1}];else if(i===3)Q=[{x:-.6,y:0,q:1},{x:.6,y:0,q:1}];else if(i===4){Q=[];for(let k=0;k<7;k++){Q.push({x:-.9+k*.3,y:.45,q:.5},{x:-.9+k*.3,y:-.45,q:-.5})}}else Q=[]}dirty=true;[...g("ef_b").children].forEach(b=>b.classList.remove("on"))},null);
  ["ef_v","ef_l","ef_p"].forEach(id=>g(id).addEventListener("change",()=>dirty=true));
  const lines=()=>{const out=[],src=Q.filter(a=>a.q>0),neg=!src.length;const st=neg?Q.filter(a=>a.q<0):src;st.forEach(a=>{const n=Math.round(10*Math.abs(a.q))+6;for(let k=0;k<n;k++){const th=k/n*6.2832+.2;let X=a.x+Math.cos(th)*.04,Y=a.y+Math.sin(th)*.04;const pts=[[X,Y]];for(let s=0;s<700;s++){const f=field(X,Y),m=Math.hypot(f[0],f[1])||1,sg=neg?-1:1;X+=sg*f[0]/m*.012;Y+=sg*f[1]/m*.012;pts.push([X,Y]);if(Math.abs(X)>2||Math.abs(Y)>1.2)break;if(Q.some(b=>b!==a&&((neg?b.q>0:b.q<0))&&Math.hypot(X-b.x,Y-b.y)<.05))break}out.push(pts)}});return out};
@@ -288,7 +300,8 @@ E["2-19"]=h=>{
   dirty=false};
  loop(c,()=>{if(dirty)render();const T=K.theme();x.drawImage(cache,0,0);
   Q.forEach(a=>{const px=500+a.x*S,py=280-a.y*S,r=18+Math.abs(a.q)*6;const g1=x.createRadialGradient(px,py,2,px,py,r*2.2);g1.addColorStop(0,a.q>0?"#ff5d7366":"#4d8dff66");g1.addColorStop(1,"#0000");x.fillStyle=g1;x.fillRect(px-r*2.2,py-r*2.2,r*4.4,r*4.4);disc(x,px,py,r,a.q>0?"#ff5d73":"#4d8dff",a.q>0?"+":"−")});
-  if(mouse&&drag<0){const X=wx(mouse[0]),Y=wy(mouse[1]),f=field(X,Y),m=Math.hypot(f[0],f[1]),a=Math.atan2(-f[1],f[0]);x.strokeStyle="#59d6a3";x.lineWidth=2;x.beginPath();x.arc(mouse[0],mouse[1],6,0,7);x.stroke();if(m>1){const len=Math.min(70,15+Math.log10(m/1e3+1)*28);x.lineWidth=3;x.beginPath();x.moveTo(mouse[0],mouse[1]);x.lineTo(mouse[0]+Math.cos(a)*len,mouse[1]+Math.sin(a)*len);x.stroke()}
+   selRing();
+ if(mouse&&drag<0){const X=wx(mouse[0]),Y=wy(mouse[1]),f=field(X,Y),m=Math.hypot(f[0],f[1]),a=Math.atan2(-f[1],f[0]);x.strokeStyle="#59d6a3";x.lineWidth=2;x.beginPath();x.arc(mouse[0],mouse[1],6,0,7);x.stroke();if(m>1){const len=Math.min(70,15+Math.log10(m/1e3+1)*28);x.lineWidth=3;x.beginPath();x.moveTo(mouse[0],mouse[1]);x.lineTo(mouse[0]+Math.cos(a)*len,mouse[1]+Math.sin(a)*len);x.stroke()}
    g("ef_E").textContent=K.sci(+(m/1e3).toPrecision(3));g("ef_V").textContent=K.sci(+(f[2]/1e3).toPrecision(3));g("ef_F").textContent=K.sci(+(m*1e-9*1e6).toPrecision(3))}
   K.txt(x,"بار را بکش · دوبار کلیک روی بار = حذف · ماوس را روی صفحه ببر تا میدان را اندازه بگیری",500,545,{size:11,color:T.mute})});
  L.set("میدان الکتریکی",`<p>هر بار در فضای اطرافش میدان الکتریکی می‌سازد؛ جهت میدان همان جهت نیرو بر یک بار آزمون مثبت است: <b>E = F/q</b>، و برای بار نقطه‌ای <b>E = k|q|/r²</b>.</p><p>خط‌های میدان از بار مثبت بیرون می‌آیند و به بار منفی می‌روند؛ جایی که خط‌ها به هم نزدیک‌ترند میدان قوی‌تر است. نقشهٔ پتانسیل (V = kq/r) قرمز نزدیک بار مثبت و آبی نزدیک بار منفی است.</p><p>خازن: بین دو صفحهٔ باردار ناهم‌نام میدان تقریباً یکنواخت است.</p>`,"مقیاس: هر ۲۵۰ پیکسل برابر ۱ متر و هر بار واحد ۱ µC است. اعداد برای نشانگر ماوس محاسبه می‌شوند.");

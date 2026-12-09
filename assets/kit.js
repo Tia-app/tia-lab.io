@@ -46,6 +46,7 @@ body.light .kit .kcv{background:radial-gradient(120% 90% at 50% 10%,#fbfcff,#e9e
 .kb-sw{width:22px;height:22px;border-radius:50%;padding:0!important;border:2px solid #fff6!important}
 .kb-sw.on{outline:2px solid var(--kc,#5fd6b0);outline-offset:1px}
 .kb-wrap{position:relative;touch-action:none;background:#fff;cursor:crosshair;direction:ltr}
+.kb-wrap:focus-visible{outline:2px solid #51d5e8;outline-offset:2px}.kb-kcur{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border:2px solid #f0bc72;border-radius:50%;pointer-events:none;z-index:3;background:#f0bc7233}.kb-kcur[hidden]{display:none}
 .kb-wrap canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 .kb-wrap.kb-fs{background:#fff}
 .kb-txt{position:absolute;z-index:3;border:1px dashed #6a5cff;background:#ffffffcc;color:#111;padding:2px 4px;font-family:Vazirmatn,Arial,sans-serif;outline:none;min-width:60px;direction:rtl}
@@ -55,7 +56,7 @@ body.light .kit .kcv{background:radial-gradient(120% 90% at 50% 10%,#fbfcff,#e9e
 const st=document.createElement("style");st.id="kitcss";st.textContent=css;document.head.appendChild(st);
 
 /* قالب دوستونه: نما در چپ، پنل توضیح در راست. kc رنگ تأکید ماژول */
-K.mod=(h,kc)=>{const L=BIO.layout(h,kc);h.classList.add("kit");h.style.setProperty("--kc",kc||"#5fd6b0");K.lab(h,L);return L};
+K.mod=(h,kc)=>{const L=BIO.layout(h,kc),s0=L.set;L.set=(t,b,n,c)=>s0(t,b,"",c);h.classList.add("kit");h.style.setProperty("--kc",kc||"#5fd6b0");K.lab(h,L);return L};
 
 /* ===== ابزار آزمایش: ثبت اندازه، جدول، CSV، نمودار دلخواه با برازش خطی، بازنشانی ===== */
 K.num2=s=>{const t=String(s).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/٫/g,".").replace(/[−–]/g,"-").replace(/×10([⁻⁺]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+)/,(_,e)=>"e"+e.replace(/⁻/g,"-").replace(/⁺/g,"+").replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,c=>"⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c))).replace(/[٬,\s]/g,"");const m=t.match(/^[+-]?\d*\.?\d+(e[+-]?\d+)?/i);return m?parseFloat(m[0]):NaN};
@@ -162,7 +163,7 @@ K.board=(host,o={})=>{
  const commitText=()=>{if(!txt)return;const v=txt.el.value.trim();if(v){ops.push({t:"text",c:color,s:txt.s,a:txt.a,x:v});redo=[];saveLater();info()}txt.el.remove();txt=null;paintAll()};
  wrap.addEventListener("pointerdown",e=>{if(e.button>0)return;if(txt){commitText();return}const a=norm(e);
   if(tool==="text"){const s=width<=2?15:width<=4?20:width<=8?28:38;const el=document.createElement("textarea");el.className="kb-txt";el.rows=1;el.style.cssText+=`;left:${a[0]*W}px;top:${a[1]*Hh}px;font-size:${s}px;color:${fixCol(color)};background:transparent`;el.setAttribute("aria-label","متن روی تخته");wrap.appendChild(el);txt={el,a,s};setTimeout(()=>el.focus(),0);el.addEventListener("keydown",ev=>{if(ev.key==="Escape"){txt.el.value="";commitText()}else if(ev.key==="Enter"&&!ev.shiftKey){ev.preventDefault();commitText()}});el.addEventListener("input",()=>{el.style.height="auto";el.style.height=el.scrollHeight+"px"});e.preventDefault();return}
-  wrap.setPointerCapture(e.pointerId);redo=[];
+  try{wrap.setPointerCapture(e.pointerId)}catch(_){}redo=[];
   if(tool==="pen"||tool==="eraser")cur={t:tool,c:color,w:width,p:[a]};
   else if(tool.startsWith("st_")){ops.push({t:tool,c:color,s:34+width*3,a});cur=null;saveLater();info();paintAll();return}
   else cur={t:tool,c:color,w:width,a,b:a};
@@ -170,6 +171,16 @@ K.board=(host,o={})=>{
  wrap.addEventListener("pointermove",e=>{if(!cur)return;const a=norm(e);if(cur.p){const l=cur.p[cur.p.length-1];if(Math.hypot((a[0]-l[0])*W,(a[1]-l[1])*Hh)>1.2)cur.p.push(a)}else cur.b=a;paintAll()});
  const up=()=>{if(!cur)return;if(!cur.p||cur.p.length>=1)ops.push(cur);cur=null;saveLater();info();paintAll()};
  wrap.addEventListener("pointerup",up);wrap.addEventListener("pointercancel",up);
+ /* کنترل با صفحه‌کلید: فلش‌ها نشانگر را می‌برند، Space/Enter شروع و پایان رسم، Esc انصراف */
+ wrap.tabIndex=0;wrap.setAttribute("role","application");wrap.setAttribute("aria-label","تخته. با فلش‌ها نشانگر را جابه‌جا کن، با فاصله یا Enter رسم را شروع و تمام کن، با Esc لغو کن.");
+ const kc=document.createElement("div");kc.className="kb-kcur";kc.hidden=true;wrap.appendChild(kc);let kx=.5,ky=.5,kdown=false;
+ const kpos=()=>{kc.style.left=kx*100+"%";kc.style.top=ky*100+"%"};kpos();
+ const kev=t=>{const r=wrap.getBoundingClientRect();return new PointerEvent(t,{bubbles:true,cancelable:true,clientX:r.left+kx*r.width,clientY:r.top+ky*r.height,button:0,pointerId:97,pointerType:"mouse"})};
+ wrap.addEventListener("focus",()=>{kc.hidden=false});wrap.addEventListener("blur",()=>{if(kdown){kdown=false;wrap.dispatchEvent(kev("pointerup"))}kc.hidden=true});
+ wrap.addEventListener("keydown",e=>{if(e.target!==wrap)return;const st=e.shiftKey?.08:.02,m={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];
+  if(m){e.preventDefault();kx=Math.max(0,Math.min(1,kx+m[0]));ky=Math.max(0,Math.min(1,ky+m[1]));kpos();if(kdown)wrap.dispatchEvent(kev("pointermove"));return}
+  if(e.key===" "||e.key==="Enter"){e.preventDefault();if(!kdown){kdown=true;wrap.dispatchEvent(kev("pointerdown"));if(tool.startsWith("st_")||tool==="text")kdown=false}else{kdown=false;wrap.dispatchEvent(kev("pointerup"))}return}
+  if(e.key==="Escape"&&kdown){kdown=false;cur=null;paintAll()}});
  const setTool=t=>{if(txt)commitText();tool=t;tg.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));wrap.style.cursor=t==="eraser"?"cell":t==="text"?"text":"crosshair"};
  tg.onclick=e=>{const b=e.target.closest("button");if(b)setTool(b.dataset.t)};
  const setCol=c=>{color=c;cg.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.col===c));if(tool==="eraser")setTool("pen")};
