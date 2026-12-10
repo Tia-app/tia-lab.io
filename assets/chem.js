@@ -4,8 +4,8 @@ const {E,loop}=TIA,K=KIT,g=id=>document.getElementById(id);
 const KC="#5fd6b0";
 const cvs=(vis,W,H)=>{const c=K.canvas(vis,W,H);return[c,c.getContext("2d")]};
 const fgc=(vis,H)=>{const w=document.createElement("div");w.className="canvaswrap";w.innerHTML="<canvas width='1000' height='"+(H||340)+"'></canvas>";vis.appendChild(w);return new TC.Figure(w.firstChild,{panels:[]})};
-const disc=(x,px,py,r,col,t,tc)=>{x.fillStyle=col;x.beginPath();x.arc(px,py,r,0,7);x.fill();if(t){x.fillStyle=tc||"#fff";x.font=`700 ${Math.round(r*1.2)}px Arial`;x.textAlign="center";x.textBaseline="middle";x.fillText(t,px,py+r*.06)}};
-const sl=K.rng;
+const disc=(x,px,py,r,col,t,tc)=>{if(window.REAL&&r>=4&&/^#[0-9a-f]{6}$/i.test(col))REAL.sphere(x,px,py,r,col);else{x.fillStyle=col;x.beginPath();x.arc(px,py,r,0,7);x.fill()}if(t){x.fillStyle=tc||"#fff";x.font=`700 ${Math.round(r*1.2)}px Arial`;x.textAlign="center";x.textBaseline="middle";x.fillText(t,px,py+r*.06)}};
+const sl=K.rng;const lg=(x,a,b,c,d,col)=>{const q=x.createLinearGradient(a,b,c,d);q.addColorStop(0,REAL.mix(col,.5));q.addColorStop(1,REAL.mix(col,-.3));return q};
 const pick=(el,items,cb)=>K.chips(el,items,cb);
 
 /* ۰ ـ طبقه‌بندی مواد */
@@ -38,10 +38,11 @@ E["9-1"]=h=>{
   const pts=S.map((q,k)=>({type:"line",data:Array.from({length:21},(_,i)=>[i*5,sol(k,i*5)]),color:q.c,label:q.n,width:k===s?4:2,tipFmt:v=>K.sci(+v.toFixed(1))+" g"}));
   pts.push({type:"scatter",data:[[T,m]],color:"#59d6a3",label:"نقطهٔ شما"});
   fg.set({panels:[{h:340,title:"نمودار انحلال‌پذیری بر حسب دما",subtitle:"نقطهٔ زیر منحنی: سیرنشده؛ روی منحنی: سیرشده؛ بالای آن: ماده ته‌نشین می‌شود.",x:{label:"دما (°C)",short:"T",min:0,max:100,pad:false},y:{label:"g در ۱۰۰ g آب",short:"S",min:0,max:Math.max(260,m*1.1),pad:false},series:pts}]});
-  const T2=K.theme(),W=1000,H=300;x.fillStyle=T2.bg;x.fillRect(0,0,W,H);x.fillStyle="#2c4b8a66";x.beginPath();x.roundRect(380,50,240,200,12);x.fill();x.strokeStyle=T2.ink;x.lineWidth=3;x.beginPath();x.roundRect(380,50,240,200,12);x.stroke();
-  const t=performance.now()/1000;for(let i=0;i<40;i++){const px=395+((i*53+Math.sin(t+i)*8)%210),py=70+((i*97+t*(8+T*.4)*(1+i%3))%165);disc(x,px,py,2.6,"#7fb6ff55")}
-  const dis=Math.min(m,sv),n=Math.round(dis/300*60);for(let i=0;i<n;i++){const px=395+((i*71+Math.sin(t*.7+i)*14)%210),py=75+((i*41+Math.cos(t*.6+i)*14+120)%160);disc(x,px,py,3.4,S[s].c)}
-  for(let i=0;i<Math.round(ex/300*60);i++)disc(x,400+(i*17)%200,240-(Math.floor(i/12))*7,4,S[s].c);
+  const T2=K.theme(),W=1000,H=300;REAL.bench(x,W,H,262);const bx=500,bw=260,bt=34,bh=214;
+  REAL.beaker(x,bx,bt,bw,bh,{fill:.74,color:"#7ec0ff",alpha:.5,ticks:true,max:250});REAL.thermometer(x,770,40,215,T,0,100);
+  const t=performance.now()/1000,lx=bx-bw/2+14,ly=bt+bh*.3,lw=bw-28,lh=bh*.66;
+  const dis=Math.min(m,sv),n=Math.round(dis/300*60);for(let i=0;i<n;i++){const px=lx+((i*71+Math.sin(t*.7+i)*14+lw*4)%lw),py=ly+((i*41+Math.cos(t*.6+i)*14+lh*3)%lh);disc(x,px,py,3.6,S[s].c+"cc")}
+  for(let i=0;i<Math.round(ex/300*70);i++){const cx2=lx+4+(i*17)%(lw-8),cy2=bt+bh-12-(Math.floor(i/14))*8;x.fillStyle=lg(x,cx2,cy2,cx2+8,cy2+8,S[s].c);x.fillRect(cx2,cy2,8,8);x.fillStyle="#fff7";x.fillRect(cx2,cy2,8,2)}
   K.txt(x,`${K.fa(m)} g از ${S[s].n.split(" ")[0]} در ۱۰۰ g آب در ${K.fa(T)} °C`,500,25,{size:14});
   L.set("انحلال‌پذیری چیست؟",`<p>بیشینهٔ جرمی از یک ماده که در ۱۰۰ g آب در دمای معین حل می‌شود. اکنون برای این ماده در ${K.fa(T)} °C حدود <b>${K.sci(+sv.toFixed(1))} g</b> است.</p><p>${ex>0?`مقدار اضافه (${K.sci(+ex.toFixed(1))} g) حل نمی‌شود و ته‌نشین می‌شود.`:m<sv-.01?"هنوز می‌توان ماده حل کرد؛ محلول سیرنشده است.":"محلول سیرشده است."}</p><p>انحلال‌پذیری KNO₃ و شکر با دما زیاد می‌شود ولی NaCl تقریباً ثابت می‌ماند.</p>`,"داده‌ها تقریبی‌اند؛ برای کار آزمایشگاهی جدول رسمی را ببین.")};
  pick(g("sb_c"),S.map(q=>q.n),i=>{s=i;draw()});K.wire(["sb_t","sb_m"],draw);loop(c,draw);
@@ -62,12 +63,12 @@ E["9-2"]=h=>{
  const mo=p=>p<3.1?"#e5322d":p<4.4?mix("#e5322d","#ffc21a",(p-3.1)/1.3):"#ffc21a";
  const pp=p=>p<8.2?"#e9eef5":p<10?mix("#e9eef5","#e2308a",(p-8.2)/1.8):"#e2308a";
  const nm=p=>p<6.9?"اسیدی":p>7.1?"بازی":"خنثی";
- const draw=()=>{const p=K.num("ph_v",7),T=K.theme(),W=1000,H=330;x.fillStyle=T.bg;x.fillRect(0,0,W,H);
+ const draw=()=>{const p=K.num("ph_v",7),T=K.theme(),W=1000,H=330;REAL.bench(x,W,H,292);
   const gr=x.createLinearGradient(60,0,940,0);for(let i=0;i<=14;i++)gr.addColorStop(i/14,i<7?mix("#e5322d","#4cc16d",i/7):mix("#4cc16d","#3b4fd8",(i-7)/7));
   x.fillStyle=gr;x.beginPath();x.roundRect(60,40,880,40,10);x.fill();for(let i=0;i<=14;i++){K.txt(x,K.fa(i),60+i*880/14,100,{size:12,color:T.mute})}
   const mx=60+p*880/14;x.fillStyle=T.ink;x.beginPath();x.moveTo(mx,86);x.lineTo(mx-9,108);x.lineTo(mx+9,108);x.fill();
   K.txt(x,"اسیدی",120,125,{size:13,color:"#ff8d9b"});K.txt(x,"بازی",880,125,{size:13,color:"#8da8ff"});
-  const tube=(cx,col,lab)=>{x.fillStyle=col;x.strokeStyle=T.ink;x.lineWidth=3;x.beginPath();x.moveTo(cx-35,170);x.lineTo(cx-35,280);x.quadraticCurveTo(cx-35,300,cx,300);x.quadraticCurveTo(cx+35,300,cx+35,280);x.lineTo(cx+35,170);x.stroke();x.beginPath();x.moveTo(cx-33,190);x.lineTo(cx-33,280);x.quadraticCurveTo(cx-33,298,cx,298);x.quadraticCurveTo(cx+33,298,cx+33,280);x.lineTo(cx+33,190);x.closePath();x.fill();K.txt(x,lab,cx,148,{size:13})};
+  const tube=(cx,col,lab)=>{REAL.tube(x,cx,170,46,128,{fill:.62,color:col,alpha:.9});K.txt(x,lab,cx,148,{size:13,color:T.ink})};
   tube(250,lit(p),"تورنسل");tube(500,mo(p),"متیل‌اورانژ");tube(750,pp(p),"فنول‌فتالئین");
   const hh=Math.pow(10,-p),oh=Math.pow(10,p-14);K.txt(x,`[H+] = 10^${(-p).toFixed(1)} mol/L     [OH-] = 10^${(p-14).toFixed(1)} mol/L`,500,318,{size:12,color:T.mute});
   ["ph_a","ph_b","ph_d"].forEach((id,k)=>{const col=[lit,mo,pp][k](p);g(id).innerHTML=`<span class="ktag" style="background:${col};color:#111">&nbsp;&nbsp;&nbsp;&nbsp;</span>`});
@@ -93,17 +94,17 @@ E["9-3"]=h=>{
  const [c,x]=cvs(V,1000,430);V.insertAdjacentHTML("beforeend",`<div class="result" id="sp_r"></div>`);
  let m=0,auto=true,seed=[];const mk=()=>{seed=[];for(let i=0;i<70;i++)seed.push([Math.random(),Math.random(),Math.random(),Math.random()])};mk();
  const draw=dt=>{const T=K.theme(),W=1000,H=380;let p=K.num("sp_p",0)/100;if(auto&&dt){p=(p+dt*.12)%1.2;const pp=Math.min(1,p);g("sp_p").value=pp*100;g("sp_p_v").textContent=K.fa(Math.round(pp*100));p=pp}
-  x.fillStyle=T.bg;x.fillRect(0,0,W,H);const A=M[m][3];
+  REAL.bench(x,W,430,330);const A=M[m][3];
   const dots=(xx,yy,w,hh,fn)=>seed.forEach((s,i)=>{const [col,r]=A[i%2];fn(xx+s[0]*w,yy+s[1]*hh,i%2,col,r,s)});
-  const beaker=(cx,cy,w,hh,lab)=>{x.strokeStyle=T.ink;x.lineWidth=3;x.beginPath();x.moveTo(cx-w/2,cy);x.lineTo(cx-w/2,cy+hh);x.lineTo(cx+w/2,cy+hh);x.lineTo(cx+w/2,cy);x.stroke();K.txt(x,lab,cx,cy+hh+22,{size:13,color:T.mute})};
-  if(m===0){beaker(250,190,200,160,"مخلوط");beaker(750,250,200,110,"آب صاف‌شده");x.strokeStyle="#cfd8ee";x.lineWidth=5;x.beginPath();x.moveTo(600,190);x.lineTo(900,190);x.stroke();K.txt(x,"کاغذ صافی",740,175,{size:13,color:T.mute});
+  const beaker=(cx,cy,w,hh,lab,f,col)=>REAL.beaker(x,cx,cy,w,hh,{fill:f||0,color:col||"#7ec0ff",alpha:.45,ticks:false,label:lab});
+  if(m===0){beaker(250,190,200,160,"مخلوط",.5,"#9a8a5a");beaker(750,250,200,110,"آب صاف‌شده",.1+p*.35);x.strokeStyle="#cfd8ee";x.lineWidth=5;x.beginPath();x.moveTo(600,190);x.lineTo(900,190);x.stroke();K.txt(x,"کاغذ صافی",740,175,{size:13,color:T.mute});
    dots(160,200,180,140,(px,py,k,col,r,s)=>{if(k===0)disc(x,px,py+(1-p)*0,r*1.2,col);else{const q=Math.min(1,Math.max(0,p*1.5-s[2]*.5));disc(x,q<.5?px:px+(750-px)*(q-.5)*2,q<.5?py:py+(1-0)*(q-.5)*90,r,col)}})}
-  else if(m===1){beaker(300,190,260,160,"محلول");beaker(300,190,260,160,"");x.fillStyle="#4aa3ff33";x.fillRect(172,190+160*p*.7,256,160-160*p*.7);dots(180,260,240,90,(px,py,k,col,r,s)=>{if(k===1){const up=Math.max(0,p*1.3-s[2]*.5);if(up<1)disc(x,px,py-up*(150+s[3]*60),r,col+"bb")}else disc(x,px,py+60*0,r*1.2,col)});for(let i=0;i<8;i++)K.txt(x,"〰",260+i*14,120-i*.3,{size:14,color:"#8fb8ff"});K.txt(x,"پس از تبخیر: بلور نمک",750,200,{size:15,color:T.mute});if(p>.7)for(let i=0;i<10;i++)x.fillRect(700+i*10,300-(i%3)*6,8,8)}
-  else if(m===2){beaker(200,220,160,120,"بالن");x.strokeStyle=T.ink;x.lineWidth=3;x.beginPath();x.moveTo(285,200);x.lineTo(720,200);x.moveTo(285,220);x.lineTo(720,220);x.stroke();x.fillStyle="#4aa3ff22";x.fillRect(300,200,400,20);beaker(800,240,160,110,"آب خالص");
+  else if(m===1){beaker(300,190,260,160,"محلول",.7-p*.5);x.fillStyle="#4aa3ff33";x.fillRect(172,190+160*p*.7,256,160-160*p*.7);dots(180,260,240,90,(px,py,k,col,r,s)=>{if(k===1){const up=Math.max(0,p*1.3-s[2]*.5);if(up<1)disc(x,px,py-up*(150+s[3]*60),r,col+"bb")}else disc(x,px,py+60*0,r*1.2,col)});for(let i=0;i<8;i++)K.txt(x,"〰",260+i*14,120-i*.3,{size:14,color:"#8fb8ff"});K.txt(x,"پس از تبخیر: بلور نمک",750,200,{size:15,color:T.mute});if(p>.7)for(let i=0;i<10;i++)x.fillRect(700+i*10,300-(i%3)*6,8,8)}
+  else if(m===2){beaker(200,220,160,120,"بالن",.6-p*.4);x.strokeStyle=T.ink;x.lineWidth=3;x.beginPath();x.moveTo(285,200);x.lineTo(720,200);x.moveTo(285,220);x.lineTo(720,220);x.stroke();x.fillStyle="#4aa3ff22";x.fillRect(300,200,400,20);beaker(800,240,160,110,"آب خالص",.05+p*.4);
    dots(125,250,150,70,(px,py,k,col,r,s)=>{if(k===1){const q=Math.max(0,Math.min(1,p*1.4-s[2]*.6));if(q<.25)disc(x,px,py-q*200,r,col);else if(q<.75)disc(x,285+(q-.25)*2*430*.95,210,r,col);else disc(x,760+s[0]*80,260+(q-.75)*4*(40+s[1]*30),r,col)}else disc(x,px,py,r*1.2,col)})}
   else if(m===3){x.strokeStyle=T.ink;x.lineWidth=3;x.beginPath();x.moveTo(380,40);x.lineTo(620,40);x.lineTo(540,240);x.lineTo(460,240);x.closePath();x.stroke();x.fillStyle="#4aa3ff55";x.fillRect(458,170,84,68);beaker(500,300,120,60,"");
    const lay=Math.min(1,p*2);dots(400,60,200,170,(px,py,k,col,r,s)=>{const ty=k===0?70+s[3]*60:150+s[3]*70;disc(x,px,py+(ty-py)*lay,r,col)});if(p>.6){x.fillStyle="#4aa3ff";x.fillRect(490,240,20,(p-.6)*100)}}
-  else{beaker(300,230,260,130,"مخلوط");beaker(780,300,160,60,"شن");x.fillStyle="#d9534f";x.fillRect(700-60*0,50,90,30);x.fillStyle="#ddd";x.fillRect(700,50,90,15);K.txt(x,"آهنربا",745,100,{size:13,color:T.mute});
+  else{beaker(300,230,260,130,"مخلوط");beaker(780,300,160,60,"شن");REAL.magnet(x,745,66,96,32);K.txt(x,"آهنربا",745,100,{size:13,color:T.mute});
    dots(180,250,240,100,(px,py,k,col,r,s)=>{if(k===0){const q=Math.max(0,Math.min(1,p*1.3-s[2]*.5));disc(x,px+(745-px)*q,py+(95-py)*q,r,col)}else disc(x,px,py,r*1.1,col)})}
   g("sp_r").innerHTML=`<b>${M[m][0]}</b> — مناسب برای ${M[m][1]}. ${M[m][2]}`;
   L.set("جداسازی: "+M[m][0],`<p>${M[m][2]}</p><p>روش جداسازی به تفاوت خاصیت اجزا بستگی دارد: اندازهٔ ذره‌ها، نقطهٔ جوش، چگالی یا خاصیت مغناطیسی.</p>`,"در این روش‌ها ماده تغییر شیمیایی نمی‌کند؛ فقط اجزا جدا می‌شوند.")};
@@ -136,11 +137,13 @@ E["9-5"]=h=>{
  const [c,x]=cvs(V,1000,380);V.insertAdjacentHTML("beforeend",`<div class="result" id="cb_r"></div><table class="kt"><tr><th>سوختن کامل متان</th><td dir="ltr">CH₄ + 2O₂ → CO₂ + 2H₂O + گرما</td></tr><tr><th>شمار اتم‌ها</th><td>C: ۱ = ۱ · H: ۴ = ۴ · O: ۴ = ۴ (موازنه شده)</td></tr></table>`);
  const part=[];let t=0;
  loop(c,dt=>{t+=dt;const T=K.theme(),f=g("cb_f").checked,o=g("cb_o").checked&&K.num("cb_x",100)>0,hh=g("cb_h").checked,fire=f&&o&&hh,ox=K.num("cb_x",100)/100,W=1000,H=380;
-  x.fillStyle=T.bg;x.fillRect(0,0,W,H);K.txt(x,"مثلث آتش",150,35,{size:18,w:700});x.lineWidth=3;x.strokeStyle=T.grid;x.beginPath();x.moveTo(150,60);x.lineTo(60,200);x.lineTo(240,200);x.closePath();x.stroke();
+  REAL.bench(x,W,H,318);K.txt(x,"مثلث آتش",150,35,{size:18,w:700});x.lineWidth=3;x.strokeStyle=T.grid;x.beginPath();x.moveTo(150,60);x.lineTo(60,200);x.lineTo(240,200);x.closePath();x.stroke();
   const nd=(px,py,l,on,col)=>{disc(x,px,py,28,on?col:"#55607a");K.txt(x,l,px,py,{size:11,color:"#111"})};nd(150,60,"سوخت",f,"#e8c13a");nd(60,200,"اکسیژن",o,"#4aa3ff");nd(240,200,"گرما",hh,"#ff6b4a");
-  x.fillStyle="#3a2f28";x.fillRect(560,300,160,24);x.fillStyle="#ccd3e6";x.fillRect(620,250,40,52);
-  if(fire&&Math.random()<.9)for(let k=0;k<3;k++)part.push({x:640+(Math.random()-.5)*30,y:255,vx:(Math.random()-.5)*20,vy:-60-Math.random()*70*(ox),l:1,sm:ox<.45});
-  for(let i=part.length-1;i>=0;i--){const p=part[i];p.l-=dt*.9;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l<=0){part.splice(i,1);continue}const a=p.l;x.fillStyle=p.sm?`rgba(60,60,60,${a*.45})`:`rgba(255,${120+a*100|0},40,${a*.7})`;x.beginPath();x.arc(p.x,p.y,6+(1-p.l)*(p.sm?14:5),0,7);x.fill()}
+  REAL.shadow(x,650,326,90,12,.5);const mg=(a,b2)=>{const q=x.createLinearGradient(a,0,b2,0);q.addColorStop(0,"#4a4f5c");q.addColorStop(.35,"#e1e5ee");q.addColorStop(1,"#3f4350");return q};
+  x.fillStyle=mg(580,700);x.beginPath();x.roundRect(580,302,120,22,9);x.fill();x.fillStyle=mg(628,652);x.fillRect(628,236,24,70);x.fillStyle=mg(622,658);x.fillRect(622,276,36,14);x.fillStyle="#1d2028";x.fillRect(630,236,20,5);x.strokeStyle="#2b2e38";x.lineWidth=7;x.beginPath();x.moveTo(580,313);x.bezierCurveTo(520,313,520,290,470,290);x.stroke();
+  if(fire)REAL.flame(x,640,236,ox<.45?26:(22+16*ox),t,ox>=.45);
+  if(fire&&ox<.45&&Math.random()<.9)for(let k=0;k<3;k++)part.push({x:640+(Math.random()-.5)*30,y:255,vx:(Math.random()-.5)*20,vy:-60-Math.random()*70*(ox),l:1,sm:ox<.45});
+  for(let i=part.length-1;i>=0;i--){const p=part[i];p.l-=dt*.9;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l<=0){part.splice(i,1);continue}const a=p.l;x.fillStyle=`rgba(60,60,60,${a*.45})`;x.beginPath();x.arc(p.x,p.y,6+(1-p.l)*(p.sm?14:5),0,7);x.fill()}
   if(!fire&&part.length>200)part.length=0;
   K.txt(x,fire?(ox<.45?"سوختن ناقص: دود (کربن) و گاز سمی CO":"سوختن کامل: شعلهٔ آبی روشن"):"آتش خاموش است",640,365,{size:15,color:fire?"#ffb36a":T.mute});
   g("cb_r").innerHTML=!f?"بدون سوخت آتش نیست.":!o?"بدون اکسیژن آتش خاموش می‌شود؛ مثل پوشاندن شعله با شن یا پتو.":!hh?"بدون گرمای کافی سوخت به دمای اشتعال نمی‌رسد.":ox<.45?"اکسیژن کم است؛ سوختن ناقص می‌شود و گاز سمی CO و دود تولید می‌شود. محیط بسته با بخاری بدون دودکش خطرناک است.":"هر سه ضلع هست؛ آتش روشن است."});
@@ -166,7 +169,10 @@ E["9-6"]=h=>{
   P.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.x<10||p.x>990)p.vx*=-1;if(p.y<10||p.y>320)p.vy*=-1;p.x=Math.max(10,Math.min(990,p.x));p.y=Math.max(10,Math.min(320,p.y))});
   for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j];if(a.k===2||b.k===2||a.k===b.k)continue;if(Math.hypot(a.x-b.x,a.y-b.y)<14){const rv=Math.hypot(a.vx-b.vx,a.vy-b.vy);if(rv*rv>.18*(160)**2*1.0&&rv>120){a.k=2;b.k=3;b.vx=a.vx=(a.vx+b.vx)/2;b.vy=a.vy=(a.vy+b.vy)/2;prod++}else{const tx=a.vx;a.vx=b.vx;b.vx=tx;const ty=a.vy;a.vy=b.vy;b.vy=ty}}}
   if(t-last>=.25){last=t;hist.push([+t.toFixed(2),prod]);if(hist.length>400)hist.shift()}
-  x.fillStyle=T.bg;x.fillRect(0,0,1000,330);P.forEach(p=>{if(p.k===3)return;disc(x,p.x,p.y,p.k===2?8:5,p.k===0?"#4d8dff":p.k===1?"#f0bb72":"#59d6a3")});
+  const tq=K.num("rr_t",4)/10,lq=x.createLinearGradient(0,0,0,330);lq.addColorStop(0,"#16405f");lq.addColorStop(1,"#0b2338");x.fillStyle=lq;x.fillRect(0,0,1000,330);
+  const hg=x.createRadialGradient(500,345,10,500,345,520);hg.addColorStop(0,`rgba(255,${150+tq*60|0},60,${.15+tq*.55})`);hg.addColorStop(1,"rgba(255,120,40,0)");x.fillStyle=hg;x.fillRect(0,0,1000,330);
+  x.fillStyle="rgba(255,255,255,.07)";x.fillRect(0,0,1000,26);x.fillStyle="rgba(255,255,255,.05)";x.beginPath();x.ellipse(260,70,230,40,-.12,0,7);x.fill();x.strokeStyle="rgba(255,255,255,.35)";x.lineWidth=6;x.strokeRect(3,3,994,324);
+  P.forEach(p=>{if(p.k===3)return;disc(x,p.x,p.y,p.k===2?8:5,p.k===0?"#4d8dff":p.k===1?"#f0bb72":"#59d6a3")});
   const r=hist.length>5?(hist.at(-1)[1]-hist.at(-5)[1])/(hist.at(-1)[0]-hist.at(-5)[0]):0;
   g("rr_a").textContent=K.fa(prod)+"/"+K.fa(N0);g("rr_v").textContent=K.fa(r.toFixed(1));g("rr_tm").textContent=K.fa(t.toFixed(1));
   if(!(c.__f=(c.__f||0)+1)%10)fg.set({panels:[{h:320,title:"فراورده در برابر زمان",subtitle:"شیب نمودار همان سرعت واکنش است؛ با گرم‌کردن یا افزایش غلظت، شیب بیشتر می‌شود",x:{label:"زمان (s)",short:"t",min:0,max:Math.max(10,t),pad:false},y:{label:"شمار مولکول فراورده",short:"n",min:0,max:N0,pad:false},series:[{type:"line",data:hist,color:"#59d6a3",label:"فراورده",width:3}]}]})});
