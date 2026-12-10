@@ -160,7 +160,7 @@ E["9-6"]=h=>{
  const [c,x]=cvs(V,1000,330);const fg=fgc(V,330);
  V.insertAdjacentHTML("beforeend",`<div class="bstat"><div><b id="rr_a">—</b><small>فراورده ساخته‌شده</small></div><div><b id="rr_v">—</b><small>سرعت لحظه‌ای (در ثانیه)</small></div><div><b id="rr_tm">—</b><small>زمان (s)</small></div></div>`);
  let P=[],t=0,hist=[],prod=0,N0=25;
- const reset=()=>{N0=K.num("rr_n",25);const sp=K.num("rr_t",4)*40;P=[];for(let i=0;i<N0*2;i++){const a=Math.random()*6.28;P.push({x:20+Math.random()*960,y:20+Math.random()*290,vx:Math.cos(a)*sp*(.6+Math.random()*.8),vy:Math.sin(a)*sp*(.6+Math.random()*.8),k:i<N0?0:1})}t=0;hist=[[0,0]];prod=0;acc=0};
+ const reset=()=>{N0=K.num("rr_n",25);const sp=K.num("rr_t",4)*40;P=[];for(let i=0;i<N0*2;i++){const a=Math.random()*6.28;P.push({x:20+Math.random()*960,y:20+Math.random()*290,vx:Math.cos(a)*sp*(.6+Math.random()*.8),vy:Math.sin(a)*sp*(.6+Math.random()*.8),k:i<N0?0:1})}t=0;hist=[[0,0]];prod=0};
  let last=0;
  loop(c,dt=>{dt=Math.min(dt,.04);t+=dt;const T=K.theme();
   P.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.x<10||p.x>990)p.vx*=-1;if(p.y<10||p.y>320)p.vy*=-1;p.x=Math.max(10,Math.min(990,p.x));p.y=Math.max(10,Math.min(320,p.y))});

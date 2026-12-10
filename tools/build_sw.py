@@ -11,7 +11,7 @@ for m in re.finditer(r'(?:src|href)="((?:assets/[^"#]+)|manifest\.webmanifest|fa
     u = m.group(1)
     if u not in refs:
         refs.append(u)
-files = ["./", "index.html"] + refs
+files = ["./", "index.html", "ai-chat/"] + refs
 h = hashlib.sha256()
 for u in ["index.html"] + refs:
     p = ROOT / u.split("?")[0]

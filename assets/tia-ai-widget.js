@@ -6,6 +6,8 @@
  *  Open from your own button:  window.TiaAI.open()
  */
 (function () {
+  var FULL_URL = "ai-chat/";
+  try { FULL_URL = new URL("../ai-chat/", document.currentScript.src).href; } catch (e) {}
   "use strict";
 
   if (window.__tiaAiWidgetLoaded) return;
@@ -133,6 +135,7 @@
     '<section class="panel" id="panel" role="dialog" aria-label="' + TEXT.title + '">' +
     '<header class="head">' +
     '<div class="titles"><div class="t">' + TEXT.title + '</div><div class="s">' + TEXT.subtitle + "</div></div>" +
+    '<a class="icon-btn" id="full" href="' + FULL_URL + '" aria-label="باز کردن در صفحهٔ کامل" title="باز کردن در صفحهٔ کامل" style="display:grid;place-items:center;text-decoration:none">⤢</a>' +
     '<button class="icon-btn" id="newchat" type="button" aria-label="' + TEXT.newLabel + '" title="' + TEXT.newLabel + '">' + ICON_NEW + "</button>" +
     '<button class="icon-btn" id="close" type="button" aria-label="' + TEXT.closeLabel + '" title="' + TEXT.closeLabel + '">' + ICON_CLOSE + "</button>" +
     "</header>" +
