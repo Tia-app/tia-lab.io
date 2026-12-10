@@ -108,12 +108,9 @@ E["2-12"]=h=>{
   L.set("الکتروسکوپ چه نشان می‌دهد؟",`<p>${m}</p><p>باز بودن برگه‌ها یعنی بار وجود دارد؛ ولی علامت بار را به‌تنهایی نشان نمی‌دهد. برای تشخیص علامت، میلهٔ با بار معلوم را نزدیک می‌کنند: اگر بازشدگی بیشتر شد، بارها هم‌نام‌اند.</p>`,"نیروی دافعه بین بارهای هم‌نام برگه‌ها را باز می‌کند.")});
  K.wire(["es_q","es_d"],()=>{},{es_q:v=>(v>0?"+":"")+K.fa(v)});
  loop(c,dt=>{const T=K.theme(),W=1000,H=440;const tgt=leaf();ang+=(tgt-ang)*Math.min(1,dt*6);const q=K.num("es_q",6),d=K.num("es_d",8);
-  x.fillStyle=T.bg;x.fillRect(0,0,W,H);
-  x.strokeStyle="#9fb4d6";x.lineWidth=5;x.beginPath();x.roundRect(560,190,200,220,16);x.stroke();x.fillStyle="#9fb4d614";x.fill();
-  x.fillStyle=T.ink;x.fillRect(655,110,10,150);x.beginPath();x.arc(660,100,24,0,7);x.fill();
-  const a=ang*Math.PI/180;x.strokeStyle="#f0bc72";x.lineWidth=7;x.lineCap="round";x.beginPath();x.moveTo(660,260);x.lineTo(660-Math.sin(a)*100,260+Math.cos(a)*100);x.moveTo(660,260);x.lineTo(660+Math.sin(a)*100,260+Math.cos(a)*100);x.stroke();
+  REAL.bench(x,W,H,392);const a=ang*Math.PI/180;REAL.electroscope(x,660,238,1.45,a);
   // میله
-  const rx=200+d*28;x.fillStyle=q>=0?"#ff5d73":"#4d8dff";x.save();x.translate(rx,100);x.rotate(.0);x.fillRect(-170,-14,170,28);x.restore();K.txt(x,(q>0?"+":q<0?"−":"")+K.fa(Math.abs(q)),rx-85,100,{size:18,w:700,color:"#fff"});
+  const rx=200+d*28;REAL.rod(x,rx-190,100,rx,100,q>=0?"glass":"ebonite");K.txt(x,(q>0?"+":q<0?"−":"")+K.fa(Math.abs(q)),rx-95,66,{size:18,w:700,color:q>=0?"#ff8d9b":"#8da8ff"});
   for(let i=0;i<Math.min(8,Math.abs(Qe)|0);i++)K.txt(x,Qe>0?"+":"−",645+i%4*10,150+Math.floor(i/4)*14,{size:13,color:Qe>0?"#ff5d73":"#4d8dff"});
   K.txt(x,`زاویهٔ برگه‌ها: ${K.fa(Math.round(ang*2))}°`,860,60,{size:15});K.txt(x,`بار الکتروسکوپ: ${Qe===0?"صفر":K.fa(+Qe.toFixed(1))+"e"}`,860,90,{size:15,color:T.mute});
   g("es_r").innerHTML=ang<3?"برگه‌ها بسته‌اند: الکتروسکوپ بار قابل‌دیدن ندارد.":"برگه‌ها از هم باز شده‌اند: بارهای هم‌نام روی دو برگه همدیگر را می‌رانند."});
@@ -157,10 +154,11 @@ E["2-14"]=h=>{
  V.insertAdjacentHTML("beforeend",`<div class="bstat"><div><b id="oh_i">—</b><small>جریان I (A)</small></div><div><b id="oh_k">—</b><small>V ÷ I (Ω)</small></div><div><b id="oh_p">—</b><small>توان (W)</small></div></div>`);
  let m=0;const cur=(v,r)=>m===0?v/r:v/(r*(1+.35*v));
  const draw=()=>{const v=K.num("oh_v",6),r=K.num("oh_r",12),i=cur(v,r),T=K.theme(),W=1000,H=260;
-  x.fillStyle=T.bg;x.fillRect(0,0,W,H);x.strokeStyle=T.ink;x.lineWidth=3;x.strokeRect(200,60,600,130);x.fillStyle=T.bg;x.fillRect(180,95,40,60);x.fillRect(780,95,40,60);
-  K.txt(x,"+",190,100,{size:16,color:"#ff5d73"});x.strokeStyle="#ff5d73";x.lineWidth=4;x.beginPath();x.moveTo(205,105);x.lineTo(205,150);x.stroke();x.strokeStyle=T.ink;x.beginPath();x.moveTo(190,115);x.lineTo(190,140);x.stroke();K.txt(x,K.fa(v)+" V",120,125,{size:15});
-  if(m===0){x.strokeStyle="#f0bc72";x.lineWidth=4;x.beginPath();x.moveTo(380,190);for(let k=0;k<8;k++)x.lineTo(380+k*30+15,190+(k%2?-18:18));x.lineTo(630,190);x.stroke();K.txt(x,K.fa(r)+" Ω",500,225,{size:14})}
-  else{const gl=Math.min(1,i*3);x.fillStyle=`rgba(255,${200-gl*60|0},80,${.15+gl*.7})`;x.beginPath();x.arc(500,190,32,0,7);x.fill();x.strokeStyle="#f0bc72";x.lineWidth=3;x.stroke();K.txt(x,"لامپ",500,235,{size:14})}
+  REAL.bench(x,W,H,238);const gl=Math.min(1,i*3);
+  REAL.wire(x,[[200,98],[200,60],[455,60]]);REAL.wire(x,[[545,60],[800,60],[800,190],[m===0?596:545,190]]);REAL.wire(x,[[m===0?404:455,190],[200,190],[200,152]]);
+  const mx=[.1,.2,.5,1,2,5,10,20].find(q=>q>=i)||20;REAL.meter(x,500,60,34,i,mx,"A","");
+  REAL.battery(x,200,125,30,56,{volt:v});
+  if(m===0)REAL.resistor(x,500,190,120,r*10,K.fa(r)+" Ω");else{REAL.bulb(x,500,146,28,gl);K.txt(x,"لامپ",500,236,{size:13,color:T.mute})}
   const dots=40,sp=i*.8;for(let k=0;k<dots;k++){const u=((k/dots+performance.now()/1000*sp*.3)%1)*2*(600+130);let px,py;if(u<600){px=200+u;py=60}else if(u<730){px=800;py=60+(u-600)}else if(u<1330){px=800-(u-730);py=190}else{px=200;py=190-(u-1330)}x.fillStyle="#4d8dffcc";x.beginPath();x.arc(px,py,3.5,0,7);x.fill()}
   g("oh_i").textContent=K.sci(+i.toFixed(4));g("oh_k").textContent=i>0?K.sci(+(v/i).toFixed(2)):"—";g("oh_p").textContent=K.sci(+(v*i).toFixed(3));
   const a=[];for(let vv=0;vv<=12;vv+=.25)a.push([vv,cur(vv,r)]);
@@ -180,9 +178,9 @@ E["2-15"]=h=>{
  const [c,x]=cvs(V,1000,380);V.insertAdjacentHTML("beforeend",`<div class="bstat"><div><b id="sp_e">—</b><small>مقاومت معادل (Ω)</small></div><div><b id="sp_i">—</b><small>جریان کل (A)</small></div><div><b id="sp_p">—</b><small>توان کل (W)</small></div></div><table class="kt" id="sp_t"></table>`);
  let m=0;
  const sol=()=>{const v=K.num("sp_v",12),R=[1,2,3].map(i=>K.num("sp_"+i,10));if(m===0){const e=R[0]+R[1]+R[2],i=v/e;return{e,i,rows:R.map(r=>[r,i*r,i])}}const e=1/R.reduce((a,r)=>a+1/r,0);return{e,i:v/e,rows:R.map(r=>[r,v,v/r])}};
- const draw=()=>{const v=K.num("sp_v",12),{e,i,rows}=sol(),T=K.theme(),W=1000,H=380;x.fillStyle=T.bg;x.fillRect(0,0,W,H);x.lineWidth=3;x.strokeStyle=T.ink;
-  if(m===0){x.beginPath();x.rect(150,90,700,200);x.stroke();[0,1,2].forEach(k=>{const px=330+k*170;x.fillStyle=T.bg;x.fillRect(px-35,76,70,28);x.strokeStyle="#f0bc72";x.strokeRect(px-35,76,70,28);K.txt(x,`R${K.fa(k+1)}=${K.fa(rows[k][0])}Ω`,px,56,{size:13,color:T.mute});K.txt(x,K.fa(+rows[k][1].toFixed(2))+" V",px,125,{size:13,color:"#59d6a3"})});K.txt(x,K.fa(v)+" V",150,200,{size:15,w:700});K.txt(x,"I = "+K.fa(+i.toFixed(3))+" A",500,320,{size:16,color:"#4d8dff"})}
-  else{x.beginPath();x.moveTo(150,70);x.lineTo(850,70);x.lineTo(850,310);x.lineTo(150,310);x.closePath();x.stroke();[0,1,2].forEach(k=>{const px=330+k*170;x.strokeStyle=T.ink;x.beginPath();x.moveTo(px,70);x.lineTo(px,150);x.moveTo(px,230);x.lineTo(px,310);x.stroke();x.fillStyle=T.bg;x.fillRect(px-16,150,32,80);x.strokeStyle="#f0bc72";x.strokeRect(px-16,150,32,80);K.txt(x,`R${K.fa(k+1)}=${K.fa(rows[k][0])}Ω`,px,45,{size:13,color:T.mute});K.txt(x,K.fa(+rows[k][2].toFixed(2))+" A",px+52,190,{size:13,color:"#4d8dff"})});K.txt(x,K.fa(v)+" V",150,190,{size:15,w:700});K.txt(x,"I کل = "+K.fa(+i.toFixed(3))+" A",500,345,{size:16,color:"#4d8dff"})}
+ const draw=()=>{const v=K.num("sp_v",12),{e,i,rows}=sol(),T=K.theme(),W=1000,H=380;REAL.bench(x,W,H,350);x.lineWidth=3;x.strokeStyle=T.ink;
+  if(m===0){REAL.wire(x,[[150,160],[150,90],[275,90]]);REAL.wire(x,[[385,90],[445,90]]);REAL.wire(x,[[555,90],[615,90]]);REAL.wire(x,[[725,90],[850,90],[850,290],[150,290],[150,232]]);REAL.battery(x,150,196,30,64,{volt:v});[0,1,2].forEach(k=>{const px=330+k*170;REAL.resistor(x,px,90,110,rows[k][0]*10);K.txt(x,`R${K.fa(k+1)}=${K.fa(rows[k][0])}Ω`,px,56,{size:13,color:T.mute});K.txt(x,K.fa(+rows[k][1].toFixed(2))+" V",px,125,{size:13,color:"#59d6a3"})});K.txt(x,"I = "+K.fa(+i.toFixed(3))+" A",500,320,{size:16,color:"#4d8dff"})}
+  else{REAL.wire(x,[[150,160],[150,70],[850,70],[850,310],[150,310],[150,232]]);REAL.battery(x,150,196,30,64,{volt:v});[0,1,2].forEach(k=>{const px=330+k*170;REAL.wire(x,[[px,70],[px,110]]);REAL.wire(x,[[px,270],[px,310]]);x.save();x.translate(px,190);x.rotate(Math.PI/2);REAL.resistor(x,0,0,100,rows[k][0]*10);x.restore();K.txt(x,`R${K.fa(k+1)}=${K.fa(rows[k][0])}Ω`,px,45,{size:13,color:T.mute});K.txt(x,K.fa(+rows[k][2].toFixed(2))+" A",px+52,190,{size:13,color:"#4d8dff"})});K.txt(x,"I کل = "+K.fa(+i.toFixed(3))+" A",500,345,{size:16,color:"#4d8dff"})}
   const t=performance.now()/1000;const per=m===0?[[150,90,850,90],[850,90,850,290],[850,290,150,290],[150,290,150,90]]:[[150,310,150,70],[150,70,850,70],[850,70,850,310],[850,310,150,310]];
   const tot=per.reduce((a,s)=>a+Math.hypot(s[2]-s[0],s[3]-s[1]),0);for(let k=0;k<30;k++){let u=((k/30+t*i*.04)%1)*tot,j=0;while(u>Math.hypot(per[j][2]-per[j][0],per[j][3]-per[j][1])){u-=Math.hypot(per[j][2]-per[j][0],per[j][3]-per[j][1]);j++}const s=per[j],l=Math.hypot(s[2]-s[0],s[3]-s[1]);x.fillStyle="#4d8dffcc";x.beginPath();x.arc(s[0]+(s[2]-s[0])*u/l,s[1]+(s[3]-s[1])*u/l,3.5,0,7);x.fill()}
   g("sp_e").textContent=K.sci(+e.toFixed(3));g("sp_i").textContent=K.sci(+i.toFixed(4));g("sp_p").textContent=K.sci(+(v*i).toFixed(3));

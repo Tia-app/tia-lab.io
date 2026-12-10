@@ -54,7 +54,12 @@ E["6-13"]=h=>{
  g("rc_o").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.r){cur="ma";path=["ma"];tok=null;ui();return}const ed=ED[cur][+b.dataset.i];tok={from:cur,to:ed[0],p:0};};
  loop(c,dt=>{t+=dt;const T=K.theme();x.fillStyle=T.bg;x.fillRect(0,0,1000,400);
   Object.keys(ED).forEach(a=>ED[a].forEach(e=>{const A=N[a],B=N[e[0]];x.strokeStyle=a===cur?"#f0bb72":T.grid;x.lineWidth=a===cur?2.5:1;x.beginPath();x.moveTo(A.x,A.y);x.lineTo(B.x,B.y);x.stroke();const mx=(A.x+B.x)/2,my=(A.y+B.y)/2;if(a===cur)K.txt(x,e[1],mx,my-8,{size:11,color:"#f0bb72"})}));
-  Object.keys(N).forEach(k=>{const n=N[k];disc(x,n.x,n.y,k===cur?36:28,n.c);K.txt(x,n.n,n.x,n.y+(k===cur?54:46),{size:12,w:k===cur?700:400,color:k===cur?T.ink:T.mute})});
+  Object.keys(N).forEach(k=>{const n=N[k],rr=k===cur?40:31,R=window.REAL;
+   if(!R){disc(x,n.x,n.y,rr,n.c)}
+   else if(k==="ma"){const gl=x.createRadialGradient(n.x,n.y,rr*.3,n.x,n.y,rr*2);gl.addColorStop(0,"rgba(255,120,40,.55)");gl.addColorStop(1,"rgba(255,80,20,0)");x.fillStyle=gl;x.beginPath();x.arc(n.x,n.y,rr*2,0,7);x.fill();R.sphere(x,n.x,n.y,rr,"#ff6a2a",1);x.fillStyle="rgba(255,220,120,.55)";for(let i=0;i<5;i++){x.beginPath();x.arc(n.x+Math.sin(t*.8+i*2)*rr*.5,n.y+Math.cos(t*.6+i*3)*rr*.4,rr*.12,0,7);x.fill()}}
+   else if(k==="sd"){[[-.5,.3,.5,"#d9c28a"],[.4,.35,.45,"#b89a62"],[0,-.2,.55,"#e6d3a0"],[.7,-.1,.3,"#9c8456"],[-.8,-.1,.3,"#cbb27a"]].forEach(a=>R.sphere(x,n.x+a[0]*rr,n.y+a[1]*rr,rr*a[2],a[3],1))}
+   else R.rock(x,{ig:"granite",sr:"sandstone",me:"marble"}[k],n.x,n.y,rr,k.length+3);
+   K.txt(x,n.n,n.x,n.y+(k===cur?54:46),{size:12,w:k===cur?700:400,color:k===cur?T.ink:T.mute})});
   if(tok){tok.p+=dt*1.1;const A=N[tok.from],B=N[tok.to],p=Math.min(1,tok.p);disc(x,A.x+(B.x-A.x)*p,A.y+(B.y-A.y)*p,10,"#fff");if(tok.p>=1){cur=tok.to;path.push(cur);tok=null;ui()}}});
  ui();
 };
@@ -72,7 +77,7 @@ E["6-14"]=h=>{
  const show=()=>{g("ir_r").innerHTML=`<b>${C[sel][0]}</b> — ${C[sel][2]}`;L.set(C[sel][0],`<p>${C[sel][2]}</p><p>نام کانی‌ها اغلب لاتین، یونانی یا رومی است؛ برخی هم برای نخستین‌بار در ایران یا به افتخار دانشمندان ایرانی نام‌گذاری شده‌اند.</p>`,"شمار کانی‌های ایرانی از این چهار نمونه بیشتر است.")};
  pick(g("ir_c"),C.map(a=>a[0]),i=>{sel=i;show()});
  let qi=0;const nq=()=>{const k=qi%C.length;g("ir_q").textContent=`کانی ${C[k][0]} با چه چیزی ارتباط دارد؟`;const opts=C.map(a=>a[1]).sort(()=>Math.random()-.5);g("ir_o").innerHTML=opts.map(o=>`<button class="kchip">${o}</button>`).join("");g("ir_o").onclick=e=>{const b=e.target.closest("button");if(!b)return;const ok=b.textContent===C[k][1];g("ir_f").innerHTML=ok?'<span class="kgood">درست!</span>':'<span class="kbad">نادرست؛ دوباره نگاه کن.</span>';if(ok){qi++;setTimeout(nq,1200)}}};nq();
- loop(c,dt=>{t+=dt;const T=K.theme();x.fillStyle=T.bg;x.fillRect(0,0,1000,260);C.forEach((a,i)=>{const px=140+i*240,on=i===sel;x.fillStyle=on?"#d9a35f33":"#ffffff08";x.strokeStyle=on?"#d9a35f":T.grid;x.lineWidth=on?2.5:1;x.beginPath();x.roundRect(px-100,40,200,150,14);x.fill();x.stroke();const a2=t*.4+i;x.fillStyle=["#c9d6ff","#ffd1a0","#a0e0c0","#e8b0ff"][i];x.beginPath();for(let k=0;k<6;k++){const aa=a2+k*1.047;x.lineTo(px+Math.cos(aa)*34,100+Math.sin(aa)*28)}x.closePath();x.fill();K.txt(x,a[0],px,160,{size:16,w:700});K.txt(x,a[1],px,222,{size:12,color:T.mute})})});
+ loop(c,dt=>{t+=dt;const T=K.theme();x.fillStyle=T.bg;x.fillRect(0,0,1000,260);C.forEach((a,i)=>{const px=140+i*240,on=i===sel;x.fillStyle=on?"#d9a35f33":"#ffffff08";x.strokeStyle=on?"#d9a35f":T.grid;x.lineWidth=on?2.5:1;x.beginPath();x.roundRect(px-100,40,200,150,14);x.fill();x.stroke();const a2=t*.4+i;if(window.REAL)REAL.crystal(x,["halite","hematite","pyrite","quartz"][i],px,98,86,i+2);else{x.fillStyle=["#c9d6ff","#ffd1a0","#a0e0c0","#e8b0ff"][i];x.beginPath();for(let k=0;k<6;k++){const aa=a2+k*1.047;x.lineTo(px+Math.cos(aa)*34,100+Math.sin(aa)*28)}x.closePath();x.fill()}K.txt(x,a[0],px,160,{size:16,w:700});K.txt(x,a[1],px,222,{size:12,color:T.mute})})});
  show();
 };
 K.s3("6-14","الیاف پنبه‌نسوز در هوا","الیاف نازک و سبک پنبه‌نسوز در هوا معلق می‌مانند و با دم وارد شش می‌شوند؛ برای همین کار با این کانی باید با رعایت اصول ایمنی انجام شود.",t=>{

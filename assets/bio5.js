@@ -112,7 +112,7 @@ E["8-18"]=h=>{
   // مقیاس سختی
   for(let i=0;i<10;i++){const px=60+i*88;x.fillStyle=i===mi?"#8be26e":T.grid;x.fillRect(px,230,70,70);K.txt(x,K.fa(i+1),px+35,255,{size:22,w:700,color:i===mi?"#111":T.ink});K.txt(x,M[i][0].split(" ")[0],px+35,285,{size:10,color:i===mi?"#111":T.mute})}
   TL.forEach((a,k)=>{const px=60+(a[1]-.5)*88;x.strokeStyle=k===ti?"#f0bb72":"#f0bb7255";x.lineWidth=k===ti?3:1.5;x.beginPath();x.moveTo(px,215);x.lineTo(px,160);x.stroke();K.txt(x,a[0]+" ("+K.fa(a[1])+")",px,148,{size:11,color:k===ti?"#f0bb72":T.mute})});
-  const cx=500,cy=60,r=34+Math.sin(t)*1;x.fillStyle="#cfd8ee";x.beginPath();for(let i=0;i<6;i++){const a=i*1.047+t*.25;x.lineTo(cx+Math.cos(a)*r*1.4,cy+Math.sin(a)*r*.9)}x.closePath();x.fill();K.txt(x,M[mi][0],cx,cy,{size:12,color:"#111"});K.txt(x,"تیرک‌ها: جای ابزارها روی مقیاس سختی",500,325,{size:11,color:T.mute})});
+  const cx=500,cy=60,r=34+Math.sin(t)*1;if(window.REAL){REAL.crystal(x,["talc","gypsum","calcite","fluorite","apatite","feldspar","quartz","topaz","corundum","diamond"][mi],cx,cy+22,120,mi+1);K.txt(x,M[mi][0],cx+110,cy,{size:12,color:T.ink})}else{x.fillStyle="#cfd8ee";x.beginPath();for(let i=0;i<6;i++){const a=i*1.047+t*.25;x.lineTo(cx+Math.cos(a)*r*1.4,cy+Math.sin(a)*r*.9)}x.closePath();x.fill();K.txt(x,M[mi][0],cx,cy,{size:12,color:"#111"})}K.txt(x,"تیرک‌ها: جای ابزارها روی مقیاس سختی",500,325,{size:11,color:T.mute})});
  res();
 };
 K.s3("8-18","بلور مکعبی هالیت","هالیت (نمک خوراکی) شبکهٔ مکعبی دارد و در رخ مکعبی می‌شکند؛ ساختار درونی شکل بیرونی بلور را می‌سازد.",t=>{
