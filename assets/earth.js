@@ -4,7 +4,7 @@ const {E,loop}=TIA,K=KIT,g=id=>document.getElementById(id);
 const KC="#d9a35f";
 const cvs=(vis,W,H)=>{const c=K.canvas(vis,W,H);return[c,c.getContext("2d")]};
 const sl=K.rng,pick=(el,items,cb)=>K.chips(el,items,cb);
-const disc=(x,px,py,r,col,t,tc)=>{x.fillStyle=col;x.beginPath();x.arc(px,py,r,0,7);x.fill();if(t){x.fillStyle=tc||"#fff";x.font=`700 ${Math.round(r*1.2)}px Arial`;x.textAlign="center";x.textBaseline="middle";x.fillText(t,px,py+r*.06)}};
+const disc=(x,px,py,r,col,t,tc)=>{if(window.REAL&&r>=4&&/^#[0-9a-f]{6}$/i.test(col))REAL.sphere(x,px,py,r,col);else{x.fillStyle=col;x.beginPath();x.arc(px,py,r,0,7);x.fill()}if(t){x.fillStyle=tc||"#fff";x.font=`700 ${Math.round(r*1.2)}px Arial`;x.textAlign="center";x.textBaseline="middle";x.fillText(t,px,py+r*.06)}};
 
 /* ۱۰ ـ تشکیل کانی‌ها */
 E["6-10"]=h=>{
@@ -18,14 +18,14 @@ E["6-10"]=h=>{
  let auto=true;
  loop(c,dt=>{t+=dt;const T=K.theme();if(auto){const v=(K.num("mf_a",0)+dt*10)%101;g("mf_a").value=v;g("mf_a_v").textContent=K.fa(Math.round(v))}const a=K.num("mf_a",0)/100;x.fillStyle=T.bg;x.fillRect(0,0,1000,360);
   if(m===0){const r=K.num("mf_r",2);
-   const cx=500,cy=170,w=520,h2=250;x.fillStyle=`rgb(${255-a*100|0},${120-a*40|0},${40+a*30|0})`;x.beginPath();x.roundRect(cx-w/2,cy-h2/2,w,h2,16);x.fill();
+   const cx=500,cy=170,w=520,h2=250;{const gl=x.createRadialGradient(cx,cy,20,cx,cy,w*.6);gl.addColorStop(0,`rgba(255,${150-a*60|0},40,${.5*(1-a*.7)})`);gl.addColorStop(1,"rgba(255,80,20,0)");x.fillStyle=gl;x.fillRect(cx-w*.8,cy-h2,w*1.6,h2*2);const lv=x.createRadialGradient(cx-60,cy-40,10,cx,cy,w*.6);lv.addColorStop(0,`rgb(255,${220-a*120|0},${90-a*40|0})`);lv.addColorStop(.5,`rgb(${240-a*70|0},${110-a*40|0},${30+a*10|0})`);lv.addColorStop(1,`rgb(${150-a*40|0},${40-a*10|0},${20})`);x.fillStyle=lv;x.beginPath();x.roundRect(cx-w/2,cy-h2/2,w,h2,16);x.fill();x.strokeStyle=`rgba(40,20,15,${.25+a*.5})`;x.lineWidth=5;x.stroke();x.save();x.clip();x.strokeStyle=`rgba(30,15,10,${a*.55})`;x.lineWidth=2;for(let i=0;i<14;i++){x.beginPath();let X=cx-w/2+i*40,Y=cy-h2/2;x.moveTo(X,Y);for(let k=0;k<6;k++){X+=Math.sin(i*3+k)*18;Y+=h2/6;x.lineTo(X,Y)}x.stroke()}x.restore()}
    const nu=r>6?24:r>3?10:4; const seeds=[];for(let i=0;i<nu;i++)seeds.push([cx-w/2+((i*.618)%1)*w,cy-h2/2+((i*.382+.1)%1)*h2]);
    pts.forEach((p,i)=>{const px=cx-w/2+p[0]*w,py=cy-h2/2+p[1]*h2;let d=1e9,s=0;seeds.forEach((q,j)=>{const dd=Math.hypot(px-q[0],py-q[1]);if(dd<d){d=dd;s=j}});const ordered=a>.4&&d<(a-.4)/.6*(w/Math.sqrt(nu))*.9;const jx=ordered?0:Math.sin(t*3+i)*5,jy=ordered?0:Math.cos(t*2.7+i)*5;disc(x,px+jx,py+jy,ordered?7:5,ordered?["#e8eeff","#b8e0ff","#ffe1b0","#d8ffd0"][s%4]:"#ffd9a0")});
    K.txt(x,a<.4?"مذاب داغ: ذره‌ها آزادانه حرکت می‌کنند":`بلورها رشد می‌کنند (${K.fa(nu)} هسته): ${nu<8?"درشت‌دانه":"ریزدانه"}`,500,330,{size:15})}
-  else if(m===1){const wl=1-a*.8;x.strokeStyle=T.ink;x.lineWidth=3;x.beginPath();x.moveTo(250,60);x.lineTo(250,260);x.lineTo(550,260);x.lineTo(550,60);x.stroke();x.fillStyle="#4aa3ff55";x.fillRect(252,60+(1-wl)*200,296,200*wl);
-   const ions=Math.round(60);for(let i=0;i<ions;i++){const crys=a>.55&&i<(a-.55)/.45*ions;const px=crys?270+(i%10)*26:260+((i*53+t*10)%280),py=crys?245-Math.floor(i/10)*12:(60+(1-wl)*200+8)+((i*37)%(190*wl))+Math.sin(t+i)*3;if(crys){x.fillStyle="#f2f4ff";x.fillRect(px,py,12,10)}else disc(x,px,py,3,i%2?"#ffd36a":"#6fb0ff")}
+  else if(m===1){const wl=1-a*.8;x.fillStyle="rgba(190,220,255,.08)";x.fillRect(250,60,300,200);x.fillStyle="#4aa3ff66";x.fillRect(252,60+(1-wl)*200,296,200*wl);x.fillStyle="rgba(255,255,255,.35)";x.fillRect(256,64+(1-wl)*200,3,200*wl-8);x.strokeStyle="rgba(210,232,255,.8)";x.lineWidth=4;x.lineJoin="round";x.beginPath();x.moveTo(250,60);x.lineTo(250,260);x.lineTo(550,260);x.lineTo(550,60);x.stroke();x.strokeStyle="rgba(255,255,255,.4)";x.lineWidth=1.5;x.beginPath();x.moveTo(258,70);x.lineTo(258,250);x.stroke();
+   const ions=Math.round(60);for(let i=0;i<ions;i++){const crys=a>.55&&i<(a-.55)/.45*ions;const px=crys?270+(i%10)*26:260+((i*53+t*10)%280),py=crys?245-Math.floor(i/10)*12:(60+(1-wl)*200+8)+((i*37)%(190*wl))+Math.sin(t+i)*3;if(crys){if(window.REAL){REAL.crystal(x,"halite",px+6,py+4,20,i)}else{x.fillStyle="#f2f4ff";x.fillRect(px,py,12,10)}}else disc(x,px,py,3,i%2?"#ffd36a":"#6fb0ff")}
    // مقوای سیاه
-   x.fillStyle="#111";x.fillRect(650,150,260,150);K.txt(x,"مقوای سیاه",780,135,{size:13,color:T.mute});const n2=Math.round(a*30);for(let i=0;i<n2;i++){x.fillStyle="#fff";const s=3+((i*7)%4);x.fillRect(665+((i*47)%230),165+((i*31)%120),s,s)}
+   {const bg=x.createLinearGradient(650,150,910,300);bg.addColorStop(0,"#262a33");bg.addColorStop(1,"#08090c");x.fillStyle=bg;x.fillRect(650,150,260,150);x.strokeStyle="rgba(255,255,255,.2)";x.lineWidth=2;x.strokeRect(650,150,260,150)}K.txt(x,"مقوای سیاه",780,135,{size:13,color:T.mute});const n2=Math.round(a*30);for(let i=0;i<n2;i++){x.fillStyle="#fff";const s=3+((i*7)%4);x.fillRect(665+((i*47)%230),165+((i*31)%120),s,s)}
    K.txt(x,a<.55?"آب تبخیر می‌شود و محلول غلیظ‌تر می‌شود":"محلول فراسیرشده؛ بلورهای هالیت پدیدار می‌شوند",500,330,{size:15})}
   else{const p=a;for(let l=0;l<6;l++){const y=70+l*(48-p*26);for(let i=0;i<9;i++){const px=250+i*55+(l%2)*27;x.strokeStyle="#9aa6bd";x.lineWidth=2;if(i<8){x.beginPath();x.moveTo(px,y);x.lineTo(px+55,y+(i%2?8:-8));x.stroke()}disc(x,px,y,7,"#cfd8ee")}}
    K.txt(x,"لایه‌های کربن با افزایش گرما و فشار فشرده‌تر و منظم‌تر می‌شوند (گرافیت)",500,330,{size:14});x.fillStyle="#ff6b4a";x.fillRect(120,60+(1-p)*180,24,p*180+4);K.txt(x,"فشار",132,50,{size:12,color:T.mute})}

@@ -3,7 +3,7 @@
 const {E,loop}=TIA,K=KIT,g=id=>document.getElementById(id);
 const KC="#f0bb72",QE=1.602e-19;
 const cvs=(vis,W,H)=>{const c=K.canvas(vis,W,H),x=c.getContext("2d");return[c,x]};
-const disc=(x,px,py,r,col,t,tc)=>{x.fillStyle=col;x.beginPath();x.arc(px,py,r,0,7);x.fill();if(t){x.fillStyle=tc||"#fff";x.font=`700 ${Math.round(r*1.35)}px Arial`;x.textAlign="center";x.textBaseline="middle";x.fillText(t,px,py+r*.08)}};
+const disc=(x,px,py,r,col,t,tc)=>{if(window.REAL&&r>=4&&/^#[0-9a-f]{6}$/i.test(col))REAL.sphere(x,px,py,r,col);else{x.fillStyle=col;x.beginPath();x.arc(px,py,r,0,7);x.fill()}if(t){x.fillStyle=tc||"#fff";x.font=`700 ${Math.round(r*1.35)}px Arial`;x.textAlign="center";x.textBaseline="middle";x.fillText(t,px,py+r*.08)}};
 const EL=[["",""],["H","هیدروژن",1],["He","هلیم",4],["Li","لیتیم",7],["Be","برلیم",9],["B","بور",11],["C","کربن",12],["N","نیتروژن",14],["O","اکسیژن",16],["F","فلوئور",19],["Ne","نئون",20]];
 
 /* ۱۰ ـ بار الکتریکی و ساختار اتم */
@@ -52,13 +52,15 @@ E["2-11"]=h=>{
  let mode=0;
  const TXT=[["مالش","دو جسم خنثی به هم مالیده می‌شوند. الکترون‌ها از جسمی که آن‌ها را سست‌تر نگه می‌دارد (مثلاً شیشه) به دیگری (مثلاً ابریشم) می‌روند. جسم اول مثبت و دوم منفی می‌شود و اندازهٔ بارها برابر است."],["تماس","جسم باردار به جسم خنثی می‌چسبد و بار میان آن‌ها تقسیم می‌شود. دو جسم هم‌اندازه بعد از جدا شدن بار هم‌نام و برابر دارند."],["القا","جسم باردار فقط نزدیک می‌شود و به آن نمی‌خورد. بارها در جسم خنثی جابه‌جا می‌شوند. با اتصال زمین و بعد قطع آن، جسم با بار ناهم‌نام میله باردار می‌ماند."]];
  const sym=(px,py,s,col)=>K.txt(x,s,px,py,{size:20,w:700,color:col});
- const sphere=(px,py,r,fill)=>{const gr=x.createRadialGradient(px-r*.3,py-r*.3,r*.1,px,py,r);gr.addColorStop(0,"#e9eefc");gr.addColorStop(1,fill);x.fillStyle=gr;x.beginPath();x.arc(px,py,r,0,7);x.fill()};
+ const glassBar=(x0,y0,w,h,fill)=>{x.save();const gr=x.createLinearGradient(0,y0,0,y0+h);gr.addColorStop(0,"rgba(235,248,255,.92)");gr.addColorStop(.25,fill||"rgba(156,198,228,.75)");gr.addColorStop(.8,"rgba(96,150,196,.7)");gr.addColorStop(1,"rgba(60,100,150,.8)");x.fillStyle=gr;x.beginPath();x.roundRect(x0,y0,w,h,h/2);x.fill();x.strokeStyle="rgba(255,255,255,.55)";x.lineWidth=1.5;x.stroke();x.fillStyle="rgba(255,255,255,.55)";x.beginPath();x.roundRect(x0+h*.4,y0+h*.12,w-h*.8,h*.14,4);x.fill();x.restore()};
+ const clothBar=(x0,y0,w,h)=>{x.save();const gr=x.createLinearGradient(x0,0,x0+w,0);gr.addColorStop(0,"#b6709f");gr.addColorStop(.5,"#e6b3d4");gr.addColorStop(1,"#b6709f");x.fillStyle=gr;x.beginPath();x.moveTo(x0,y0+8);for(let i=0;i<=20;i++){x.lineTo(x0+w*i/20,y0+Math.sin(i*1.3)*5+(i%2?3:0))}x.lineTo(x0+w,y0+h-6);for(let i=20;i>=0;i--){x.lineTo(x0+w*i/20,y0+h+Math.sin(i*1.1+1)*5)}x.closePath();x.fill();x.strokeStyle="rgba(120,50,100,.35)";x.lineWidth=1.2;for(let i=1;i<9;i++){x.beginPath();x.moveTo(x0+w*i/9,y0+4);x.quadraticCurveTo(x0+w*i/9+10,y0+h/2,x0+w*i/9-4,y0+h);x.stroke()}x.restore()};
+ const sphere=(px,py,r,fill)=>{if(window.REAL){REAL.sphere(x,px,py,r,fill);x.save();x.fillStyle="rgba(255,255,255,.35)";x.beginPath();x.ellipse(px-r*.35,py-r*.4,r*.22,r*.12,-.6,0,7);x.fill();x.restore()}else{const gr=x.createRadialGradient(px-r*.3,py-r*.3,r*.1,px,py,r);gr.addColorStop(0,"#e9eefc");gr.addColorStop(1,fill);x.fillStyle=gr;x.beginPath();x.arc(px,py,r,0,7);x.fill()}};
  const NEG="#4d8dff",POS="#ff5d73";
  const draw=()=>{const T=K.theme(),p=K.num("cm_p",0)/100;x.fillStyle=T.bg;x.fillRect(0,0,1000,420);let note="";
   if(mode===0){
    const n=Math.min(4,Math.floor(p*4+.0001)),fl=p*4-n,rod=6-n,silk=6+n;
-   x.fillStyle="#9cc6e4";x.fillRect(230,150,200,60);K.txt(x,"میلهٔ شیشه‌ای",330,125,{size:14,color:T.mute});
-   x.fillStyle="#d9a0c8";x.fillRect(570,150,200,60);K.txt(x,"پارچهٔ ابریشمی",670,125,{size:14,color:T.mute});
+   glassBar(230,150,200,60);K.txt(x,"میلهٔ شیشه‌ای",330,125,{size:14,color:T.mute});
+   clothBar(570,150,200,60);K.txt(x,"پارچهٔ ابریشمی",670,125,{size:14,color:T.mute});
    for(let i=0;i<6;i++){sym(255+i*32,172,"+",POS);sym(595+i*32,172,"+",POS)}
    for(let i=0;i<rod;i++)sym(255+i*32,196,"−",NEG);
    for(let i=0;i<silk;i++)sym(595+(i%6)*32,196+Math.floor(i/6)*26,"−",NEG);
@@ -74,7 +76,7 @@ E["2-11"]=h=>{
    note="کرهٔ A در ابتدا ۸ الکترون اضافه دارد و B خنثی است. کره‌های یکسان بار را مساوی تقسیم می‌کنند؛ جمع کل بار تغییر نمی‌کند (پایستگی بار).";
   }else{
    const st=p<.2?0:p<.5?1:p<.75?2:3,rx=p<.2?120+p/.2*160:p<.75?280:280-(p-.75)/.25*160,nL=[2,1,1,2][st],nR=[2,3,2,1][st],net=[0,0,1,1][st];
-   x.fillStyle="#9cc6e4";x.fillRect(rx-110,175,170,50);for(let i=0;i<4;i++)sym(rx-90+i*38,200,"−",NEG);K.txt(x,"میلهٔ باردار منفی",rx-25,150,{size:13,color:T.mute});
+   glassBar(rx-110,175,170,50);for(let i=0;i<4;i++)sym(rx-90+i*38,200,"−",NEG);K.txt(x,"میلهٔ باردار منفی",rx-25,150,{size:13,color:T.mute});
    sphere(600,200,95,"#8aa0c8");
    for(let i=0;i<4;i++)sym(550+(i%2)*55,170+Math.floor(i/2)*45,"+",POS);
    for(let i=0;i<nL;i++)sym(540,185+i*35,"−",NEG);for(let i=0;i<nR;i++)sym(665,160+i*35,"−",NEG);
