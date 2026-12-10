@@ -4,7 +4,7 @@ const {E,loop}=TIA,K=KIT,g=id=>document.getElementById(id);
 const KC="#8be26e";
 const cvs=(vis,W,H)=>{const c=K.canvas(vis,W,H);return[c,c.getContext("2d")]};
 const fgc=(vis,H)=>{const w=document.createElement("div");w.className="canvaswrap";w.innerHTML="<canvas width='1000' height='"+(H||340)+"'></canvas>";vis.appendChild(w);return new TC.Figure(w.firstChild,{panels:[]})};
-const disc=(x,px,py,r,col,t,tc)=>{x.fillStyle=col;x.beginPath();x.arc(px,py,r,0,7);x.fill();if(t){x.fillStyle=tc||"#fff";x.font=`700 ${Math.round(r*1.2)}px Arial`;x.textAlign="center";x.textBaseline="middle";x.fillText(t,px,py+r*.06)}};
+const disc=(x,px,py,r,col,t,tc)=>{if(window.REAL&&r>=4&&/^#[0-9a-f]{6}$/i.test(col))REAL.sphere(x,px,py,r,col);else{x.fillStyle=col;x.beginPath();x.arc(px,py,r,0,7);x.fill()}if(t){x.fillStyle=tc||"#fff";x.font=`700 ${Math.round(r*1.2)}px Arial`;x.textAlign="center";x.textBaseline="middle";x.fillText(t,px,py+r*.06)}};
 const sl=K.rng,pick=(el,items,cb)=>K.chips(el,items,cb);
 
 /* ۱۴ ـ دستگاه هورمونی */
