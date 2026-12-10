@@ -88,6 +88,19 @@ const path = require("node:path");
     const attempts = await page.locator("#attempts").textContent();
     if (!attempts || !attempts.trim()) throw new Error("Quiz attempt count was not saved.");
 
+    // every module opens without a script error (catches id collisions between shared panels and module code)
+    const modErrors = []; let cur = "";
+    page.on("pageerror", e => { if (!/Transition was skipped|document is sandboxed/.test(e.message)) modErrors.push(cur + ": " + e.message + " @ " + String(e.stack).split("\n").slice(1, 3).join(" ; ")); });
+    await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
+    const counts = await page.evaluate(() => labs.map(l => l.mods.length));
+    for (let li = 0; li < counts.length; li++) {
+      for (let mi = 0; mi < counts[li]; mi++) {
+        cur = li + "-" + mi; await page.evaluate(([a, b]) => openModule(a, b), [li, mi]);
+        await page.waitForTimeout(120);
+      }
+    }
+    if (modErrors.length) throw new Error("Module errors: " + modErrors.slice(0, 3).join(" | "));
+
     console.log("PASS: home renders, invalid stored JSON is tolerated, and labs/favorites/history/dashboard navigation and the learning quiz work.");
   } finally {
     if (browser) await browser.close();

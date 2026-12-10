@@ -70,7 +70,7 @@ def details():
 DET = details()
 FOOT_OLD = '<a href="biology/">زیست\u200cشناسی</a></div><div><h2>منابع</h2>'
 FOOT_NEW = '<a href="biology/">زیست\u200cشناسی</a><a href="chemistry/">شیمی</a></div><div><h2>منابع</h2>'
-SCRIPTS = ["kit.js?v=4", "newmods.js?v=2", "chem.js?v=3", "phys2.js?v=4", "bio5.js?v=3", "earth.js?v=2", "learn.js?v=1", "a11y.js?v=1", "pwa.js?v=1"]
+SCRIPTS = ["kit.js?v=4", "newmods.js?v=2", "chem.js?v=4", "phys2.js?v=4", "bio5.js?v=3", "earth.js?v=2", "learn.js?v=4", "a11y.js?v=1", "pwa.js?v=1"]
 
 def patch_common(t):
     t = re.sub(r"const labs=\[.*?\n\];", lambda _: new_block, t, count=1, flags=re.S)
@@ -83,6 +83,10 @@ def patch_common(t):
     tags = "".join('<script src="assets/%s"%s></script>\n' % (sn, mm.group(1) or "") for sn in SCRIPTS)
     t = t[:mm.start()] + tags + t[mm.start():]
     t = re.sub(r'(آزمایشگاه‌ها <span class="count">)[۰-۹]+(</span>)', lambda m: m.group(1) + str(len(labs)).translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")) + m.group(2), t)
+    NAV = '<a class="nav" href="ai-chat/" style="text-decoration:none"><i aria-hidden="true">✳</i> هوش مصنوعی تیا</a>'
+    t = t.replace('<i aria-hidden="true">✳</i> فضای هوش مصنوعی</a>', '<i aria-hidden="true">✳</i> هوش مصنوعی تیا</a>')
+    if 'href="ai-chat/"' not in t:
+        t = t.replace('<button class="nav" data-view="dashboard">', NAV + '\n <button class="nav" data-view="dashboard">', 1)
     return t
 
 # ---- 3) apply to all existing pages

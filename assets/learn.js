@@ -110,30 +110,29 @@ function toolBar(li,mi){
 const NEW=[[9,null,"آزمایشگاه شیمی","۱۳ بخش تازه: اسید و باز، سرعت واکنش، مدل اتم و ..."],[2,19,"میدان الکتریکی","بار بگذار و خط‌های میدان را ببین"],[2,18,"بانک سؤال الکتریسیته","با تخته برای حل مسئله"],[6,10,"تشکیل کانی‌ها","شش بخش سنگ و کانی در آزمایشگاه زمین"],[8,15,"تنظیم قند خون","بازخورد منفی و نمودار زنده"]];
 const TOPICS=[["الکتریسیتهٔ ساکن",2,13],["مدار و قانون اهم",2,14],["اسید، باز و pH",9,2],["مدل‌های اتمی",9,8],["دستگاه عصبی",8,0],["هورمون‌ها",8,14],["سنگ و کانی",6,10],["چرخهٔ سنگ",6,13]];
 const nm=(li,mi)=>L()[li].mods[mi];
-const lbl=(li,mi)=>L()[li].name+" · "+nm(li,mi);
 function suggest(){
  const pool=[];L().forEach((l,i)=>l.mods.forEach((_,m)=>{if(!done(key(i,m)))pool.push([i,m,seen(key(i,m))?1:0])}));
  if(!pool.length)return[];const day=Math.floor(Date.now()/864e5),fresh=pool.filter(x=>!x[2]),src=fresh.length?fresh:pool,out=[];
  for(let j=0;j<3&&j<src.length;j++){const x=src[(day*7+j*53)%src.length];if(!out.includes(x))out.push(x)}return out}
 function buildHome(){
- const rc=$("#recent")||$("#hs");if(!rc)return;const old=rc.closest(".panel");
- if(old&&!old.classList.contains("hbox")){old.classList.add("hbox");old.id="hSuggest";old.innerHTML='<h3>پیشنهاد امروز</h3><div id="hs"></div>'}
- const low=old&&old.closest(".lower");if(!low||$("#hProg"))return;
- const r2=document.createElement("div");r2.className="lower";r2.innerHTML=`<div class="panel hbox" id="hProg"></div><div class="panel hbox" id="hNew"><h3>تازه‌ها</h3><div id="hn"></div></div>`;
+ const rc=$("#recent")||$("#tlSug");if(!rc)return;const old=rc.closest(".panel");
+ if(old&&!old.classList.contains("hbox")){old.classList.add("hbox");old.id="tlSugP";old.innerHTML='<h3>پیشنهاد امروز</h3><div id="tlSug"></div>'}
+ const low=old&&old.closest(".lower");if(!low||$("#tlProg"))return;
+ const r2=document.createElement("div");r2.className="lower";r2.innerHTML=`<div class="panel hbox" id="tlProg"></div><div class="panel hbox" id="tlNewP"><h3>تازه‌ها</h3><div id="tlNew"></div></div>`;
  low.after(r2);
- const r3=document.createElement("div");r3.className="lower one";r3.innerHTML=`<div class="panel hbox"><h3>سرفصل‌های درسی</h3><p class="mut" style="margin:0 0 8px">میان‌بُر به بخش‌هایی که با سرفصل‌های درس‌های علوم و آزمایشگاه همخوان‌اند.</p><div class="row" id="ht"></div></div>`;
+ const r3=document.createElement("div");r3.className="lower one";r3.innerHTML=`<div class="panel hbox"><h3>سرفصل‌های درسی</h3><p class="mut" style="margin:0 0 8px">میان‌بُر به بخش‌هایی که با سرفصل‌های درس‌های علوم و آزمایشگاه همخوان‌اند.</p><div class="row" id="tlTop"></div></div>`;
  r2.after(r3);
- $("#hn").innerHTML=NEW.map((n,j)=>`<button class="pick" data-n="${j}"><span><b>${n[2]}</b><small>${n[3]}</small></span><em>←</em></button>`).join("");
- $("#hn").onclick=e=>{const b=e.target.closest("[data-n]");if(!b)return;const n=NEW[+b.dataset.n];n[1]===null?openLab(n[0]):openModule(n[0],n[1])};
- $("#ht").innerHTML=TOPICS.map((t,j)=>`<button class="chip" data-t="${j}">${t[0]}</button>`).join("");
- $("#ht").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;const t=TOPICS[+b.dataset.t];openModule(t[1],t[2])};
- $("#hProg").onclick=e=>{
+ $("#tlNew").innerHTML=NEW.map((n,j)=>`<button class="pick" data-n="${j}"><span><b>${n[2]}</b><small>${n[3]}</small></span><em>←</em></button>`).join("");
+ $("#tlNew").onclick=e=>{const b=e.target.closest("[data-n]");if(!b)return;const n=NEW[+b.dataset.n];n[1]===null?openLab(n[0]):openModule(n[0],n[1])};
+ $("#tlTop").innerHTML=TOPICS.map((t,j)=>`<button class="chip" data-t="${j}">${t[0]}</button>`).join("");
+ $("#tlTop").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;const t=TOPICS[+b.dataset.t];openModule(t[1],t[2])};
+ $("#tlProg").onclick=e=>{
   const g=e.target.closest("[data-goal]");if(g){D.goal=+g.dataset.goal;save();refresh();return}
   const c=e.target.closest("[data-go]");if(c){const[a,b]=c.dataset.go.split("-");openModule(+a,+b)}};
- $("#hs").onclick=e=>{const c=e.target.closest("[data-go]");if(c){const[a,b]=c.dataset.go.split("-");openModule(+a,+b)}};
+ $("#tlSug").onclick=e=>{const c=e.target.closest("[data-go]");if(c){const[a,b]=c.dataset.go.split("-");openModule(+a,+b)}};
 }
 function refreshHome(){
- buildHome();const hs=$("#hs"),hp=$("#hProg");if(!hs||!hp)return;week();
+ buildHome();const hs=$("#tlSug"),hp=$("#tlProg");if(!hs||!hp)return;week();
  const s=suggest(),A=all();
  const rec=Object.entries(D.p).filter(([k,v])=>v.l&&!v.d).sort((a,b)=>b[1].l-a[1].l).slice(0,3);
  let h="";
