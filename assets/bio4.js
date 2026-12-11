@@ -6,7 +6,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 E["8-11"]=h=>{
  const L=B.layout(h,"#e8dcc0");
  L.vis.innerHTML='<div class="btabs" id="t11"></div><div id="v11"></div>';const v=g("v11");
- const BN="#efe4c8";
+ const BN="url(#bg2)";
  const skel=()=>{
   const b=(id,d,x="")=>`<g class="hs" data-id="${id}" fill="${BN}" stroke="#8d7a55" stroke-width="1.5" ${x}>${d}</g>`;
   v.innerHTML=`<svg class="bsvg" id="ssv" viewBox="0 0 400 700"><defs><linearGradient id="bg2" x1="0" x2="1"><stop offset="0" stop-color="#d9caa4"/><stop offset=".5" stop-color="#f6edd3"/><stop offset="1" stop-color="#d9caa4"/></linearGradient></defs><g fill="url(#bg2)">
