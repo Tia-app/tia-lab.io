@@ -1,5 +1,5 @@
 /* آزمایشگاه تیا: اجرای آفلاین. این فایل را tools/build_sw.py می‌سازد؛ دستی ویرایشش نکن. */
-const CACHE="tia-edd06fd112",PRE=["./", "index.html", "ai-chat/", "assets/vendor/Vazirmatn-variable.woff2", "assets/vendor/vazirmatn.css?v=1", "manifest.webmanifest", "favicon-32.png", "assets/apple-touch-icon.png", "assets/fx.css", "assets/space-theme.css?v=4", "assets/motion.css?v=3", "assets/logo-84.png", "assets/app.min.js?v=c85d8a46", "assets/tia-ai-widget.js?v=4", "assets/vendor/three.min.js"];
+const CACHE="tia-edd06fd113",PRE=["./", "index.html", "ai-chat/", "assets/vendor/Vazirmatn-variable.woff2", "assets/vendor/vazirmatn.css?v=1", "manifest.webmanifest", "favicon-32.png", "assets/apple-touch-icon.png", "assets/fx.css", "assets/space-theme.css?v=4", "assets/motion.css?v=3", "assets/logo-84.png", "assets/app.min.js?v=c85d8a46", "assets/tia-ai-widget.js?v=4", "assets/vendor/three.min.js"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(PRE.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("tia-")&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
