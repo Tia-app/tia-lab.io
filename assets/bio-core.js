@@ -63,7 +63,7 @@ BIO.svgHS=(svg,cb)=>{ // کلیک روی بخش‌های دارای data-id
 
 /* صحنهٔ سه‌بعدی واقعی با three.js: چرخش، زوم، لمس، انتخاب بخش‌ها */
 BIO.three=(vis,o={})=>{
- const T=window.THREE,wrap=document.createElement("div");wrap.className="b3";wrap.style.height=(o.h||480)+"px";vis.appendChild(wrap);
+ if(!window.THREE&&window.TIA_need3d)window.TIA_need3d();const T=window.THREE,wrap=document.createElement("div");wrap.className="b3";wrap.style.height=(o.h||480)+"px";vis.appendChild(wrap);
  let R;if(!T){wrap.innerHTML='<div class="b3off">نمایش سه‌بعدی به کتابخانهٔ three.js نیاز دارد که بارگیری نشد. اتصال اینترنت را بررسی کن و صفحه را دوباره باز کن.</div>';return null}
  try{R=new T.WebGLRenderer({antialias:true,alpha:true})}catch(e){wrap.innerHTML='<div class="b3off">مرورگر شما از WebGL پشتیبانی نمی‌کند یا غیرفعال است.</div>';return null}
  R.setPixelRatio(Math.min(2,devicePixelRatio||1));wrap.appendChild(R.domElement);

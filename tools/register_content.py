@@ -5,6 +5,9 @@ Updates: labs array (index.html + all pages), routes.js, footer/lab-index lists,
 sitemap.xml, per-module HTML pages, lab index pages, and assets/newmods.js (ABOUT/ABOUT2 text).
 Idempotent: modules that are already registered are skipped. Run from anywhere.
 """
+import subprocess as _sp, sys as _sys, os as _os
+_B=_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),"bundle.py")
+_sp.run([_sys.executable,_B,"--expand"],check=True)  # برچسب‌های جدا برای ویرایش
 import html, json, os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -70,7 +73,7 @@ def details():
 DET = details()
 FOOT_OLD = '<a href="biology/">زیست\u200cشناسی</a></div><div><h2>منابع</h2>'
 FOOT_NEW = '<a href="biology/">زیست\u200cشناسی</a><a href="chemistry/">شیمی</a></div><div><h2>منابع</h2>'
-SCRIPTS = ["kit.js?v=4", "real.js?v=3","newmods.js?v=2", "chem.js?v=7", "phys2.js?v=7", "bio5.js?v=5", "earth.js?v=4", "learn.js?v=4", "a11y.js?v=1", "pwa.js?v=1"]
+SCRIPTS = ["kit.js?v=4", "real.js?v=3","newmods.js?v=2", "chem.js?v=7", "phys2.js?v=7", "bio5.js?v=5", "earth.js?v=4", "learn.js?v=4", "a11y.js?v=1", "pwa.js?v=2"]
 
 def patch_common(t):
     t = re.sub(r"const labs=\[.*?\n\];", lambda _: new_block, t, count=1, flags=re.S)
@@ -176,3 +179,4 @@ about = {k: [v[0], v[1], []] for k, v in meta.items()}
 about2 = {k: v[1] for k, v in meta.items()}
 wr("assets/newmods.js", "/* تولیدشده با tools/register_content.py از tools/new_modules.json */\n(()=>{const A=window.ABOUT=window.ABOUT||{},B=window.ABOUT2=window.ABOUT2||{};Object.assign(A,%s);Object.assign(B,%s)})();\n" % (json.dumps(about, ensure_ascii=False), json.dumps(about2, ensure_ascii=False)))
 print("labs:", len(labs), "modules:", sum(len(l["mods"]) for l in labs), "new pages:", len(newpages))
+_sp.run([_sys.executable,_B],check=True)  # یک‌پارچه‌سازی دوباره

@@ -1,10 +1,13 @@
 /* آزمایشگاه تیا: اجرای آفلاین. این فایل را tools/build_sw.py می‌سازد؛ دستی ویرایشش نکن. */
-const CACHE="tia-c6982d5975",PRE=["./", "index.html", "ai-chat/", "assets/vendor/Vazirmatn-variable.woff2", "assets/vendor/vazirmatn.css?v=1", "manifest.webmanifest", "favicon-32.png", "assets/apple-touch-icon.png", "assets/fx.css", "assets/space-theme.css?v=4", "assets/motion.css?v=3", "assets/icon-192.png", "assets/routes.js?v=10", "assets/mathcore.js?v=12", "assets/charts.js?v=3", "assets/plotter.js?v=1", "assets/engines.js?v=16", "assets/engines2.js?v=13", "assets/engines3.js?v=12", "assets/engines4.js?v=12", "assets/engines5.js?v=10", "assets/engines7.js?v=13", "assets/engines8.js?v=12", "assets/engines9.js?v=12", "assets/engines10.js?v=13", "assets/people.js?v=12", "assets/about.js?v=10", "assets/scene3d.js?v=11", "assets/scene3d2.js?v=10", "assets/vendor-loader.js?v=1", "assets/scene3d3.js?v=11", "assets/bio-core.js?v=11", "assets/bio1.js?v=10", "assets/bio2.js?v=13", "assets/bio3.js?v=10", "assets/bio4.js?v=12", "assets/kit.js?v=4", "assets/real.js?v=3", "assets/newmods.js?v=2", "assets/chem.js?v=7", "assets/phys2.js?v=7", "assets/bio5.js?v=5", "assets/earth.js?v=4", "assets/learn.js?v=4", "assets/a11y.js?v=1", "assets/pwa.js?v=1", "assets/engines6.js?v=10", "assets/fx.js?v=16", "assets/motion.js?v=1", "assets/tia-ai-widget.js?v=4"];
-self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(PRE.map(u=>c.add(new Request(u,{cache:"reload"})).catch(()=>{})))).then(()=>self.skipWaiting()))});
+const CACHE="tia-e4c7e47dcf",PRE=["./", "index.html", "ai-chat/", "assets/vendor/Vazirmatn-variable.woff2", "assets/vendor/vazirmatn.css?v=1", "manifest.webmanifest", "favicon-32.png", "assets/apple-touch-icon.png", "assets/fx.css", "assets/space-theme.css?v=4", "assets/motion.css?v=3", "assets/icon-192.png", "assets/app.min.js?v=d436dc6b", "assets/tia-ai-widget.js?v=4", "assets/vendor/three.min.js"];
+self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(PRE.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("tia-")&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
  const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);if(u.origin!==location.origin)return;
- e.respondWith(fetch(r).then(res=>{if(res&&res.ok){const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp)).catch(()=>{})}return res}).catch(async()=>{
-  const c=await caches.open(CACHE);let m=await c.match(r,{ignoreSearch:true});
-  if(!m&&r.mode==="navigate")m=await c.match(new URL("index.html",self.registration.scope).href)||await c.match(self.registration.scope);
-  return m||new Response("بدون اینترنت",{status:503,headers:{"Content-Type":"text/plain; charset=utf-8"}})}))});
+ const nav=r.mode==="navigate"||(r.headers.get("accept")||"").includes("text/html");
+ const net=()=>fetch(r).then(res=>{if(res&&res.ok){const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp)).catch(()=>{})}return res});
+ const off=async()=>{const c=await caches.open(CACHE);let m=await c.match(r,{ignoreSearch:true});
+  if(!m&&nav)m=await c.match(new URL("index.html",self.registration.scope).href)||await c.match(self.registration.scope);
+  return m||new Response("بدون اینترنت",{status:503,headers:{"Content-Type":"text/plain; charset=utf-8"}})};
+ if(nav){e.respondWith(net().catch(off));return}
+ e.respondWith(caches.open(CACHE).then(async c=>{const m=await c.match(r);if(m){net().catch(()=>{});return m}return net().catch(off)}))});
