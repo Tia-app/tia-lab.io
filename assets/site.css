@@ -103,7 +103,8 @@ body.light .about h3,body.space-theme.light .d3 h3,body.space-theme.light .about
  main .view,main{padding-bottom:84px}
 }
 @media(max-width:800px){
- .side{backdrop-filter:none!important;background:#080d18!important;border-left:1px solid #263249;overflow-y:auto}
+ body:has(.side.open) .shell{z-index:auto}
+ .side{backdrop-filter:none!important;background:#080d18!important;border-left:1px solid #263249;overflow-y:auto;padding-bottom:84px}
  body.light .side,body.space-theme.light .side{background:#f7f9fd!important;border-left-color:#d7deeb}
 }
 body.light .square,body.space-theme.light .square{background:#fff;border-color:#d7deeb;color:#18233b}
