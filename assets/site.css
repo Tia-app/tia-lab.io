@@ -102,6 +102,10 @@ body.light .about h3,body.space-theme.light .d3 h3,body.space-theme.light .about
  #toolContent .d3tb button,.tbar button{min-height:34px;padding:6px 10px}
  main .view,main{padding-bottom:84px}
 }
+@media(max-width:800px){
+ .side{backdrop-filter:none!important;background:#080d18!important;border-left:1px solid #263249;overflow-y:auto}
+ body.light .side,body.space-theme.light .side{background:#f7f9fd!important;border-left-color:#d7deeb}
+}
 body.light .square,body.space-theme.light .square{background:#fff;border-color:#d7deeb;color:#18233b}
 body.light .search,body.space-theme.light .search{background:#fff;border-color:#d7deeb;color:#18233b}
 @media(max-width:500px){
