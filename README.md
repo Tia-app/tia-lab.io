@@ -37,7 +37,7 @@ python3 tools/build_sw.py            # ساخت دوبارهٔ sw.js (اجرای
 
 ## روند ساخت اسکریپت‌ها
 
-صفحه‌ها یک فایل یک‌پارچهٔ `assets/app.min.js` را بارگیری می‌کنند (ساختهٔ `tools/bundle.py`). منبع حقیقی همان فایل‌های `assets/*.js` است. بعد از هر تغییر:
+صفحه‌ها دو فایل را بارگیری می‌کنند (ساختهٔ `tools/bundle.py`): `assets/app.min.js` (هستهٔ سبک، بلافاصله) و `assets/app.rest.min.js` (آزمایشگاه‌ها و سه‌بعدی‌ها، بعد از نمایش صفحه؛ فهرست هسته در `CORE` داخل bundle.py است). منبع حقیقی همان فایل‌های `assets/*.js` است. بعد از هر تغییر:
 
 1. `python3 tools/bundle.py --expand` (برچسب‌های جدا را برمی‌گرداند؛ `register_content.py` خودش این را انجام می‌دهد)
 2. در صورت نیاز `python3 scripts/bump_version.py نام.js`

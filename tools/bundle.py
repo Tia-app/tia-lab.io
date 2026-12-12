@@ -8,6 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ORDER = os.path.join(ROOT, "tools", "bundle_order.json")
 ESB = "/opt/npm-tools/node_modules/.bin/esbuild"
 KEEP = {"tia-ai-widget.js"}
+CORE = {"routes.js", "mathcore.js", "engines.js", "learn.js", "a11y.js", "pwa.js", "fx.js", "motion.js", "lazyload.js"}
 TAG = re.compile(r'<script src="assets/([\w.\-]+\.js)(\?v=\d+)?"( defer)?></script>\n?')
 BUN = re.compile(r'<script src="assets/app\.min\.js(\?v=[\w]+)?"( defer)?></script>\n?')
 DYN = re.compile(r'\(\(\)=>\{const current=document\.currentScript;if\(!current\)return;const script=document\.createElement\("script"\);script\.src=new URL\("([\w.\-]+)\?v=\d+",current\.src\)\.href;script\.async=false;document\.head\.appendChild\(script\)\}\)\(\);')
@@ -54,9 +55,13 @@ def bundle():
         if ref is None: ref = lst
         elif lst != ref: sys.exit("فهرست اسکریپت‌ها در صفحهٔ %s فرق دارد" % p)
     names = [u.split("?")[0] for u in ref]
-    code = ";\n".join(mini(os.path.join(ROOT, "assets", n), n) for n in names)
-    h = hashlib.sha256(code.encode()).hexdigest()[:8]
-    open(os.path.join(ROOT, "assets", "app.min.js"), "w", encoding="utf8").write(code + "\n")
+    cn = [n for n in names if n in CORE]; rn = [n for n in names if n not in CORE]
+    rest = "window.__restReady=true;\n" + ";\n".join(mini(os.path.join(ROOT, "assets", n), n) for n in rn)
+    hr = hashlib.sha256(rest.encode()).hexdigest()[:8]
+    open(os.path.join(ROOT, "assets", "app.rest.min.js"), "w", encoding="utf8").write(rest + "\n")
+    core = 'window.TIA_REST="app.rest.min.js?v=%s";\n' % hr + ";\n".join(mini(os.path.join(ROOT, "assets", n), n) for n in cn)
+    h = hashlib.sha256(core.encode()).hexdigest()[:8]
+    open(os.path.join(ROOT, "assets", "app.min.js"), "w", encoding="utf8").write(core + "\n")
     json.dump(ref, open(ORDER, "w"), ensure_ascii=False, indent=0)
     for p, t in pg:
         first = [True]
@@ -65,7 +70,7 @@ def bundle():
             if first[0]: first[0] = False; return '<script src="assets/app.min.js?v=%s"%s></script>\n' % (h, m.group(3) or "")
             return ""
         open(p, "w", encoding="utf8").write(TAG.sub(sub, t))
-    print("bundle: %d scripts -> app.min.js %.0f KB, v=%s, %d pages" % (len(names), len(code) / 1024, h, len(pg)))
+    print("bundle: core %d files %.0f KB (v=%s) + rest %d files %.0f KB (v=%s), %d pages" % (len(cn), len(core.encode()) / 1024, h, len(rn), len(rest.encode()) / 1024, hr, len(pg)))
 
 if __name__ == "__main__":
     expand() if "--expand" in sys.argv else bundle()
