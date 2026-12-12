@@ -35,5 +35,6 @@
 "pwa.js?v=2",
 "engines6.js?v=10",
 "fx.js?v=16",
-"motion.js?v=1"
+"motion.js?v=1",
+"lazyload.js?v=1"
 ]
