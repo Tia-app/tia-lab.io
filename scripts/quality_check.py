@@ -4,6 +4,8 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit, unquote
 from datetime import date
 import xml.etree.ElementTree as ET
+import json
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -119,6 +121,31 @@ def main():
                     errors.append("sitemap.xml: stale page routes: " + ", ".join(stale[:20]))
         except (ET.ParseError, OSError) as exc:
             errors.append(f"sitemap.xml: cannot parse sitemap: {exc}")
+
+    # منبع یگانهٔ داده: labs در assets/core.js باید با assets/routes.js یکی باشد.
+    core_js = ROOT / "assets" / "core.js"
+    routes_js = ROOT / "assets" / "routes.js"
+    if core_js.is_file() and routes_js.is_file():
+        routes_text = routes_js.read_text(encoding="utf-8")
+        core_text = core_js.read_text(encoding="utf-8")
+        try:
+            lab_keys = json.loads(re.search(r"l:(\[.*?\]),m:", routes_text, re.S).group(1))
+            slugs = json.loads(re.search(r",m:(\[\[.*?\]\]),root:", routes_text, re.S).group(1))
+            block = re.search(r"const labs=\[(.*?)\n\];", core_text, re.S)
+            if block is None:
+                errors.append("assets/core.js: const labs=[...] block not found")
+            else:
+                entries = re.findall(r"\{name:.*?mods:\[.*?\]\}", block.group(1), re.S)
+                if len(entries) != len(lab_keys) or len(entries) != len(slugs):
+                    errors.append("assets/core.js: %d labs but routes.js has %d names / %d module lists"
+                                  % (len(entries), len(lab_keys), len(slugs)))
+                for i, (entry, slug_list) in enumerate(zip(entries, slugs)):
+                    mods = re.findall(r'"([^"]+)"', re.search(r"mods:\[(.*?)\]\}$", entry, re.S).group(1))
+                    if len(mods) != len(slug_list):
+                        errors.append("assets/core.js: lab %d (%s) has %d module names but routes.js has %d slugs"
+                                      % (i, lab_keys[i] if i < len(lab_keys) else "?", len(mods), len(slug_list)))
+        except (AttributeError, ValueError, json.JSONDecodeError) as exc:
+            errors.append(f"cannot read the lab registry: {exc}")
 
     if errors:
         print(f"FAILED: {len(errors)} issue(s) across {len(pages)} HTML page(s).")

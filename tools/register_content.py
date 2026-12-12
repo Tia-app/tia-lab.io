@@ -19,7 +19,9 @@ def wr(p, t):
     open(os.path.join(ROOT, p), "w", encoding="utf8").write(t)
 
 # ---- 1) parse current registry
-idx = rd("index.html")
+# labs تنها در assets/core.js زندگی می‌کند (منبع یگانه؛ در صفحه‌ها تکرار نمی‌شود)
+CORE = "assets/core.js"
+idx = rd(CORE)
 m = re.search(r"const labs=\[(.*?)\n\];", idx, re.S)
 entries = re.findall(r"\{name:\"([^\"]+)\",en:\"([^\"]+)\",icon:\"(.*?)\",tone:\"([^\"]+)\",desc:\"([^\"]+)\",mods:\[(.*?)\]\}", m.group(1), re.S)
 labs = [dict(name=e[0], en=e[1], icon=e[2], tone=e[3], desc=e[4], mods=re.findall(r'"([^"]+)"', e[5])) for e in entries]
@@ -62,6 +64,7 @@ for i, l in enumerate(labs):
     else:
         parts.append('{name:%s,en:%s,icon:"%s",tone:"%s",desc:%s,mods:[%s]}' % (js(l["name"]), js(l["en"]), l["icon"], l["tone"], js(l["desc"]), ",".join(js(x) for x in l["mods"])))
 new_block = "const labs=[\n" + ",\n".join(parts) + "\n];"
+wr(CORE, re.sub(r"const labs=\[.*?\n\];", lambda _: new_block, idx, count=1, flags=re.S))
 
 wr("assets/routes.js", re.sub(r"window\.ROUTES=\{l:\[.*?\],m:\[\[.*?\]\],root:", lambda _: "window.ROUTES={l:" + json.dumps(R) + ",m:" + json.dumps(M) + ",root:", rt, count=1, flags=re.S))
 
@@ -101,7 +104,7 @@ for dp, dn, fn in os.walk(ROOT):
 for p in pages:
     rel = os.path.relpath(p, ROOT)
     t = open(p, encoding="utf8").read()
-    if "const labs=[" not in t: continue
+    if "assets/core.js" not in t: continue
     n = patch_common(t)
     if rel == "index.html":
         n = n.replace("<li><b>دانشنامه</b>: یادداشت‌های کوتاه و مرجع‌های علمی</li></ul>", "<li><b>دانشنامه</b>: یادداشت‌های کوتاه و مرجع‌های علمی</li><li><b>زیست‌شناسی</b>: دستگاه عصبی، حواس، هورمون‌ها و کانی‌ها</li><li><b>شیمی</b>: %s</li></ul>" % L["desc"]) if "<li><b>شیمی</b>" not in n else n

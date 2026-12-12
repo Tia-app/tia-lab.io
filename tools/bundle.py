@@ -3,11 +3,17 @@
    python3 tools/bundle.py            ← همهٔ اسکریپت‌های defer را در assets/app.min.js کوچک و یکی می‌کند و برچسب‌ها را در همهٔ صفحه‌ها عوض می‌کند
    python3 tools/bundle.py --expand   ← برعکس: برچسب‌های جدا را برمی‌گرداند (قبل از register_content.py / bump_version.py)
 منبع حقیقت: فایل‌های assets/*.js و ترتیب در tools/bundle_order.json. tia-ai-widget.js جدا می‌ماند (از ویژگی‌های برچسب خودش می‌خواند)."""
-import hashlib, json, os, re, subprocess, sys
+import hashlib, json, os, re, shutil, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ORDER = os.path.join(ROOT, "tools", "bundle_order.json")
-ESB = "/opt/npm-tools/node_modules/.bin/esbuild"
-KEEP = {"tia-ai-widget.js"}
+def esbuild():
+    """esbuild را در چند جای ممکن پیدا کن (نصب محلی، PATH، تصویر قبلی)."""
+    for c in (os.path.join(ROOT, "node_modules", ".bin", "esbuild"), shutil.which("esbuild"),
+              "/opt/npm-tools/node_modules/.bin/esbuild"):
+        if c and os.path.isfile(c): return c
+    sys.exit("esbuild پیدا نشد؛ نصبش کن: npm i esbuild")
+ESB = esbuild()
+KEEP = {"tia-ai-widget.js", "core.js"}
 CORE = {"routes.js", "mathcore.js", "engines.js", "learn.js", "a11y.js", "pwa.js", "fx.js", "motion.js", "lazyload.js"}
 TAG = re.compile(r'<script src="assets/([\w.\-]+\.js)(\?v=\d+)?"( defer)?></script>\n?')
 BUN = re.compile(r'<script src="assets/app\.min\.js(\?v=[\w]+)?"( defer)?></script>\n?')
@@ -21,7 +27,7 @@ def pages():
         for f in fn:
             if f.endswith(".html"):
                 p = os.path.join(dp, f); t = open(p, encoding="utf8").read()
-                if "const labs=[" in t: out.append((p, t))
+                if "assets/core.js" in t or BUN.search(t) or 'src="assets/routes.js' in t: out.append((p, t))
     return out
 
 def expand():
