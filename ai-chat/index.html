@@ -118,6 +118,12 @@ dialog{border:1px solid var(--line2);background:var(--panel);color:var(--text);b
 const API="https://tia-ai-api.ghtaha1391.workers.dev/chat";
 const K_CHATS="tia-ai-workspace-v1",K_SET="tia-ai-settings-v1",K_MEM="tia-ai-memory-v1",MAXT=3000;
 const $=s=>document.querySelector(s);
+function errText(e,to){
+ if(to)return "مهلت پاسخ تمام شد.";
+ const msg=(e&&e.message)||String(e||"");
+ if(/failed to fetch|networkerror|load failed|network/i.test(msg))return "شبکه در دسترس نیست یا سرور پاسخ نمی‌دهد. اگر این صفحه را روی رایانه‌ات باز کرده‌ای، پیش‌نمایش محلی به سرور چت دسترسی ندارد.";
+ return msg}
+
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const now=()=>new Date().toISOString();
 const fa=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[+d]);
@@ -229,7 +235,7 @@ async function run(c,text,history){
  busy=true;status("در حال دریافت پاسخ از تیا…");renderAll();
  const useWeb=webOnce;
  try{const d=await call(text,history,useWeb);c.messages.push({role:"assistant",content:d.answer,sources:Array.isArray(d.sources)?d.sources:[],at:now()});status("")}
- catch(e){const stopped=userStop;const to=!stopped&&(e==="timeout"||(e&&e.name==="AbortError"));c.messages.push({role:"assistant",content:stopped?"پاسخ متوقف شد.":"ارتباط با تیا برقرار نشد. اتصال را بررسی کن و دوباره تلاش کن.\n\nجزئیات: "+(to?"مهلت پاسخ تمام شد.":(/Failed to fetch|NetworkError|network/i.test((e&&e.message)||String(e))?"شبکه در دسترس نیست یا سرور پاسخ نمی‌دهد. اگر این صفحه را روی رایانهٔ خودت باز کرده‌ای، پیش‌نمایش محلی به سرور چت دسترسی ندارد.":((e&&e.message)||String(e))),at:now(),error:!stopped});status(stopped?"":"درخواست ناموفق بود.")}
+ catch(e){const stopped=userStop;const to=!stopped&&(e==="timeout"||(e&&e.name==="AbortError"));c.messages.push({role:"assistant",content:stopped?"پاسخ متوقف شد.":"ارتباط با تیا برقرار نشد. اتصال را بررسی کن و دوباره تلاش کن. — جزئیات: "+errText(e,to),at:now(),error:!stopped});status(stopped?"":"درخواست ناموفق بود.")}
  finally{busy=false;ctrl=null;userStop=false;webOnce=!!S.search;c.updatedAt=now();saveC();renderAll();$("#prompt").focus()}}
 function regenerate(c){if(busy)return;while(c.messages.length&&c.messages[c.messages.length-1].role!=="user")c.messages.pop();const u=c.messages[c.messages.length-1];if(!u)return;const history=c.messages.slice(0,-1).filter(m=>!m.error).slice(-8).map(m=>({role:m.role,content:m.content}));run(c,u.content,history)}
 function editLast(c){const i=lastIdx(c,"user");if(i<0)return;const t=c.messages[i].content;c.messages.splice(i);saveC();renderAll();$("#prompt").value=t;sizeInput();$("#prompt").focus()}
