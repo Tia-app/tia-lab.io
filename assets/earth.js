@@ -37,10 +37,49 @@ K.s3("6-10","رشد بلور","لایه‌های ذره‌ها یکی‌یکی �
  K.box(L,0,0,0,2*n*s,2*n*s,2*n*s,"#46608f",1.2);for(let i=0;i<8;i++){const a=i+t;P.push([Math.sin(a)*5,Math.cos(a*1.3)*3,Math.sin(a*.7)*3,"#8aa0c8",5])}
  return{l:L,p:P,c:`بلور ${n*2}×${n*2}×${n*2} ذره؛ ذره‌های آزاد در محلول به آن می‌پیوندند.`}},KC);
 
-/* ۱۱ و ۱۲: استفادهٔ دوباره از ابزار شناسایی و سیلیکات */
-E["6-11"]=h=>E["8-18"](h);
-E["6-12"]=h=>E["8-19"](h);
-["8-18","8-19"].forEach((k,i)=>{const s=K.scn[k];if(s)K.s3(i?"6-12":"6-11",s[0],s[1],s[2],s[3])});
+/* ۱۸ ـ آزمایشگاه کانی */
+E["6-11"]=h=>{
+ const L=K.mod(h,KC),V=L.vis;
+ const M=[["تالک",1,"صفحه‌ای/چرب","سفید","لایه‌ای"],["ژیپس (گچ)",2,"ابریشمی/شیشه‌ای","سفید","یک جهت"],["کلسیت",3,"شیشه‌ای","سفید","سه جهت (لوزی‌وجهی)"],["فلوئوریت",4,"شیشه‌ای","سفید","چهار جهت"],["آپاتیت",5,"شیشه‌ای","سفید","ضعیف"],["ارتوکلاز (فلدسپار)",6,"شیشه‌ای","سفید","دو جهت"],["کوارتز",7,"شیشه‌ای","سفید","ندارد (شکستگی صدفی)"],["توپاز",8,"شیشه‌ای","سفید","یک جهت"],["کوراندوم (یاقوت)",9,"شیشه‌ای","سفید","ندارد"],["الماس",10,"الماسی","بی‌رنگ/سفید","چهار جهت"]];
+ const TL=[["ناخن",2.5],["سکهٔ مسی",3.5],["تیغ/شیشه",5.5],["سوهان فولادی",6.5]];
+ V.innerHTML=`<div class="field"><label>یک کانی را انتخاب کن</label></div><div class="kchips" id="mn_m"></div><div class="field"><label>ابزار خراش</label></div><div class="kchips" id="mn_t"></div>`;
+ const [c,x]=cvs(V,1000,340);V.insertAdjacentHTML("beforeend",`<div class="result" id="mn_r"></div><table class="kt"><tr><th>کانی</th><th>سختی موس</th><th>جلا</th><th>رنگ خاکهٔ پودر</th><th>شکست یا رخ</th></tr>${M.map(m=>`<tr><td>${m[0]}</td><td>${K.fa(m[1])}</td><td>${m[2]}</td><td>${m[3]}</td><td>${m[4]}</td></tr>`).join("")}</table><div class="result"><b>بازی تشخیص:</b> <span id="mn_q"></span> <div class="kchips" id="mn_o"></div><span id="mn_f"></span></div>`);
+ let mi=6,ti=0,t=0;const res=()=>{const hd=M[mi][1],tool=TL[ti],sc=tool[1]>hd;g("mn_r").innerHTML=`${tool[0]} (سختی ≈ ${K.fa(tool[1])}) ${sc?'<b class="kgood">روی '+M[mi][0]+' خراش می‌اندازد</b>':'<b class="kbad">روی '+M[mi][0]+' خراش نمی‌اندازد</b>'}؛ سختی ${M[mi][0]} برابر ${K.fa(hd)} است.`;
+  L.set("سختی کانی‌ها (مقیاس موس)",`<p>کانی سخت‌تر روی کانی نرم‌تر خراش می‌اندازد. مقیاس موس ده کانی مرجع از ۱ (تالک) تا ۱۰ (الماس) دارد.</p><p>این مقیاس ترتیبی است؛ فاصلهٔ سختی واقعی بین ۹ و ۱۰ بسیار بیشتر از بین ۱ و ۲ است.</p><p>خاکه (رنگ پودر کانی روی چینی) و جلا و رخ هم برای شناسایی به کار می‌روند.</p>`,"سختی ناخن و سکه تقریبی است.")};
+ pick(g("mn_m"),M.map(m=>K.fa(m[1])+" "+m[0]),i=>{mi=i;res()});pick(g("mn_t"),TL.map(a=>a[0]),i=>{ti=i;res()});
+ let qi=0;const Q=[["نرم‌ترین کانی مقیاس موس کدام است؟",[0,1,6],0],["کدام کانی روی شیشه خراش می‌اندازد ولی از الماس نرم‌تر است؟",[6,2,1],0],["کدام کانی پس از الماس سخت‌ترین کانی مقیاس موس است؟",[8,5,2],0]];
+ const nq=()=>{const q=Q[qi%Q.length];g("mn_q").textContent=q[0];const opts=q[1].slice().sort(()=>Math.random()-.5);g("mn_o").innerHTML=opts.map(o=>`<button class="kchip" data-o="${o}">${M[o][0]}</button>`).join("");g("mn_o").onclick=e=>{const b=e.target.closest("button");if(!b)return;const ok=+b.dataset.o===q[1][0];g("mn_f").innerHTML=ok?'<span class="kgood">درست!</span> '+(qi%3===0?"تالک سختی ۱ دارد.":qi%3===1?"کوارتز سختی ۷ دارد و شیشه حدود ۵٫۵ است.":"کوراندوم سختی ۹ دارد."):'<span class="kbad">نادرست؛ سختی‌ها را در جدول ببین.</span>';qi++;setTimeout(nq,1800)}};nq();
+ loop(c,dt=>{t+=dt;const T=K.theme();x.fillStyle=T.bg;x.fillRect(0,0,1000,340);
+  // مقیاس سختی
+  for(let i=0;i<10;i++){const px=60+i*88;x.fillStyle=i===mi?"#8be26e":T.grid;x.fillRect(px,230,70,70);K.txt(x,K.fa(i+1),px+35,255,{size:22,w:700,color:i===mi?"#111":T.ink});K.txt(x,M[i][0].split(" ")[0],px+35,285,{size:10,color:i===mi?"#111":T.mute})}
+  TL.forEach((a,k)=>{const px=60+(a[1]-.5)*88;x.strokeStyle=k===ti?"#f0bb72":"#f0bb7255";x.lineWidth=k===ti?3:1.5;x.beginPath();x.moveTo(px,215);x.lineTo(px,160);x.stroke();K.txt(x,a[0]+" ("+K.fa(a[1])+")",px,148,{size:11,color:k===ti?"#f0bb72":T.mute})});
+  const cx=500,cy=60,r=34+Math.sin(t)*1;if(window.REAL){REAL.crystal(x,["talc","gypsum","calcite","fluorite","apatite","feldspar","quartz","topaz","corundum","diamond"][mi],cx,cy+22,120,mi+1);K.txt(x,M[mi][0],cx+110,cy,{size:12,color:T.ink})}else{x.fillStyle="#cfd8ee";x.beginPath();for(let i=0;i<6;i++){const a=i*1.047+t*.25;x.lineTo(cx+Math.cos(a)*r*1.4,cy+Math.sin(a)*r*.9)}x.closePath();x.fill();K.txt(x,M[mi][0],cx,cy,{size:12,color:"#111"})}K.txt(x,"تیرک‌ها: جای ابزارها روی مقیاس سختی",500,325,{size:11,color:T.mute})});
+ res();
+};
+K.s3("6-11","بلور مکعبی هالیت","هالیت (نمک خوراکی) شبکهٔ مکعبی دارد و در رخ مکعبی می‌شکند؛ ساختار درونی شکل بیرونی بلور را می‌سازد.",t=>{
+ const L=[],P=[],a=t*.4;const rot=(x,y,z)=>[x*Math.cos(a)+z*Math.sin(a),y,-x*Math.sin(a)+z*Math.cos(a)];for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++){const p=rot((i-1.5)*.9,(j-1.5)*.9,(k-1.5)*.9);P.push([...p,(i+j+k)%2?"#4d8dff":"#f0bb72",(i+j+k)%2?10:7])}
+ return{l:L,p:P,c:"شبکهٔ مکعبی از یون‌ها؛ برش‌ها در جهت‌های رخ مسطح و صاف رخ می‌دهد."}},KC);
+
+/* ۱۹ ـ ساختار سیلیکات‌ها */
+E["6-12"]=h=>{
+ const L=K.mod(h,KC),V=L.vis;
+ const S=[["جزیره‌ای (تک‌چهاروجهی)","SiO₄⁴⁻","الیوین",0,"چهاروجهی‌ها اکسیژن مشترک ندارند."],["زنجیری ساده","SiO₃²⁻","پیروکسن",2,"هر چهاروجهی با دو همسایه دو اکسیژن مشترک دارد."],["حلقوی","Si₆O₁₈¹²⁻","بریل (زمرد)",2,"زنجیر بسته شده و حلقهٔ شش‌تایی می‌سازد."],["صفحه‌ای (ورقه‌ای)","Si₂O₅²⁻","میکا (مسکوویت)، تالک",3,"هر چهاروجهی با سه همسایه اکسیژن مشترک دارد."],["شبکه‌ای (سه‌بعدی)","SiO₂","کوارتز",4,"هر اکسیژن بین دو سیلیسیم مشترک است."]];
+ V.innerHTML=`<div class="kchips" id="si_c"></div>`;const [c,x]=cvs(V,1000,400);let t=0,m=0;V.insertAdjacentHTML("beforeend",`<div class="bstat"><div><b id="si_f">—</b><small>فرمول واحد</small></div><div><b id="si_s">—</b><small>اکسیژن مشترک هر چهاروجهی</small></div><div><b id="si_e">—</b><small>نمونه</small></div></div>`);
+ const tri=(px,py,s,rot,col)=>{x.fillStyle=col+"88";x.strokeStyle=col;x.lineWidth=2;x.beginPath();for(let i=0;i<3;i++){const a=rot+i*2.094-1.57;const X=px+Math.cos(a)*s,Y=py+Math.sin(a)*s;i?x.lineTo(X,Y):x.moveTo(X,Y)}x.closePath();x.fill();x.stroke();disc(x,px,py,5,"#ffd36a")};
+ const pick2=i=>{m=i;g("si_f").textContent=S[i][1];g("si_s").textContent=K.fa(S[i][3]);g("si_e").textContent=S[i][2];L.set(S[i][0],`<p>${S[i][4]}</p><p>بلوک سازندهٔ سیلیکات‌ها چهاروجهی SiO₄ است: یک اتم سیلیسیم در مرکز و چهار اکسیژن در رأس‌ها. بیشتر کانی‌های پوستهٔ زمین سیلیکات‌اند.</p><p>هرچه اشتراک اکسیژن بیشتر باشد، کانی معمولاً سخت‌تر و پایدارتر است (کوارتز سخت‌تر از میکا).</p>`,"شکل دوبعدی ساده شدهٔ ساختار سه‌بعدی است.")};
+ pick(g("si_c"),S.map(a=>a[0]),pick2);
+ loop(c,dt=>{t+=dt;const T=K.theme();x.fillStyle=T.bg;x.fillRect(0,0,1000,400);const col="#8be26e";
+  if(m===0){for(let i=0;i<4;i++)for(let j=0;j<2;j++)tri(250+i*170,150+j*130,45,t*.3*(j?1:-1)+i,col)}
+  else if(m===1){for(let i=0;i<7;i++)tri(120+i*125,200+Math.sin(i*1.2)*30,48,i%2?.5:3.64,col);x.strokeStyle=T.mute;x.lineWidth=1;}
+  else if(m===2){for(let i=0;i<6;i++){const a=i*1.047+t*.1;tri(500+Math.cos(a)*120,200+Math.sin(a)*120,42,a+1.57,col)}}
+  else if(m===3){for(let r=0;r<3;r++)for(let i=0;i<7;i++)tri(140+i*115+(r%2)*55,110+r*100,40,(i+r)%2?.52:3.66,col)}
+  else{for(let r=0;r<3;r++)for(let i=0;i<6;i++)for(let l=0;l<2;l++)tri(180+i*130+r*20+l*30,120+r*95+l*30,36,(i+r+l)%2?.52:3.66,l?"#6fb0ff":col)}
+  K.txt(x,"مثلث = نمای ساده چهاروجهی SiO₄",500,375,{size:12,color:T.mute})});
+ pick2(0);g("si_c").children[0].classList.add("on");
+};
+K.s3("6-12","چهاروجهی SiO₄","اتم سیلیسیم (زرد) در مرکز و چهار اکسیژن (قرمز) در رأس‌های چهاروجهی؛ همهٔ سیلیکات‌ها از همین واحد ساخته می‌شوند.",t=>{
+ const L=[],P=[],a=t*.6,rot=(x,y,z)=>[x*Math.cos(a)+z*Math.sin(a),y,-x*Math.sin(a)+z*Math.cos(a)];const V=[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]].map(v=>rot(...v.map(q=>q*1.4)));P.push([0,0,0,"#ffd36a",15]);V.forEach(v=>{L.push([0,0,0,...v,"#cfd8ee",2]);P.push([...v,"#ff5d73",13])});for(let i=0;i<4;i++)for(let j=i+1;j<4;j++)L.push([...V[i],...V[j],"#46608f",1.2]);
+ return{l:L,p:P,c:"Si در مرکز و چهار O در رأس‌ها؛ زاویه‌ها حدود ۱۰۹٫۵ درجه است."}},KC);
 
 /* ۱۳ ـ چرخهٔ سنگ */
 E["6-13"]=h=>{
