@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="description" content="صفحهٔ درخواستی در آزمایشگاه تیا پیدا نشد؛ از پیوندهای زیر به آزمایشگاه‌ها برگرد.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%239c8cff'/%3E%3C/svg%3E">
 <title>صفحه پیدا نشد | آزمایشگاه تیا</title>
 <style>
 :root{color-scheme:dark;--bg:#080b14;--line:#263249;--text:#edf2ff;--muted:#9aa8c0;--accent:#9c8cff;font-family:Vazirmatn,Tahoma,sans-serif}
@@ -19,7 +20,7 @@ h1{font-size:28px;margin:6px 0}p{color:var(--muted);font-size:14px;line-height:2
 <div class="code" aria-hidden="true">۴۰۴</div>
 <h1>صفحه پیدا نشد</h1>
 <p>نشانی‌ای که باز کردی در آزمایشگاه تیا وجود ندارد یا جابه‌جا شده است.</p>
-<nav class="links" aria-label="پیوندهای مفید">
+<nav class="links" id="links" aria-label="پیوندهای مفید">
 <a class="p" href="https://tia-app.github.io/tia-lab.io/">صفحهٔ اصلی</a>
 <a href="https://tia-app.github.io/tia-lab.io/physics/">فیزیک</a>
 <a href="https://tia-app.github.io/tia-lab.io/chemistry/">شیمی</a>
@@ -28,5 +29,9 @@ h1{font-size:28px;margin:6px 0}p{color:var(--muted);font-size:14px;line-height:2
 <a href="https://tia-app.github.io/tia-lab.io/ai-chat/">هوش مصنوعی تیا</a>
 </nav>
 </main>
+<script>
+/* پیوندها روی هر میزبان و هر نشانی‌ای کار کنند: ریشه از نشانی جاری ساخته می‌شود. */
+(()=>{const base=location.pathname.startsWith("/tia-lab.io/")?"/tia-lab.io/":"/";document.querySelectorAll("#links a").forEach(a=>{const m=/^https:\/\/tia-app\.github\.io\/tia-lab\.io\/(.*)$/.exec(a.href);if(m)a.href=location.origin+base+m[1]})})();
+</script>
 </body>
 </html>
