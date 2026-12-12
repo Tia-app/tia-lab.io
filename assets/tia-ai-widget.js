@@ -66,6 +66,7 @@
     "button,textarea{font:inherit;color:inherit}",
     "button{cursor:pointer}",
     ":focus-visible{outline:3px solid #f2b705;outline-offset:2px}",
+    "@media(max-width:520px){.launcher{width:52px;height:52px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}.hint{display:none}}",
 
     ".launcher{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:2147483000;width:60px;height:60px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;box-shadow:var(--shadow)}",
     ".launcher svg{width:28px;height:28px}",

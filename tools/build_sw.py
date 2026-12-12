@@ -15,7 +15,7 @@ for m in re.finditer(r'(?:src|href)="((?:assets/[^"#]+)|manifest\.webmanifest|fa
         refs.append(u)
 files = ["./", "index.html", "ai-chat/"] + refs + [u for u in EXTRA if u not in refs]
 h = hashlib.sha256()
-for u in ["index.html"] + refs:
+for u in ["index.html", "404.html", "quiz/index.html", "ai-chat/index.html"] + refs:
     p = ROOT / u.split("?")[0]
     if p.is_file():
         h.update(p.read_bytes())

@@ -66,7 +66,7 @@ dialog{border:1px solid var(--line2);background:var(--panel);color:var(--text);b
 .note{font-size:11px;color:var(--muted);line-height:1.9}
 .kbd{font-family:Consolas,monospace;background:#ffffff14;border-radius:5px;padding:1px 6px;font-size:11px}
 .toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#161f33;color:#fff;border:1px solid var(--line2);border-radius:10px;padding:9px 16px;font-size:12px;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}.toast.on{opacity:1}
-@media(max-width:760px){.app{grid-template-columns:1fr}.sidebar{position:fixed;z-index:5;inset:0 0 0 auto;width:min(310px,86vw);transform:translateX(105%);transition:transform .2s}.sidebar.open{transform:none;box-shadow:0 0 0 100vmax #0009}.mobile-menu{display:inline-block}.top{padding:6px 12px}.messages{padding:16px 12px}.composer-wrap{padding:8px 10px 10px}.suggestions{grid-template-columns:1fr}.welcome h1{font-size:23px}.hint{display:none}.mtools{opacity:1}}
+@media(max-width:760px){.app{grid-template-columns:1fr}.sidebar{position:fixed;z-index:5;inset:0 0 0 auto;width:min(310px,86vw);transform:translateX(105%);transition:transform .2s}.sidebar.open{transform:none;box-shadow:0 0 0 100vmax #0009}.mobile-menu{display:inline-block}.top{padding:6px 12px}.messages{padding:16px 12px}.composer-wrap{padding:8px 10px 10px}.suggestions{grid-template-columns:1fr}.welcome h1{font-size:23px}.hint{display:none}.mtools{opacity:1}.send{min-height:44px}.composer textarea{min-height:56px}}
 </style>
 </head>
 <body>
@@ -229,7 +229,7 @@ async function run(c,text,history){
  busy=true;status("در حال دریافت پاسخ از تیا…");renderAll();
  const useWeb=webOnce;
  try{const d=await call(text,history,useWeb);c.messages.push({role:"assistant",content:d.answer,sources:Array.isArray(d.sources)?d.sources:[],at:now()});status("")}
- catch(e){const stopped=userStop;const to=!stopped&&(e==="timeout"||(e&&e.name==="AbortError"));c.messages.push({role:"assistant",content:stopped?"پاسخ متوقف شد.":"ارتباط با تیا برقرار نشد. اتصال را بررسی کن و دوباره تلاش کن.\n\nجزئیات: "+(to?"مهلت پاسخ تمام شد.":(e&&e.message)||String(e)),at:now(),error:!stopped});status(stopped?"":"درخواست ناموفق بود.")}
+ catch(e){const stopped=userStop;const to=!stopped&&(e==="timeout"||(e&&e.name==="AbortError"));c.messages.push({role:"assistant",content:stopped?"پاسخ متوقف شد.":"ارتباط با تیا برقرار نشد. اتصال را بررسی کن و دوباره تلاش کن.\n\nجزئیات: "+(to?"مهلت پاسخ تمام شد.":(/Failed to fetch|NetworkError|network/i.test((e&&e.message)||String(e))?"شبکه در دسترس نیست یا سرور پاسخ نمی‌دهد. اگر این صفحه را روی رایانهٔ خودت باز کرده‌ای، پیش‌نمایش محلی به سرور چت دسترسی ندارد.":((e&&e.message)||String(e))),at:now(),error:!stopped});status(stopped?"":"درخواست ناموفق بود.")}
  finally{busy=false;ctrl=null;userStop=false;webOnce=!!S.search;c.updatedAt=now();saveC();renderAll();$("#prompt").focus()}}
 function regenerate(c){if(busy)return;while(c.messages.length&&c.messages[c.messages.length-1].role!=="user")c.messages.pop();const u=c.messages[c.messages.length-1];if(!u)return;const history=c.messages.slice(0,-1).filter(m=>!m.error).slice(-8).map(m=>({role:m.role,content:m.content}));run(c,u.content,history)}
 function editLast(c){const i=lastIdx(c,"user");if(i<0)return;const t=c.messages[i].content;c.messages.splice(i);saveC();renderAll();$("#prompt").value=t;sizeInput();$("#prompt").focus()}

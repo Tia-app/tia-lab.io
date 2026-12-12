@@ -26,7 +26,7 @@ footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border
 body.light{--bg:#eef2fa;--text:#18233b;--muted:#63718b;--line:#d7deeb;background:#eef2fa;color:var(--text)}body.light .side{background:#f7f9fd}body.light .nav{color:#53617a}body.light .metric,body.light .panel,body.light .lab,body.light .module,body.light .tool,body.light .detailhead{background:#fff;color:#18233b}body.light .search,body.light .filter input{background:white;color:#18233b}body.light .field input,body.light .field select{background:#f7f9fd;color:#18233b}
 @media(max-width:1120px){.cards{grid-template-columns:repeat(3,1fr)}main{padding:0 23px}.orbital{left:0;opacity:.7}}
 @media(max-width:800px){.shell{display:block}.side{position:fixed;right:0;top:0;bottom:0;width:260px;transform:translateX(105%);transition:.25s;box-shadow:var(--shadow)}.side.open{transform:none}main{padding:0 16px}.hamb{display:inline-block}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{grid-template-columns:repeat(2,1fr)}.hero{padding:30px 23px}.orbital{left:-80px;opacity:.35}.hero-copy{max-width:100%}.lower{grid-template-columns:1fr}.top{height:65px}.modules{grid-template-columns:1fr}}
-@media(max-width:500px){.cards{grid-template-columns:1fr}.hero{min-height:360px}.hero h1{font-size:31px}.orbital{left:-130px}.search{width:48vw}.square{display:none}.metric{padding:10px}.metric strong{font-size:17px}.toolgrid{grid-template-columns:1fr}.filter{align-items:stretch;flex-direction:column}.filter input{width:100%}footer{line-height:2}}
+@media(max-width:500px){.cards{grid-template-columns:1fr}.hero{min-height:360px}.hero h1{font-size:31px}.orbital{left:-130px}.search{width:48vw}#full,#palb{display:none}.square.hamb{display:inline-flex}.metric{padding:10px}.metric strong{font-size:17px}.toolgrid{grid-template-columns:1fr}.filter{align-items:stretch;flex-direction:column}.filter input{width:100%}footer{line-height:2}}
 
 /* TIA real-data dashboard */
 #view-dashboard .dash-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:18px 0 20px}
@@ -87,3 +87,27 @@ body.light .space-status,body.space-theme.light .space-status{color:#1d4f7a}
 body.light .space-orbit-tag,body.space-theme.light .space-orbit-tag{color:#1d4f7a}
 body.light .result,body.space-theme.light .result{color:#18233b}
 body.light .back,body.light .link,body.space-theme.light .back,body.space-theme.light .link{color:#4a34c8}
+body.light .ghost,body.space-theme.light .ghost{color:#3c4a63;border-color:#c3ccdd;background:#fff}
+body.light .about,body.space-theme.light .about{background:#fff;border-color:#d7deeb}
+body.light .about p,body.space-theme.light .about p,body.light .d3 p,body.space-theme.light .d3 p{color:#41506a}
+body.light .about h3,body.space-theme.light .d3 h3,body.space-theme.light .about h3{color:#18233b}
+
+/* موبایل: دکمه‌های بزرگ‌تر برای لمس، و فاصله در پایین صفحه برای دکمهٔ گفتگو */
+@media(max-width:800px){
+ .square{min-width:42px;min-height:42px}
+ .btn{min-height:42px}
+ .nav{min-height:40px}
+ .module{min-height:60px}
+ .lfilter button,.hbox .chip,.hbox .pick{min-height:38px}
+ #toolContent .d3tb button,.tbar button{min-height:34px;padding:6px 10px}
+ main .view,main{padding-bottom:84px}
+}
+body.light .square,body.space-theme.light .square{background:#fff;border-color:#d7deeb;color:#18233b}
+body.light .search,body.space-theme.light .search{background:#fff;border-color:#d7deeb;color:#18233b}
+@media(max-width:500px){
+ .hero .actions{display:grid;grid-template-columns:1fr;gap:8px}
+ .hero .actions .btn{width:100%;justify-content:center;text-align:center}
+ .crumb{font-size:10.5px;line-height:1.5}
+ .hero h1{font-size:28px}
+ .metric strong{font-size:18px}
+}
