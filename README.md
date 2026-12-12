@@ -34,3 +34,14 @@ node scripts/science_check.cjs       # درستی عددی شبیه‌سازها
 python3 scripts/bump_version.py      # افزایش نسخهٔ فایل‌ها پس از تغییر
 python3 tools/build_sw.py            # ساخت دوبارهٔ sw.js (اجرای آفلاین) پس از تغییر فایل‌ها
 ```
+
+## روند ساخت اسکریپت‌ها
+
+صفحه‌ها یک فایل یک‌پارچهٔ `assets/app.min.js` را بارگیری می‌کنند (ساختهٔ `tools/bundle.py`). منبع حقیقی همان فایل‌های `assets/*.js` است. بعد از هر تغییر:
+
+1. `python3 tools/bundle.py --expand` (برچسب‌های جدا را برمی‌گرداند؛ `register_content.py` خودش این را انجام می‌دهد)
+2. در صورت نیاز `python3 scripts/bump_version.py نام.js`
+3. `python3 tools/register_content.py` (یا فقط `python3 tools/bundle.py`)
+4. `python3 tools/build_sw.py`
+
+کتابخانهٔ three.js فقط پس از بالا آمدن صفحه و در زمان بیکاری بارگیری می‌شود.
