@@ -214,6 +214,7 @@ jobs:
               await page.waitForTimeout(350);
               const ui = await page.evaluate(() => ({
                 title: document.title,
+                bodyTextLength: (document.body?.innerText || "").trim().length,
                 viewportWidth: window.innerWidth,
                 documentWidth: document.documentElement.scrollWidth,
                 horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth + 2,
@@ -227,7 +228,7 @@ jobs:
                 hasSettings: !!document.querySelector("#openSet")
               }));
               await page.screenshot({ path: "visual-audit/" + profile.name + "-ai-chat.png", fullPage: true, animations: "disabled" });
-              results.push({ profile: profile.name + "-ai-chat", responseStatus: response?.status() ?? null, ...ui, pageErrors });
+              results.push({ profile: profile.name + "-ai-chat", responseStatus: response?.status() ?? null, ...ui, pageErrors, failedRequests: [] });
               if (!response || response.status() !== 200 || ui.horizontalOverflow ||
                   ui.sidebarLogoWidth < 80 || ui.sphereLogoWidth < 80 || ui.suggestions !== 3 ||
                   !ui.hasComposer || !ui.hasChatList || !ui.hasMemoryControls || !ui.hasWebSearch || !ui.hasSettings ||
