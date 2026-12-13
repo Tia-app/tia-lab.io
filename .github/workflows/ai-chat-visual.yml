@@ -85,6 +85,7 @@ jobs:
                   sidebarLogoWidth: document.querySelector(".brand .logo img")?.naturalWidth || 0,
                   sphereLogoWidth: document.querySelector(".art-core .tia-core-logo")?.naturalWidth || 0,
                   suggestions: document.querySelectorAll(".suggestions .suggestion").length,
+                  mainTop: document.querySelector(".main")?.getBoundingClientRect().top ?? -1,
                   composer: !!document.querySelector("#prompt"),
                   history: !!document.querySelector("#chatList"),
                   memory: !!document.querySelector("#openMem"),
@@ -96,7 +97,8 @@ jobs:
                   animations: "disabled"
                 });
                 if (!response || response.status() !== 200 || ui.theme !== "dark" ||
-                    ui.horizontalOverflow || ui.sidebarLogoWidth < 80 || ui.sphereLogoWidth < 80 ||
+                    ui.horizontalOverflow || (profile.width <= 760 && ui.mainTop > 2) ||
+                    ui.sidebarLogoWidth < 80 || ui.sphereLogoWidth < 80 ||
                     ui.suggestions !== 3 || !ui.composer || !ui.history || !ui.memory || !ui.webSearch ||
                     pageErrors.length) {
                   throw new Error(profile.name + " AI UI check failed: " + JSON.stringify({ ui, pageErrors }));
