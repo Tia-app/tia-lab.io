@@ -338,6 +338,13 @@ body{background:radial-gradient(ellipse at 74% -18%,#2520444d 0,transparent 34%)
 @media(max-width:480px){.tia-core-logo{width:55px;height:55px;border-radius:16px}.art-core{width:102px;height:102px}.core-orbit{width:132px;height:45px}.core-orbit.orbit-b{width:148px;height:62px}}
 @media(prefers-reduced-motion:reduce){.art-core,.art-orbit,.art-node{animation:none!important;transition:none!important}}
 
+
+/* Mobile layout: avoid a phantom grid row above the chat workspace. */
+@media(max-width:760px){
+  .app{display:block;position:relative;width:100%;height:100dvh;min-height:0}
+  .main{display:flex;width:100%;height:100dvh;min-height:0}
+}
+
 </style>
 </head>
 <body>
@@ -563,9 +570,3 @@ window.TIA_CHAT={chats:()=>chats,memory:()=>mem};
 </script>
 </body></html>
 
-
-/* Mobile layout: avoid a phantom grid row above the chat workspace. */
-@media(max-width:760px){
-  .app{display:block;position:relative;width:100%;height:100dvh;min-height:0}
-  .main{display:flex;width:100%;height:100dvh;min-height:0}
-}
