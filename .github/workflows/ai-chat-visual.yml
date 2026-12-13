@@ -101,6 +101,10 @@ jobs:
                     pageErrors.length) {
                   throw new Error(profile.name + " AI UI check failed: " + JSON.stringify({ ui, pageErrors }));
                 }
+                if (profile.width <= 760) {
+                  await page.locator("#menuBtn").click();
+                  await page.locator("#sidebar.open").waitFor({ timeout: 5000 });
+                }
                 await page.locator("#openSet").click();
                 await page.locator("#sTheme").selectOption("light");
                 if (await page.locator("html").getAttribute("data-theme") !== "light") throw new Error("Light theme toggle failed.");
