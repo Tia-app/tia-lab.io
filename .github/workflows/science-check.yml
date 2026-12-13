@@ -7,6 +7,8 @@ on:
     paths:
       - 'assets/**'
       - 'index.html'
+      - 'ai-chat/index.html'
+      - 'sw.js'
       - 'scripts/science_check.cjs'
       - 'scripts/browser_smoke.cjs'
       - '.github/workflows/science-check.yml'

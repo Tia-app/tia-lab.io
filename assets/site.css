@@ -235,3 +235,78 @@ body.space-theme #view-home .cards{grid-template-columns:repeat(4,minmax(0,1fr))
 
 /* پوستهٔ روشن: گرادیان عنوان روی پس‌زمینهٔ روشن خوانا بماند */
 body.space-theme.light #view-home .hero h1 span{background:linear-gradient(90deg,#6b4fe0,#0b7f95 55%,#7a54d6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:none}
+
+
+/* Hero: three small feature planets orbit the main world */
+body.space-theme #view-home .hero-stage{isolation:isolate;overflow:visible}
+body.space-theme #view-home .hero-stage:before{
+  content:"";position:absolute;z-index:0;width:94%;height:76%;left:3%;top:12%;
+  border:1px solid #78c9f02c;border-radius:50%;transform:rotate(-17deg);
+  box-shadow:0 0 24px #6b8cff0b,inset 0 0 22px #8e7cff08;pointer-events:none
+}
+body.space-theme #view-home .hero-stage .orbital{z-index:1}
+body.space-theme #view-home .hero-moon{
+  position:absolute;z-index:4;display:flex;align-items:center;gap:9px;min-width:0;
+  pointer-events:none;animation:heroMoonDrift 8s ease-in-out infinite
+}
+body.space-theme #view-home .hero-moon .moon-orb{
+  position:relative;display:block;flex:none;width:43px;height:43px;border-radius:50%;overflow:hidden;
+  border:1px solid #ffffff55;
+  box-shadow:0 0 0 5px #9caaff0c,0 0 22px var(--moon-glow),inset -8px -9px 15px #050a1aaa,inset 5px 4px 10px #ffffff38;
+  background:radial-gradient(circle at 30% 27%,#fff9 0 4%,transparent 19%),radial-gradient(circle at 34% 30%,var(--moon-light),var(--moon-mid) 48%,var(--moon-dark) 83%)
+}
+body.space-theme #view-home .hero-moon .moon-orb:before{
+  content:"";position:absolute;inset:8px 7px auto auto;width:11px;height:7px;border-radius:50%;
+  background:#09132827;box-shadow:-13px 13px 0 -2px #09132824,5px 20px 0 -3px #ffffff24;transform:rotate(-24deg)
+}
+body.space-theme #view-home .hero-moon .moon-orb:after{
+  content:"";position:absolute;inset:-5px;border:1px solid #ffffff35;border-radius:50%;transform:rotate(-24deg) scaleY(.55)
+}
+body.space-theme #view-home .hero-moon .moon-copy{
+  display:grid;gap:2px;padding:7px 10px;border:1px solid #9db8ed36;border-radius:11px;
+  background:linear-gradient(135deg,#101a30d9,#18223bd9);box-shadow:0 8px 22px #0003,inset 0 1px #ffffff13;
+  backdrop-filter:blur(8px);white-space:nowrap
+}
+body.space-theme #view-home .hero-moon .moon-copy b{color:#f0f3ff;font-size:12px;line-height:1.35}
+body.space-theme #view-home .hero-moon .moon-copy small{color:#aab9d5;font-size:9px;line-height:1.4}
+body.space-theme #view-home .moon-a{
+  --moon-light:#b5efff;--moon-mid:#56b9d9;--moon-dark:#17496d;--moon-glow:#4ebde977;
+  top:1%;left:50%;transform:translateX(-50%);flex-direction:column;gap:4px;animation-delay:-1.5s
+}
+body.space-theme #view-home .moon-b{
+  --moon-light:#d3c5ff;--moon-mid:#8774db;--moon-dark:#34266e;--moon-glow:#9c80ff77;
+  right:-1%;top:65%;flex-direction:row-reverse;animation-delay:-4s
+}
+body.space-theme #view-home .moon-c{
+  --moon-light:#ffc6b8;--moon-mid:#de816f;--moon-dark:#713d64;--moon-glow:#ff9b9977;
+  left:-1%;top:65%;animation-delay:-6.5s
+}
+@keyframes heroMoonDrift{0%,100%{translate:0 0}50%{translate:0 -6px}}
+@media(max-width:800px){
+  body.space-theme #view-home .hero-stage{min-height:320px}
+  body.space-theme #view-home .hero-stage:before{width:100%;height:68%;left:0;top:17%}
+  body.space-theme #view-home .hero-stage .orbital{width:clamp(210px,58vw,270px);height:clamp(210px,58vw,270px)}
+  body.space-theme #view-home .hero-moon{gap:6px}
+  body.space-theme #view-home .hero-moon .moon-orb{width:36px;height:36px}
+  body.space-theme #view-home .hero-moon .moon-copy{padding:6px 8px}
+  body.space-theme #view-home .hero-moon .moon-copy b{font-size:10px}
+  body.space-theme #view-home .hero-moon .moon-copy small{font-size:8px}
+  body.space-theme #view-home .moon-a{top:0}
+  body.space-theme #view-home .moon-b{right:-2%;top:67%}
+  body.space-theme #view-home .moon-c{left:-2%;top:67%}
+}
+@media(max-width:500px){
+  body.space-theme #view-home .hero-stage{min-height:285px;margin-top:8px}
+  body.space-theme #view-home .hero-stage .orbital{width:210px;height:210px}
+  body.space-theme #view-home .hero-moon .moon-orb{width:31px;height:31px}
+  body.space-theme #view-home .hero-moon .moon-copy{padding:5px 7px;border-radius:9px}
+  body.space-theme #view-home .hero-moon .moon-copy b{font-size:9px}
+  body.space-theme #view-home .hero-moon .moon-copy small{font-size:7px}
+}
+@media(prefers-reduced-motion:reduce){body.space-theme #view-home .hero-moon{animation:none}}
+body.light.space-theme #view-home .hero-moon .moon-copy{
+  background:linear-gradient(135deg,#ffffffec,#eef2ffec);border-color:#aab8d5;box-shadow:0 8px 20px #24304a18
+}
+body.light.space-theme #view-home .hero-moon .moon-copy b{color:#202943}
+body.light.space-theme #view-home .hero-moon .moon-copy small{color:#52617d}
+
