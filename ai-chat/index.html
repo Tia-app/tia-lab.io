@@ -402,7 +402,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 let saveErr=false;
 const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));saveErr=false}catch(e){saveErr=true;status("فضای ذخیره‌سازی مرورگر پر است؛ تغییرات ذخیره نشدند.")}};
-let chats=[],mem=[],S={style:"balanced",level:"general",theme:"auto",font:14,search:false,memOn:true};
+let chats=[],mem=[],S={style:"balanced",level:"general",theme:"dark",font:14,search:false,memOn:true};
 let activeId=null,busy=false,ctrl=null,arch=false,webOnce=false,userStop=false;
 function load(){
  const c=rd(K_CHATS,[]);chats=Array.isArray(c)?c.filter(x=>x&&typeof x.id==="string"&&Array.isArray(x.messages)):[];
