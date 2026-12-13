@@ -114,7 +114,7 @@ jobs:
                 if (await page.locator("html").getAttribute("data-theme") !== "dark") throw new Error("Dark theme toggle failed.");
                 await page.locator("#dSet [data-close]").last().click();
                 if (profile.width <= 760) {
-                  await page.locator("#menuBtn").click({ force: true });
+                  await page.locator("#closeSidebar").click();
                   if ((await page.locator("#sidebar").getAttribute("class") || "").includes("open")) {
                     throw new Error("Mobile sidebar did not close after settings.");
                   }
