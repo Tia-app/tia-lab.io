@@ -35,54 +35,27 @@ button{font:inherit;cursor:pointer;color:inherit}.wrap{width:min(920px,calc(100%
 </head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><img src="../assets/icon-192.png" alt=""><div><b>آزمایشگاه تیا</b><small>مرکز سنجش یادگیری</small></div></div><a class="back" href="../">بازگشت به تیا ←</a></header>
-<section class="hero" id="intro"><div class="kicker">یادگیری، با سنجش واقعی</div><h1>آزمون‌های علمی تیا</h1><p>در هر نوبت ۱۰ پرسش تصادفی از موضوع‌های گوناگون پاسخ بده. نتیجه و بهترین امتیازت روی همین دستگاه ذخیره می‌شود.</p>
+<section class="hero" id="intro"><div class="kicker">یادگیری، با سنجش واقعی</div><h1>آزمون‌های علمی تیا</h1><p>در هر نوبت ۱۰ پرسش تصادفی از بانک <b id="bankCount">۱٬۰۰۰٬۰۰۰</b> پرسشی پاسخ بده. نتیجه و بهترین امتیازت روی همین دستگاه ذخیره می‌شود.</p>
 <div class="stats"><div class="stat"><b id="attempts">۰</b><span>تعداد آزمون‌ها</span></div><div class="stat"><b id="best">۰٪</b><span>بهترین نتیجه</span></div><div class="stat"><b id="last">—</b><span>آخرین نتیجه</span></div></div>
 <div class="actions"><button class="primary" id="start">شروع آزمون ۱۰ سؤالی</button><a class="secondary" href="../">مرور آزمایشگاه‌ها</a></div></section>
 <section class="panel quiz" id="quiz" aria-live="polite"><div class="qhead"><span id="counter">پرسش ۱ از ۱۰</span><span id="category">علوم</span></div><div class="track"><i id="progress"></i></div><h2 class="question" id="question"></h2><div class="answers" id="answers"></div><div class="explain" id="explain" aria-live="polite"></div><button class="primary next" id="next">پرسش بعدی ←</button></section>
 <section class="panel result" id="result"><div class="kicker">نتیجه آزمون</div><div class="score" id="score">۰٪</div><h2 id="message">آفرین!</h2><p id="summary" style="color:var(--muted);font-size:13px"></p><div class="review" id="review"></div><div class="actions"><button class="primary" id="again">آزمون دوباره</button><a class="secondary" href="../">بازگشت به آزمایشگاه</a></div></section>
 </main>
+<script src="../assets/question-bank.js?v=1"></script>
 <script>
 (function(){
 "use strict";
 /* پوستهٔ روشن مثل بقیهٔ صفحه‌ها از همان تنظیم ذخیره‌شده خوانده می‌شود. */
 try{if(localStorage.getItem("tia_theme")==="light")document.documentElement.setAttribute("data-theme","light")}catch(_){}
-const bank=[
-{c:"ریاضیات",q:"کدام عدد، عدد اول است؟",a:["۲۱","۲۹","۳۳","۳۹"],k:1,e:"۲۹ فقط بر ۱ و خودش بخش‌پذیر است."},
-{c:"ریاضیات",q:"مجموع زاویه‌های داخلی یک مثلث چند درجه است؟",a:["۹۰","۱۸۰","۲۷۰","۳۶۰"],k:1,e:"مجموع زاویه‌های داخلی هر مثلث در هندسه اقلیدسی ۱۸۰ درجه است."},
-{c:"ریاضیات",q:"در دنباله فیبوناچی، هر جمله معمولاً چگونه ساخته می‌شود؟",a:["دو جمله قبلی جمع می‌شوند","دو جمله قبلی ضرب می‌شوند","یک واحد کم می‌شود","در دو ضرب می‌شود"],k:0,e:"هر جمله از جمع دو جمله پیش از خودش به دست می‌آید."},
-{c:"فیزیک",q:"واحد نیرو در دستگاه SI چیست؟",a:["ژول","وات","نیوتن","پاسکال"],k:2,e:"واحد نیرو نیوتن (N) است."},
-{c:"فیزیک",q:"اگر سرعت جسم ثابت و جهت حرکتش هم ثابت باشد، شتاب آن چیست؟",a:["صفر","مثبت","منفی","بی‌نهایت"],k:0,e:"شتاب تغییر بردار سرعت است؛ در حرکت مستقیم‌الخط یکنواخت صفر است."},
-{c:"فیزیک",q:"کدام وسیله انرژی الکتریکی را به نور تبدیل می‌کند؟",a:["موتور","لامپ","ژنراتور","باتری"],k:1,e:"لامپ انرژی الکتریکی را عمدتاً به نور و مقداری گرما تبدیل می‌کند."},
-{c:"زیست‌شناسی",q:"کدام اندامک بیشتر انرژی قابل استفاده سلول را تولید می‌کند؟",a:["هسته","ریبوزوم","میتوکندری","دستگاه گلژی"],k:2,e:"میتوکندری محل اصلی تولید ATP در بیشتر سلول‌های یوکاریوتی است."},
-{c:"زیست‌شناسی",q:"فتوسنتز در کدام اندامک سلول گیاهی انجام می‌شود؟",a:["کلروپلاست","میتوکندری","هسته","واکوئل"],k:0,e:"کلروپلاست دارای رنگیزه‌های فتوسنتزی مانند کلروفیل است."},
-{c:"زیست‌شناسی",q:"واحد بنیادی ساختار و عملکرد جانداران چیست؟",a:["بافت","اندام","سلول","دستگاه"],k:2,e:"سلول کوچک‌ترین واحد زنده ساختاری و عملکردی جانداران است."},
-{c:"فضا",q:"نزدیک‌ترین ستاره به زمین کدام است؟",a:["شباهنگ","خورشید","پروکسیما قنطورس","قطبی"],k:1,e:"خورشید نزدیک‌ترین ستاره به زمین است."},
-{c:"فضا",q:"کدام سیاره به خاطر حلقه‌های برجسته‌اش شناخته می‌شود؟",a:["مریخ","زهره","زحل","عطارد"],k:2,e:"زحل سامانه حلقه‌ای گسترده و درخشانی دارد."},
-{c:"فضا",q:"یک سال زمینی تقریباً چه مدت است؟",a:["۲۴ ساعت","۳۰ روز","۳۶۵ روز","۱۲ ساعت"],k:2,e:"زمین تقریباً در ۳۶۵٫۲۵ روز یک بار به دور خورشید می‌گردد."},
-{c:"هوش مصنوعی",q:"یادگیری نظارت‌شده با چه نوع داده‌ای آموزش می‌بیند؟",a:["داده بدون برچسب","داده برچسب‌دار","فقط تصویر","داده تصادفی"],k:1,e:"در یادگیری نظارت‌شده، نمونه‌ها همراه با پاسخ یا برچسب درست ارائه می‌شوند."},
-{c:"هوش مصنوعی",q:"در الگوریتم K-means هدف اصلی چیست؟",a:["خوشه‌بندی داده‌ها","ترجمه زبان","فشرده‌سازی تصویر","رمزنگاری"],k:0,e:"K-means داده‌ها را بر اساس نزدیکی به مراکز خوشه گروه‌بندی می‌کند."},
-{c:"علم داده",q:"میانه یک مجموعه داده پس از مرتب‌سازی چه چیزی است؟",a:["بزرگ‌ترین مقدار","مقدار میانی","مجموع داده‌ها","تعداد داده‌ها"],k:1,e:"میانه مقدار وسط داده‌های مرتب‌شده است؛ در تعداد زوج میانگین دو مقدار وسط است."},
-{c:"زمین",q:"بزرگ‌ترین لایه زمین از نظر حجم کدام است؟",a:["پوسته","گوشته","هسته داخلی","جو"],k:1,e:"گوشته بخش عمده حجم زمین را تشکیل می‌دهد."},
-{c:"فناوری",q:"HTML در توسعه وب عمدتاً چه نقشی دارد؟",a:["ساختاردهی محتوا","مدیریت پایگاه داده","پردازش تصویر","مسیریابی شبکه"],k:0,e:"HTML ساختار و معنای محتوای صفحه وب را مشخص می‌کند."},
-{c:"فناوری",q:"کدام گزینه یک زبان برنامه‌نویسی مرورگر است؟",a:["HTML","CSS","JavaScript","SVG"],k:2,e:"JavaScript برای افزودن رفتار و تعامل به صفحات وب استفاده می‌شود."},
-{c:"علم داده",q:"میانهٔ مجموعهٔ ۳، ۵، ۹، ۱۱ و ۲۰ کدام است؟",a:["۵","۹","۱۱","۱۵"],k:1,e:"در فهرست مرتب، عدد وسط ۹ است."},
-{c:"علم داده",q:"اگر ضریب همبستگی پیرسون ۰٫۹ باشد، چه نتیجه‌ای درست است؟",a:["یکی علت دیگری است","رابطهٔ خطی مستقیم قوی وجود دارد","هیچ رابطه‌ای نیست","رابطهٔ خطی معکوس قوی است"],k:1,e:"ضریب نزدیک به ۱ رابطهٔ خطی مستقیم قوی را نشان می‌دهد؛ همبستگی علّیت را ثابت نمی‌کند."},
-{c:"زمین",q:"در نقشه‌ای با مقیاس ۱:۵۰٬۰۰۰، هر ۲ سانتی‌متر روی نقشه چند متر در واقعیت است؟",a:["۱۰۰ متر","۵۰۰ متر","۱۰۰۰ متر","۵۰ متر"],k:2,e:"۲ سانتی‌متر × ۵۰٬۰۰۰ = ۱۰۰٬۰۰۰ سانتی‌متر = ۱٬۰۰۰ متر."},
-{c:"زمین",q:"سختی کدام کانی در مقیاس موس ۷ است؟",a:["تالک","کوارتز","کلسیت","الماس"],k:1,e:"کوارتز سختی ۷ دارد؛ تالک ۱، کلسیت ۳ و الماس ۱۰ است."},
-{c:"هوش مصنوعی",q:"در خوشه‌بندی K-means، مقدار K چه چیزی را نشان می‌دهد؟",a:["تعداد ویژگی‌ها","تعداد خوشه‌ها","تعداد تکرارها","دقت مدل"],k:1,e:"K تعداد خوشه‌هایی است که الگوریتم می‌سازد."},
-{c:"فناوری",q:"عدد دودویی ۱۰۱۱ در مبنای ۱۰ چند است؟",a:["۹","۱۱","۱۳","۱۵"],k:1,e:"۱×۸ + ۰×۴ + ۱×۲ + ۱×۱ = ۱۱."},
-{c:"فیزیک",q:"در مدار موازی، ولتاژ دو سر شاخه‌ها چگونه است؟",a:["برابر است","نصف می‌شود","جمع می‌شود","صفر است"],k:0,e:"در مدار موازی ولتاژ دو سر همهٔ شاخه‌ها برابر است."},
-{c:"زیست‌شناسی",q:"کدام بخش نورون پیام را از جسم یاخته‌ای به بیرون می‌برد؟",a:["دارینه","آسه","غلاف میلین","هسته"],k:1,e:"آسه پیام عصبی را از جسم یاخته‌ای دور می‌کند؛ دارینه آن را دریافت می‌کند."},
-];
-const $=id=>document.getElementById(id), digits=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[+d]);
+const bank=window.TiaQuestionBank;
+const $=id=>document.getElementById(id), digits=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[+d]), grouped=n=>digits(String(n).replace(/\B(?=(\d{3})+(?!\d))/g,"٬"));
 const read=()=>{try{const x=JSON.parse(localStorage.getItem("tia_quiz_stats")||"{}");return {attempts:Number(x.attempts)||0,best:Number(x.best)||0,last:Number(x.last)||0}}catch(_){return {attempts:0,best:0,last:0}}};
 let stats=read(),questions=[],index=0,correct=0,locked=false,review=[];
 function paintStats(){$("attempts").textContent=digits(stats.attempts);$("best").textContent=digits(stats.best)+"٪";$("last").textContent=stats.attempts?digits(stats.last)+"٪":"—"}
-function shuffle(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
-function start(){questions=shuffle(bank).slice(0,10);index=0;correct=0;locked=false;review=[];$("intro").style.display="none";$("result").classList.remove("active");$("quiz").classList.add("active");render()}
+function start(){questions=bank.draw(10);index=0;correct=0;locked=false;review=[];$("intro").style.display="none";$("result").classList.remove("active");$("quiz").classList.add("active");render()}
 function render() {const q=questions[index];locked=false;$("counter").textContent="پرسش "+digits(index+1)+" از ۱۰";$("category").textContent=q.c;$("progress").style.width=(index/10*100)+"%";$("question").textContent=q.q;$("explain").textContent="";$("next").style.display="none";$("next").textContent=index===9?"دیدن نتیجه":"پرسش بعدی ←";$("answers").textContent="";q.a.forEach((v,i)=>{const b=document.createElement("button");b.type="button";b.className="answer";b.textContent=digits(i+1)+" . "+v;b.addEventListener("click",()=>choose(i));$("answers").appendChild(b)})}
 function choose(choice){if(locked)return;locked=true;const q=questions[index],ok=choice===q.k;if(ok)correct++;review.push({q:q.q,chosen:q.a[choice],right:q.a[q.k],ok});[...$("answers").children].forEach((b,i)=>{b.disabled=true;if(i===q.k)b.classList.add("correct");else if(i===choice)b.classList.add("wrong")});$("explain").textContent=(ok?"درست است. ":"پاسخ درست: "+q.a[q.k]+". ")+q.e;$("progress").style.width=((index+1)/10*100)+"%";$("next").style.display="inline-block"}
 function finish(){const pct=correct*10;stats.attempts++;stats.last=pct;stats.best=Math.max(stats.best,pct);try{localStorage.setItem("tia_quiz_stats",JSON.stringify(stats));localStorage.setItem("tia_quiz_last_review",JSON.stringify(review))}catch(_){}paintStats();$("quiz").classList.remove("active");$("result").classList.add("active");$("score").textContent=digits(pct)+"٪";$("message").textContent=pct===100?"عالی! همه پاسخ‌ها درست بود.":pct>=70?"عملکردت خیلی خوب بود!":pct>=50?"خوب پیش رفتی؛ با مرور دوباره بهتر می‌شوی.":"این آزمون فرصت خوبیه برای مرور مطالب."; $("summary").textContent="از ۱۰ پرسش، "+digits(correct)+" پاسخ درست و "+digits(10-correct)+" پاسخ نادرست داشتی."; $("review").textContent="";review.forEach((r,i)=>{const d=document.createElement("div");const b=document.createElement("b");b.textContent=digits(i+1)+". "+r.q;const sm=document.createElement("small");sm.textContent=(r.ok?"پاسخ تو: ":"پاسخ تو: "+r.chosen+" · ")+"پاسخ صحیح: "+r.right;d.append(b,sm);$("review").appendChild(d)})}
-$("start").addEventListener("click",start);$("again").addEventListener("click",()=>{$("intro").style.display="block";start()});$("next").addEventListener("click",()=>{if(!locked)return;if(index===9)finish();else{index++;render()}});paintStats();
+$("bankCount").textContent=grouped(bank.size);$("start").addEventListener("click",start);$("again").addEventListener("click",()=>{$("intro").style.display="block";start()});$("next").addEventListener("click",()=>{if(!locked)return;if(index===9)finish();else{index++;render()}});paintStats();
 })();
 </script></body></html>
