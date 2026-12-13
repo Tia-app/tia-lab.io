@@ -113,6 +113,12 @@ jobs:
                 await page.locator("#sTheme").selectOption("dark");
                 if (await page.locator("html").getAttribute("data-theme") !== "dark") throw new Error("Dark theme toggle failed.");
                 await page.locator("#dSet [data-close]").last().click();
+                if (profile.width <= 760) {
+                  await page.locator("#menuBtn").click({ force: true });
+                  if ((await page.locator("#sidebar").getAttribute("class") || "").includes("open")) {
+                    throw new Error("Mobile sidebar did not close after settings.");
+                  }
+                }
                 await page.locator("#btnSearch").click();
                 if (await page.locator("#btnSearch").getAttribute("aria-pressed") !== "true") throw new Error("Web search toggle failed.");
                 await page.locator("#btnMem").click();
