@@ -91,6 +91,18 @@ def do_three(force):
     return True
 
 
+def subset_font():
+    """The repository keeps a light copy: only the characters the site uses.
+    The file in the repo is tools/subset_font.py's output, not the full font."""
+    try:
+        import subprocess
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "subset_font.py")],
+                       check=True, cwd=ROOT)
+    except Exception as e:
+        print("font: subset step failed (%s). The full font works but is bigger; "
+              "run python tools/subset_font.py by hand." % e)
+
+
 def do_font(force):
     out = os.path.join(ROOT, "assets", "vendor", "Vazirmatn-variable.woff2")
     ok = True
@@ -101,6 +113,7 @@ def do_font(force):
             data, src = first_ok(FONT_URLS, lambda d: d[:4] == b"wOF2" and len(d) > 20000, "Vazirmatn font")
             save(out, data)
             print("font: ok (%d KB) from %s -> %s" % (len(data) // 1024, src, rel(out)))
+            subset_font()
         except RuntimeError as e:
             print("font: FAILED\n ", e)
             ok = False

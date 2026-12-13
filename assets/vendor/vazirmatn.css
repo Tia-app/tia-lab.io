@@ -1,10 +1,11 @@
-/* وزیرمتن (SIL OFL 1.1). اگر فایل محلی نبود، مرورگر خودکار از CDN می‌گیرد.
-   برای ذخیرهٔ محلی: python tools/setup_offline.py */
+/* وزیرمتن (SIL OFL 1.1). فایل محلی نسخهٔ سبک‌شده است: فقط حروفی که این سایت
+   استفاده می‌کند (نوشتهٔ tools/subset_font.py). نسخهٔ کامل از CDN می‌آید اگر
+   فایل محلی نبود. برای ذخیرهٔ محلی: python tools/setup_offline.py */
 @font-face{
   font-family:"Vazirmatn";
   font-style:normal;
   font-weight:100 900;
   font-display:swap;
-  src:url("Vazirmatn-variable.woff2") format("woff2"),
+  src:url("Vazirmatn-variable.woff2?v=1") format("woff2"),
       url("https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/webfonts/Vazirmatn%5Bwght%5D.woff2") format("woff2");
 }
