@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 html = (ROOT / "index.html").read_text(encoding="utf-8")
 refs = []
 # three.min.js عمداً پیش‌ذخیره نمی‌شود (۵۸۹KB)؛ بار اول در زمان بیکاری می‌آید و همان‌جا در حافظهٔ آفلاین ذخیره می‌شود.
-EXTRA = []
+EXTRA = ["quiz/"]
 for m in re.finditer(r'(?:src|href)="((?:assets/[^"#]+)|manifest\.webmanifest|favicon[^"]*)"', html):
     u = m.group(1)
     if u not in refs:
@@ -31,7 +31,9 @@ self.addEventListener("fetch",e=>{
  const off=async()=>{const c=await caches.open(CACHE);let m=await c.match(r,{ignoreSearch:true});
   if(!m&&nav)m=await c.match(new URL("index.html",self.registration.scope).href)||await c.match(self.registration.scope);
   return m||new Response("بدون اینترنت",{status:503,headers:{"Content-Type":"text/plain; charset=utf-8"}})};
- if(nav){e.respondWith(net().catch(off));return}
+ /* صفحه‌ها: نسخهٔ ذخیره‌شده فوراً می‌آید و به‌روزرسانی در پس‌زمینه انجام می‌شود (stale-while-revalidate). */
+ if(nav){e.respondWith((async()=>{const c=await caches.open(CACHE);const m=await c.match(r,{ignoreSearch:true});const n=net();if(m){n.catch(()=>{});return m}try{return await n}catch(_){return off()}})());return}
+ /* دارایی‌ها: از حافظه، و به‌روزرسانی بی‌صدا در پس‌زمینه. */
  e.respondWith(caches.open(CACHE).then(async c=>{const m=await c.match(r);if(m){net().catch(()=>{});return m}return net().catch(off)}))});
 '''
 import json
