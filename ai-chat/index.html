@@ -347,12 +347,20 @@ body{background:radial-gradient(ellipse at 74% -18%,#2520444d 0,transparent 34%)
   .main{display:flex;width:100%;height:100dvh;min-height:0}
 }
 
+
+.close-sidebar{display:none;align-items:center;justify-content:center;min-width:36px;min-height:36px;padding:4px 10px;border-radius:10px;font-size:18px;line-height:1}
+.brand-identity{display:flex;align-items:center;gap:11px;min-width:0}
+@media(max-width:760px){
+ .brand{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ .close-sidebar{display:inline-flex;flex:none}
+}
+
 </style>
 </head>
 <body>
 <div class="app">
 <aside class="sidebar" id="sidebar" aria-label="فهرست گفتگوها">
- <div class="brand"><div class="logo"><img src="../assets/logo-84.png" alt="نشان تیا" width="46" height="46"></div><div><b>هوش مصنوعی تیا</b><small>دستیار علمی آزمایشگاه تیا</small></div></div>
+ <div class="brand"><div class="brand-identity"><div class="logo"><img src="../assets/logo-84.png" alt="نشان تیا" width="46" height="46"></div><div><b>هوش مصنوعی تیا</b><small>دستیار علمی آزمایشگاه تیا</small></div></div><button class="btn close-sidebar" id="closeSidebar" type="button" aria-label="بستن فهرست گفتگوها" title="بستن">×</button></div>
  <button class="btn primary" id="newChat">＋ گفت‌وگوی جدید</button>
  <input class="search" id="searchChats" type="search" placeholder="جست‌وجو در گفتگوها..." aria-label="جست‌وجو در گفتگوها">
  <div class="tabs" role="tablist"><button class="btn" id="tabAll" role="tab" aria-pressed="true">گفتگوها</button><button class="btn" id="tabArc" role="tab" aria-pressed="false">بایگانی</button></div>
@@ -543,7 +551,7 @@ function sizeInput(){const t=$("#prompt");t.style.height="auto";t.style.height=M
 $("#newChat").onclick=createChat;$("#send").onclick=()=>send();$("#prompt").addEventListener("input",sizeInput);
 $("#searchChats").addEventListener("input",renderList);
 $("#tabAll").onclick=()=>{arch=false;activeId=null;renderAll()};$("#tabArc").onclick=()=>{arch=true;activeId=null;renderAll()};
-$("#menuBtn").onclick=()=>$("#sidebar").classList.toggle("open");
+$("#menuBtn").onclick=()=>$("#sidebar").classList.toggle("open");$("#closeSidebar").onclick=()=>$("#sidebar").classList.remove("open");
 $("#btnSearch").onclick=()=>{webOnce=!webOnce;renderTop();toast(webOnce?"جست‌وجوی وب برای پرسش بعدی روشن شد.":"جست‌وجوی وب خاموش شد.")};
 $("#btnMem").onclick=()=>{S.memOn=!S.memOn;saveS();renderTop();toast(S.memOn?"حافظه در پاسخ‌ها استفاده می‌شود.":"حافظه خاموش شد.")};
 $("#btnExport").onclick=exportChat;
