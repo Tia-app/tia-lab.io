@@ -56,7 +56,7 @@ jobs:
               if (!ready) throw new Error("Local server did not start.");
               browser = await chromium.launch({ headless: true });
               for (const profile of [
-                { name: "desktop", width: 1440, height: 1000 },
+                { name: "desktop", width: 1440, height: 774 },
                 { name: "mobile", width: 390, height: 844 }
               ]) {
                 const page = await browser.newPage({
@@ -82,6 +82,9 @@ jobs:
                   width: window.innerWidth,
                   scrollWidth: document.documentElement.scrollWidth,
                   horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth + 2,
+                  messagesClientHeight: document.querySelector("#messages")?.clientHeight || 0,
+                  messagesScrollHeight: document.querySelector("#messages")?.scrollHeight || 0,
+                  welcomeMode: document.querySelector("#messages")?.classList.contains("is-welcome") || false,
                   sidebarLogoWidth: document.querySelector(".brand .logo img")?.naturalWidth || 0,
                   sphereLogoWidth: document.querySelector(".art-core .tia-core-logo")?.naturalWidth || 0,
                   suggestions: document.querySelectorAll(".suggestions .suggestion").length,
@@ -98,6 +101,7 @@ jobs:
                 });
                 if (!response || response.status() !== 200 || ui.theme !== "dark" ||
                     ui.horizontalOverflow || (profile.width <= 760 && ui.mainTop > 2) ||
+                    (profile.width > 760 && ui.welcomeMode && ui.messagesScrollHeight > ui.messagesClientHeight + 1) ||
                     ui.sidebarLogoWidth < 80 || ui.sphereLogoWidth < 80 ||
                     ui.suggestions !== 3 || !ui.composer || !ui.history || !ui.memory || !ui.webSearch ||
                     pageErrors.length) {

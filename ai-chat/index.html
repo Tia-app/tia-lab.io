@@ -355,6 +355,23 @@ body{background:radial-gradient(ellipse at 74% -18%,#2520444d 0,transparent 34%)
  .close-sidebar{display:inline-flex;flex:none}
 }
 
+
+/* The empty welcome state is a fixed canvas, not a second scroll pane. */
+.messages{scrollbar-width:none;scrollbar-color:transparent transparent}
+.messages::-webkit-scrollbar{width:0;height:0;display:none}
+@media(min-width:761px) and (max-height:820px){
+ .messages{padding:10px clamp(14px,3vw,42px);gap:10px}
+ .messages.is-welcome{overflow:hidden}
+ .welcome{padding:0}
+ .welcome-grid{min-height:0;padding:18px 24px;gap:16px}
+ .welcome-art{min-height:185px}
+ .welcome h1{font-size:clamp(23px,2vw,29px);margin-bottom:6px}
+ .welcome p{font-size:11px;line-height:1.7;margin:6px 0}
+ .welcome-points{margin-top:9px}
+ .suggestion-heading{margin:12px 3px 8px}
+ .suggestion{min-height:68px;padding-top:10px;padding-bottom:10px}
+}
+
 </style>
 </head>
 <body>
@@ -477,7 +494,7 @@ function addMessage(m,i,c){
 const lastIdx=(c,r)=>{for(let i=c.messages.length-1;i>=0;i--)if(c.messages[i].role===r)return i;return -1};
 const SUG=["چرا آسمان آبی دیده می‌شود؟","قانون اهم را با مثال توضیح بده.","فرق واکنش فیزیکی و شیمیایی چیست؟","چرخهٔ سنگ را مرحله‌به‌مرحله بگو.","یک الگوریتم پایتون را مرحله‌به‌مرحله تحلیل کن.","نیمه‌عمر چیست و چگونه حساب می‌شود؟"];
 function renderMessages(){
- const box=$("#messages");box.textContent="";const c=active();$("#activeTitle").textContent=c?c.title:"گفت‌وگوی جدید";
+ const box=$("#messages");box.textContent="";const c=active();box.classList.toggle("is-welcome",!c||!c.messages.length);$("#activeTitle").textContent=c?c.title:"گفت‌وگوی جدید";
  $("#subTitle").textContent=c&&c.messages.length?fa(c.messages.length)+" پیام":"دستیار علمی آزمایشگاه تیا";
  if(!c||!c.messages.length){const w=document.createElement("div");w.className="welcome";w.innerHTML='<div class="welcome-grid"><div class="welcome-copy"><div class="welcome-eyebrow"><span class="eyebrow-pulse"></span> فضای هوشمند تیا <span class="welcome-tag">دستیار علمی</span></div><h1>از یک سؤال شروع کن،<br><span>به کشف برس.</span></h1><p>ایده‌هایت را بررسی کن، مفاهیم دشوار را ساده‌تر بفهم و قدم‌به‌قدم به جواب برس. تیا برای یادگیری، تحلیل و ساختن کنار توست.</p><div class="welcome-points"><span>پاسخ فارسی</span><span>توضیح مرحله‌ای</span><span>گفت‌وگوهای ذخیره‌شده</span></div></div><div class="welcome-art" aria-hidden="true"><div class="art-grid"></div><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-orbit orbit-three"></div><i class="art-node node-one"></i><i class="art-node node-two"></i><i class="art-node node-three"></i><div class="art-core"><span class="core-atmosphere"></span><span class="core-orbit orbit-a"></span><span class="core-orbit orbit-b"></span><img class="tia-core-logo" src="../assets/logo-84.png" alt="نشان تیا" width="84" height="84"></div><div class="art-caption">THINK · EXPLORE · CREATE</div></div></div><div class="suggestion-heading"><b>از اینجا شروع کن</b><span>یک پیشنهاد را انتخاب کن یا سؤال خودت را بنویس</span></div><div class="suggestions"></div>';
   const sg=w.querySelector(".suggestions");SUG.sort(()=>Math.random()-.5).slice(0,3).forEach(t=>{const b=document.createElement("button");b.className="suggestion";b.textContent=t;b.onclick=()=>send(t);sg.append(b)});box.append(w);return}
