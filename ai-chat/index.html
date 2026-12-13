@@ -342,6 +342,8 @@ body{background:radial-gradient(ellipse at 74% -18%,#2520444d 0,transparent 34%)
 /* Mobile layout: avoid a phantom grid row above the chat workspace. */
 @media(max-width:760px){
   .app{display:block;position:relative;width:100%;height:100dvh;min-height:0}
+  .sidebar{position:fixed;z-index:5;inset:0 0 0 auto;width:min(310px,86vw);transform:translateX(105%);transition:transform .2s}
+  .sidebar.open{transform:none;box-shadow:0 0 0 100vmax #0009}
   .main{display:flex;width:100%;height:100dvh;min-height:0}
 }
 
