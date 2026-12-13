@@ -101,6 +101,10 @@ const path = require("node:path");
     }
     if (modErrors.length) throw new Error("Module errors: " + modErrors.slice(0, 3).join(" | "));
 
+    // Reset page-level diagnostics: earlier sandboxed module frames can emit expected SecurityErrors.
+    pageErrors.length = 0;
+    consoleErrors.length = 0;
+
     // The full Tia AI workspace must render its real brand mark and custom sphere without calling the API.
     await page.goto("http://127.0.0.1:4173/ai-chat/", { waitUntil: "domcontentloaded" });
     await page.locator(".welcome-grid").waitFor({ timeout: 15000 });
