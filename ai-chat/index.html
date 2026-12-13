@@ -288,12 +288,62 @@ dialog{box-shadow:0 24px 80px #0007}
  .suggestion:hover,.send:hover{transform:none}
 }
 
+
+/* TIA signature identity: black space, violet light, and the real Tia mark */
+:root{color-scheme:dark;--bg:#030407;--side:#08090f;--panel:#0b0d14;--card:#10131d;--user:#1b1930;--userline:#5d50aa;--code:#05060a;--line:#202638;--line2:#35405a;--text:#f2f4ff;--muted:#a0abc1;--soft:#6e7a94;--accent:#8d7aff;--link:#c2b5ff;--cyan:#54d9e8;--ok:#61d9b1}
+:root[data-theme=light]{color-scheme:light;--bg:#eef2fa;--side:#f8faff;--panel:#fff;--card:#fff;--user:#e9e5ff;--userline:#b7aaf3;--code:#f1f4fb;--line:#dce3f0;--line2:#c3cee2;--text:#192541;--muted:#566783;--soft:#7584a0;--accent:#6654df;--link:#5140c4;--cyan:#168ba3;--ok:#16845d}
+body{background:radial-gradient(ellipse at 74% -18%,#2520444d 0,transparent 34%),radial-gradient(ellipse at 0 100%,#102b3933 0,transparent 33%),#030407}
+:root[data-theme=light] body{background:radial-gradient(ellipse at 85% -10%,#a9a0f02b,transparent 36%),var(--bg)}
+.sidebar{background:linear-gradient(180deg,#0b0d14 0%,#07080d 55%,#050609 100%);border-left:1px solid #252b3b;box-shadow:8px 0 42px #0007}
+:root[data-theme=light] .sidebar{background:linear-gradient(180deg,#fff,#f4f6fc);border-left-color:var(--line)}
+.brand .logo{width:46px;height:46px;overflow:visible;background:transparent;box-shadow:none;border-radius:14px;flex:none}
+.brand .logo img{display:block;width:46px;height:46px;object-fit:cover;border-radius:14px;box-shadow:0 0 0 1px #b6a4ff45,0 7px 25px #735dff55,0 0 28px #6f65ff26}
+.top{background:linear-gradient(180deg,#0b0d14ee,#07080ddf);border-bottom-color:#202638;backdrop-filter:blur(18px)}
+:root[data-theme=light] .top{background:#f8faffdf;border-bottom-color:var(--line)}
+.welcome-grid{background:radial-gradient(circle at 79% 49%,#5f4bbf23 0,transparent 32%),radial-gradient(circle at 62% 100%,#126b7b18 0,transparent 35%),linear-gradient(132deg,#090a10 0%,#0b0d15 48%,#070b10 100%);border-color:#8c82c13d;box-shadow:0 24px 70px #0009,inset 0 1px #ffffff0c,0 0 0 1px #ffffff03}
+.welcome-grid:before{opacity:.23;background-image:radial-gradient(#bac7ff 1px,transparent 1px);background-size:25px 25px}
+.welcome-grid:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(115deg,transparent 35%,#9a8bff05 52%,transparent 72%)}
+.welcome-eyebrow{color:#69d8e7}.welcome-tag{border-color:#9c89ff55;color:#c5b8ff;background:#8d7aff14}
+.welcome h1 span{background:linear-gradient(100deg,#58d8e8 0%,#8d7aff 55%,#bca9ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 5px 22px #8d7aff35)}
+.welcome-points span{background:#ffffff06;border-color:#333b54;color:#aab5cb}
+.welcome-art{filter:drop-shadow(0 18px 34px #0009)}
+.art-grid{background:radial-gradient(circle,#a7aaffbd 0 1px,transparent 1.5px);background-size:17px 17px;opacity:.34}
+.art-orbit{border-color:#a28bff70;box-shadow:0 0 24px #8772ff14}.art-orbit.orbit-two{border-color:#53d9e866}.art-orbit.orbit-three{border-color:#b3a5ff50}
+.art-core{width:128px;height:128px;border-radius:50%;position:relative;isolation:isolate;display:grid;place-items:center;overflow:visible;border:1px solid #b6a7ff87;background:radial-gradient(circle at 31% 25%,#ffffff23 0 2%,transparent 20%),radial-gradient(circle at 34% 31%,#28233e 0%,#11121d 42%,#08090e 70%,#020306 100%);box-shadow:0 0 0 7px #8d7aff0c,0 0 0 14px #51d5e80a,0 0 45px #7764fb66,0 25px 44px #000b,inset 10px 8px 21px #ffffff0b,inset -20px -20px 34px #000e}
+.art-core:before{content:"";position:absolute;z-index:0;inset:-10px;border:1px solid #8e7cff77;border-radius:50%;transform:rotate(-25deg) scaleY(.55);box-shadow:0 0 15px #8d7aff35}
+.art-core:after{content:"";position:absolute;z-index:0;inset:8px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#8d7aff0b,transparent 67%);box-shadow:inset 0 0 22px #9a8aff17;pointer-events:none}
+.tia-core-logo{position:relative;z-index:2;display:block;width:70px;height:70px;object-fit:cover;border-radius:20px;border:1px solid #c8baff8c;box-shadow:0 0 0 5px #8c78ff12,0 0 28px #806cff88,0 8px 20px #000b}
+.core-atmosphere{position:absolute;z-index:1;inset:20px;border-radius:50%;background:radial-gradient(circle,#9a8aff2c,transparent 70%);filter:blur(7px)}
+.core-orbit{position:absolute;z-index:1;left:50%;top:50%;display:block;width:162px;height:54px;border:1px solid #a68eff9c;border-radius:50%;box-shadow:0 0 12px #9c83ff30;pointer-events:none}
+.core-orbit.orbit-a{transform:translate(-50%,-50%) rotate(-25deg)}
+.core-orbit.orbit-b{width:182px;height:78px;border-color:#54d9e879;transform:translate(-50%,-50%) rotate(35deg);opacity:.62}
+.art-node{border:2px solid #f6f3ff;background:#8f7bff;box-shadow:0 0 19px #8d7aff}.node-one{background:#54d9e8;box-shadow:0 0 17px #54d9e8}.node-three{background:#be9cff;box-shadow:0 0 17px #be9cff}
+.art-caption{color:#77839d;letter-spacing:2.5px}
+.suggestion{background:linear-gradient(145deg,#10131d,#0b0e16);border-color:#283047;box-shadow:0 10px 24px #0007}
+.suggestion:before{background:#8d7aff25;color:#c5b8ff}.suggestion:hover{background:linear-gradient(145deg,#171627,#0d1820);border-color:#8d7affb5}
+.message .bubble{background:linear-gradient(145deg,#10131d,#0b0e15);border-color:#273047}.message.user .bubble{background:linear-gradient(125deg,#211e39,#151929);border-color:#5c50a3}
+.avatar{background:linear-gradient(145deg,#8d7aff33,#54d9e81c);border-color:#8d7aff49}
+.composer{background:linear-gradient(145deg,#10131d,#090b11);border-color:#3a4260;box-shadow:0 18px 48px #000a,inset 0 1px #ffffff0e}
+.composer:focus-within{border-color:#9c89ffb0;box-shadow:0 18px 48px #000a,0 0 0 4px #8d7aff16}
+.send{background:linear-gradient(110deg,#8d7aff,#5d78dd 58%,#2099ad)}
+:root[data-theme=light] .welcome-grid{background:radial-gradient(circle at 78% 50%,#7565e514,transparent 33%),linear-gradient(132deg,#fff,#f2f4ff 58%,#edf9fb);border-color:#cdd5e8;box-shadow:0 18px 48px #25355712}
+:root[data-theme=light] .welcome-grid:before{opacity:.1}
+:root[data-theme=light] .welcome-points span{background:#ffffffa8;border-color:#dce3f0;color:#566783}
+:root[data-theme=light] .art-core{box-shadow:0 0 0 7px #8d7aff0c,0 0 0 14px #51d5e80a,0 0 42px #7764fb55,0 20px 36px #26375a36,inset 10px 8px 21px #ffffff0b,inset -20px -20px 34px #000e}
+:root[data-theme=light] .suggestion{background:linear-gradient(145deg,#fff,#f3f5fc);border-color:#dce3f0}
+:root[data-theme=light] .message .bubble{background:#fff;border-color:#dce3f0}
+:root[data-theme=light] .message.user .bubble{background:#e9e5ff;border-color:#b7aaf3}
+:root[data-theme=light] .composer{background:linear-gradient(145deg,#fff,#f5f7ff);border-color:#c3cee2}
+@media(max-width:760px){.sidebar{background:linear-gradient(180deg,#0b0d14,#050609)}:root[data-theme=light] .sidebar{background:linear-gradient(180deg,#fff,#f4f6fc)}.art-core{width:112px;height:112px}.tia-core-logo{width:62px;height:62px;border-radius:18px}.core-orbit{width:145px;height:48px}.core-orbit.orbit-b{width:160px;height:68px}}
+@media(max-width:480px){.tia-core-logo{width:55px;height:55px;border-radius:16px}.art-core{width:102px;height:102px}.core-orbit{width:132px;height:45px}.core-orbit.orbit-b{width:148px;height:62px}}
+@media(prefers-reduced-motion:reduce){.art-core,.art-orbit,.art-node{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body>
 <div class="app">
 <aside class="sidebar" id="sidebar" aria-label="فهرست گفتگوها">
- <div class="brand"><div class="logo" aria-hidden="true">ت</div><div><b>هوش مصنوعی تیا</b><small>دستیار علمی آزمایشگاه تیا</small></div></div>
+ <div class="brand"><div class="logo"><img src="../assets/logo-84.png" alt="نشان تیا" width="46" height="46"></div><div><b>هوش مصنوعی تیا</b><small>دستیار علمی آزمایشگاه تیا</small></div></div>
  <button class="btn primary" id="newChat">＋ گفت‌وگوی جدید</button>
  <input class="search" id="searchChats" type="search" placeholder="جست‌وجو در گفتگوها..." aria-label="جست‌وجو در گفتگوها">
  <div class="tabs" role="tablist"><button class="btn" id="tabAll" role="tab" aria-pressed="true">گفتگوها</button><button class="btn" id="tabArc" role="tab" aria-pressed="false">بایگانی</button></div>
@@ -412,7 +462,7 @@ const SUG=["چرا آسمان آبی دیده می‌شود؟","قانون اه�
 function renderMessages(){
  const box=$("#messages");box.textContent="";const c=active();$("#activeTitle").textContent=c?c.title:"گفت‌وگوی جدید";
  $("#subTitle").textContent=c&&c.messages.length?fa(c.messages.length)+" پیام":"دستیار علمی آزمایشگاه تیا";
- if(!c||!c.messages.length){const w=document.createElement("div");w.className="welcome";w.innerHTML='<div class="welcome-grid"><div class="welcome-copy"><div class="welcome-eyebrow"><span class="eyebrow-pulse"></span> فضای هوشمند تیا <span class="welcome-tag">دستیار علمی</span></div><h1>از یک سؤال شروع کن،<br><span>به کشف برس.</span></h1><p>ایده‌هایت را بررسی کن، مفاهیم دشوار را ساده‌تر بفهم و قدم‌به‌قدم به جواب برس. تیا برای یادگیری، تحلیل و ساختن کنار توست.</p><div class="welcome-points"><span>پاسخ فارسی</span><span>توضیح مرحله‌ای</span><span>گفت‌وگوهای ذخیره‌شده</span></div></div><div class="welcome-art" aria-hidden="true"><div class="art-grid"></div><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-orbit orbit-three"></div><i class="art-node node-one"></i><i class="art-node node-two"></i><i class="art-node node-three"></i><div class="art-core"><span class="art-spark">✳</span><b>تیا</b><small>AI</small></div><div class="art-caption">THINK · EXPLORE · CREATE</div></div></div><div class="suggestion-heading"><b>از اینجا شروع کن</b><span>یک پیشنهاد را انتخاب کن یا سؤال خودت را بنویس</span></div><div class="suggestions"></div>';
+ if(!c||!c.messages.length){const w=document.createElement("div");w.className="welcome";w.innerHTML='<div class="welcome-grid"><div class="welcome-copy"><div class="welcome-eyebrow"><span class="eyebrow-pulse"></span> فضای هوشمند تیا <span class="welcome-tag">دستیار علمی</span></div><h1>از یک سؤال شروع کن،<br><span>به کشف برس.</span></h1><p>ایده‌هایت را بررسی کن، مفاهیم دشوار را ساده‌تر بفهم و قدم‌به‌قدم به جواب برس. تیا برای یادگیری، تحلیل و ساختن کنار توست.</p><div class="welcome-points"><span>پاسخ فارسی</span><span>توضیح مرحله‌ای</span><span>گفت‌وگوهای ذخیره‌شده</span></div></div><div class="welcome-art" aria-hidden="true"><div class="art-grid"></div><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-orbit orbit-three"></div><i class="art-node node-one"></i><i class="art-node node-two"></i><i class="art-node node-three"></i><div class="art-core"><span class="core-atmosphere"></span><span class="core-orbit orbit-a"></span><span class="core-orbit orbit-b"></span><img class="tia-core-logo" src="../assets/logo-84.png" alt="نشان تیا" width="84" height="84"></div><div class="art-caption">THINK · EXPLORE · CREATE</div></div></div><div class="suggestion-heading"><b>از اینجا شروع کن</b><span>یک پیشنهاد را انتخاب کن یا سؤال خودت را بنویس</span></div><div class="suggestions"></div>';
   const sg=w.querySelector(".suggestions");SUG.sort(()=>Math.random()-.5).slice(0,3).forEach(t=>{const b=document.createElement("button");b.className="suggestion";b.textContent=t;b.onclick=()=>send(t);sg.append(b)});box.append(w);return}
  c.messages.forEach((m,i)=>addMessage(m,i,c));
  if(busy){const p=document.createElement("div");p.className="message";p.innerHTML='<div class="avatar" aria-hidden="true">ت</div><div class="bubble typing" aria-label="در حال آماده‌سازی پاسخ"><i></i><i></i><i></i></div>';box.append(p)}

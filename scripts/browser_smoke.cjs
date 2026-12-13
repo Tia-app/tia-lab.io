@@ -101,7 +101,38 @@ const path = require("node:path");
     }
     if (modErrors.length) throw new Error("Module errors: " + modErrors.slice(0, 3).join(" | "));
 
-    console.log("PASS: home renders, invalid stored JSON is tolerated, and labs/favorites/history/dashboard navigation and the learning quiz work.");
+    // The full Tia AI workspace must render its real brand mark and custom sphere without calling the API.
+    await page.goto("http://127.0.0.1:4173/ai-chat/", { waitUntil: "domcontentloaded" });
+    await page.locator(".welcome-grid").waitFor({ timeout: 15000 });
+    const aiUi = await page.evaluate(() => ({
+      title: document.title,
+      sidebarLogoWidth: document.querySelector(".brand .logo img")?.naturalWidth || 0,
+      orbLogoWidth: document.querySelector(".art-core .tia-core-logo")?.naturalWidth || 0,
+      suggestions: document.querySelectorAll(".suggestions .suggestion").length,
+      hasComposer: !!document.querySelector("#prompt"),
+      hasHistory: !!document.querySelector("#chatList"),
+      hasMemory: !!document.querySelector("#openMem"),
+      hasWebSearch: !!document.querySelector("#btnSearch"),
+      horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth + 2
+    }));
+    if (aiUi.sidebarLogoWidth < 80 || aiUi.orbLogoWidth < 80 || aiUi.suggestions !== 3 ||
+        !aiUi.hasComposer || !aiUi.hasHistory || !aiUi.hasMemory || !aiUi.hasWebSearch || aiUi.horizontalOverflow) {
+      throw new Error("Tia AI workspace check failed: " + JSON.stringify(aiUi));
+    }
+    await page.locator("#openSet").click();
+    await page.locator("#dSet[open]").waitFor();
+    await page.locator("#sTheme").selectOption("dark");
+    if (await page.locator("html").getAttribute("data-theme") !== "dark") throw new Error("AI chat dark theme control failed.");
+    await page.locator("#dSet [data-close]").last().click();
+    await page.locator("#btnSearch").click();
+    if (await page.locator("#btnSearch").getAttribute("aria-pressed") !== "true") throw new Error("AI chat web-search toggle failed.");
+    await page.locator("#btnMem").click();
+    if (await page.locator("#btnMem").getAttribute("aria-pressed") !== "false") throw new Error("AI chat memory toggle failed.");
+    await page.locator("#newChat").click();
+    if (!await page.locator("#activeTitle").innerText().then(x => x.includes("گفت"))) throw new Error("AI chat new-conversation control failed.");
+    if (pageErrors.length) throw new Error("AI chat JavaScript errors: " + pageErrors.join(" | "));
+
+    console.log("PASS: home, navigation, all modules, quiz, and branded AI workspace interactions work.");
   } finally {
     if (browser) await browser.close();
     server.kill();
