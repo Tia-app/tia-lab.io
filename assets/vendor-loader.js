@@ -1,6 +1,6 @@
 /* بارگیری تنبل three.js: صفحه را متوقف نمی‌کند.
-   - پس از بالا آمدن صفحه، در زمان بیکاری از نسخهٔ محلی (assets/vendor/three.min.js) گرفته می‌شود.
-   - اگر سه‌بعدی زودتر لازم شد (window.TIA_need3d)، همان لحظه و همزمان گرفته می‌شود.
+   - فقط پس از تعامل کاربر (یا بیکاری طولانی روی اینترنت خوب) گرفته می‌شود تا پهنای باند تلفن هدر نرود.
+   - اگر سه‌بعدی زودتر لازم شد (window.TIA_need3d)، همان لحظه از نسخهٔ محلی خواسته می‌شود.
    - اگر نسخهٔ محلی نبود، از CDN. */
 (function(){
   var local=new URL("assets/vendor/three.min.js",document.baseURI).href,cdn="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js",busy=false;
@@ -15,6 +15,8 @@
     fetch(local).then(function(r){if(!r.ok)throw 0;return r.text()}).then(run).catch(function(){
       var s=document.createElement("script");s.src=cdn;s.crossOrigin="anonymous";document.head.appendChild(s)});
   }
-  function later(){(window.requestIdleCallback||function(f){setTimeout(f,1200)})(prefetch,{timeout:4000})}
-  if(document.readyState==="complete")later();else addEventListener("load",later);
+  var c=navigator.connection||{},slow=c.saveData===true||/(^|-)2g$/.test(c.effectiveType||"");
+  function idle(){if(slow)return;(window.requestIdleCallback||function(f){setTimeout(f,1500)})(prefetch,{timeout:8000})}
+  if(document.readyState==="complete")setTimeout(idle,4000);else addEventListener("load",function(){setTimeout(idle,4000)},{once:true});
+  ["pointerdown","keydown","wheel","touchstart"].forEach(function(e){addEventListener(e,prefetch,{once:true,passive:true})});
 })();
