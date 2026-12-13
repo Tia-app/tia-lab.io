@@ -232,3 +232,6 @@ body.space-theme #view-home .cards{grid-template-columns:repeat(4,minmax(0,1fr))
  body.space-theme #view-home .hero-stage .hc-b{display:none}
  body.space-theme #view-home .hero-stage .hc-a{top:0}
 }
+
+/* پوستهٔ روشن: گرادیان عنوان روی پس‌زمینهٔ روشن خوانا بماند */
+body.space-theme.light #view-home .hero h1 span{background:linear-gradient(90deg,#6b4fe0,#0b7f95 55%,#7a54d6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:none}
