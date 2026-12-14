@@ -16,7 +16,7 @@ else if(a==="sh")cp(ROUTES.u(li,mi)+"#~"+btoa(unescape(encodeURIComponent(JSON.s
 else if(a==="fs"){c?c.requestFullscreen&&c.requestFullscreen():toast("این بخش نمودار ندارد.")}
 else if(a==="ps"){TIA.pause=!TIA.pause;e.target.textContent=TIA.pause?"ادامه انیمیشن":"توقف انیمیشن"}
 else if(a==="rs"){localStorage.removeItem(k);openModule(li,mi,{})}};
-const pn=document.createElement("div");pn.className="pn";pn.innerHTML=(mi>0?`<button class="btn ghost" data-n="-1">→ ${l.mods[mi-1]}</button>`:"<span></span>")+(mi<9?`<button class="btn ghost" data-n="1">${l.mods[mi+1]} ←</button>`:"<span></span>");t.appendChild(pn);
+const pn=document.createElement("div");pn.className="pn";pn.innerHTML=(mi>0?`<button class="btn ghost" data-n="-1">→ ${l.mods[mi-1]}</button>`:"<span></span>")+(mi<l.mods.length-1?`<button class="btn ghost" data-n="1">${l.mods[mi+1]} ←</button>`:"<span></span>");t.appendChild(pn);
 pn.onclick=e=>{const n=e.target.dataset.n;if(n)openModule(li,mi+ +n)}};
 const pal=document.createElement("div");pal.id="pal";pal.innerHTML='<div><input placeholder="جست‌وجوی هر بخش یا آزمایشگاه…"><ul></ul></div>';document.body.appendChild(pal);const pi=pal.querySelector("input"),pu=pal.querySelector("ul"),all=[];let items=[],sel=0;
 labs.forEach((l,i)=>l.mods.forEach((m,j)=>all.push([i,j,m,l.name])));
