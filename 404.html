@@ -30,7 +30,6 @@ h1{font-size:28px;margin:6px 0}p{color:var(--muted);font-size:14px;line-height:2
 </nav>
 </main>
 <script>
-/* پیوندها روی هر میزبان و هر نشانی‌ای کار کنند: ریشه از نشانی جاری ساخته می‌شود. */
 (()=>{const base=location.pathname.startsWith("/tia-lab.io/")?"/tia-lab.io/":"/";document.querySelectorAll("#links a").forEach(a=>{const m=/^https:\/\/tia-app\.github\.io\/tia-lab\.io\/(.*)$/.exec(a.href);if(m)a.href=location.origin+base+m[1]})})();
 </script>
 </body>
