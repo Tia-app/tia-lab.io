@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Subset the Vazirmatn variable font to the characters this site uses.
 
 Keeps: every character found in the site's .html/.js/.css/.json/.md files,
@@ -24,7 +23,6 @@ FONT = ROOT / "assets" / "vendor" / "Vazirmatn-variable.woff2"
 SUFFIXES = {".html", ".js", ".css", ".json", ".webmanifest", ".md"}
 SKIP_DIRS = {".git", "node_modules"}
 
-# Always keep, whatever the pages contain.
 ALWAYS = (
     set(range(0x20, 0x7F))      # Basic Latin
     | set(range(0x600, 0x700))  # Arabic / Persian letters and digits

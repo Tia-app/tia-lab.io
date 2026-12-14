@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Download third-party files into the repo so the site does not depend on CDNs.
 
 Run on a computer WITH internet access, from the repository root:
@@ -47,7 +46,7 @@ def fetch(url, timeout=40, retries=3):
             if e.code not in (429, 500, 502, 503, 504):
                 break
             time.sleep(2 * (i + 1))
-        except Exception as e:  # network error, timeout, ...
+        except Exception as e:  
             last = e
             time.sleep(1 + i)
     raise RuntimeError("%s -> %s" % (url, last))
@@ -154,7 +153,7 @@ def do_people(force):
             orig = (j.get("originalimage") or {}).get("source")
             cands = []
             if th:
-                cands.append(re.sub(r"/\d+px-", "/500px-", th))  # 500px is a standard Wikimedia thumbnail size
+                cands.append(re.sub(r"/\d+px-", "/500px-", th))  
                 cands.append(th)
             if not cands and orig:
                 cands.append(orig)
@@ -178,7 +177,7 @@ def do_people(force):
             credits.append("%s\t%s\t%s" % (k, page, src))
             ok_n += 1
             print("photo ok:", k)
-            time.sleep(0.4)  # be polite to Wikimedia
+            time.sleep(0.4)  
         except Exception as e:
             fail.append((k, str(e)[:120]))
     if credits:
