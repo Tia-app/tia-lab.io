@@ -76,7 +76,7 @@ def details():
 DET = details()
 FOOT_OLD = '<a href="biology/">زیست\u200cشناسی</a></div><div><h2>منابع</h2>'
 FOOT_NEW = '<a href="biology/">زیست\u200cشناسی</a><a href="chemistry/">شیمی</a></div><div><h2>منابع</h2>'
-SCRIPTS = ["kit.js?v=4", "real.js?v=3","newmods.js?v=2", "chem.js?v=7", "phys2.js?v=7", "bio5.js?v=5", "earth.js?v=4", "learn.js?v=4", "a11y.js?v=1", "pwa.js?v=2"]
+SCRIPTS = ["kit.js?v=4", "real.js?v=3","newmods.js?v=2", "chem.js?v=7", "chem100.js?v=1", "phys2.js?v=7", "bio5.js?v=5", "earth.js?v=4", "learn.js?v=4", "a11y.js?v=1", "pwa.js?v=2"]
 
 def patch_common(t):
     t = re.sub(r"const labs=\[.*?\n\];", lambda _: new_block, t, count=1, flags=re.S)
