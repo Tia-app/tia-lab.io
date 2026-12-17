@@ -62,7 +62,7 @@ seen.length = 0;
 r = await call("/chat", { body: { message: "قانون اهم یعنی چه؟", history: [{ role: "user", content: "سلام" }, { role: "assistant", content: "سلام" }], context: { lab: "فیزیک", module: "قانون اهم و مقاومت", url: "physics/ohm-law/", controls: [{ label: "ولتاژ V (ولت)", value: "6" }] } } });
 j = await r.json();
 ok(r.status === 200 && j.success && j.answer === "پاسخ آزمایشی" && j.usedContext && !j.fallback && j.sources.length >= 1 && j.sources[0].url.startsWith("https://tia-app.github.io/tia-lab.io/"), "chat: answer, sources with site URLs, usedContext");
-ok(seen.length === 1 && seen[0].model === "@cf/google/gemma-4-26b-a4b-it" && seen[0].input.messages[0].content.includes("ولتاژ V (ولت) = 6") && seen[0].input.max_tokens === 700, "model called with page state in prompt (model id from env/default)");
+ok(seen.length === 1 && seen[0].model === "@cf/google/gemma-4-26b-a4b-it" && seen[0].input.messages[0].content.includes("ولتاژ V (ولت) = 6") && seen[0].input.max_completion_tokens === 2200 && seen[0].input.chat_template_kwargs.enable_thinking === false, "model called with page state in prompt (model id from env/default)");
 ok(j.sources.some(s => s.url.endsWith("physics/ohm-law/")), "sources include the Ohm page");
 r = await call("/chat", { body: { message: "قانون اهم", search: true, mode: "general" } }); j = await r.json(); ok(j.success && !j.usedContext, "widget's extra fields (search, mode) accepted; no context -> usedContext false");
 // تزریق دستور در زمینه فقط داده می‌ماند (در prompt)
