@@ -49,6 +49,8 @@ const MOCK = (support) => `
   const URL3D = B + "physics/ohm-law/";
   async function open(ctxOpts, mock) {
     const ctx = await browser.newContext({ viewport: { width: 1100, height: 900 }, ...ctxOpts });
+    // Chrome تازه requestPermission دارد و در حالت headless بدون مجوز رد می‌کند
+    await ctx.grantPermissions(["accelerometer", "gyroscope", "magnetometer"]).catch(() => {});
     if (mock) await ctx.addInitScript(mock);
     const page = await ctx.newPage(); const errs = []; page.errs = errs;
     page.on("pageerror", e => errs.push(e.message)); page.on("console", m => { if (m.type() === "error" && !/403|Failed to load resource/.test(m.text())) errs.push(m.text()); });
