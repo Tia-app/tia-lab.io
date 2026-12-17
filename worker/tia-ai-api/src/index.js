@@ -68,14 +68,16 @@ export async function handle(req, env, ctx0) {
   const passages = search(idx, q, 4, { boostUrl });
   const sources = sourcesOf(passages, INDEX_JSON.site);
 
-  let answer, fallback = false, provider = null;
+  let answer, fallback = false, provider = null, reason;
   try {
     const r = await generate(env, buildMessages({ message, history, context, passages }));
     answer = r.text; provider = r.provider;
   } catch (e) {
     fallback = true; answer = fallbackAnswer(passages);
+    reason = String((e && e.message) || e).slice(0, 160);
+    console.error("model_failed:", reason);
   }
-  return json({ success: true, answer, sources, usedContext: !!context, fallback, provider }, 200, c.h);
+  return json({ success: true, answer, sources, usedContext: !!context, fallback, provider, ...(reason ? { reason } : {}) }, 200, c.h);
 }
 
 export default { fetch: (req, env, ctx) => handle(req, env, ctx).catch(() => json({ success: false, error: "ai_unavailable" }, 500, {})) };
