@@ -108,8 +108,9 @@ const MOCK = (support) => `
     await page.waitForSelector('.d3tb button[data-k="gyro"]', { timeout: 8000 });
     ok(await page.isVisible('.d3tb button[data-k="st"]'), "sensor and split-screen buttons appear on touch devices");
     await page.click('.d3tb button[data-k="gyro"]');
-    const sendO = (a, b, g) => page.evaluate(([a, b, g]) => { const e = new Event("deviceorientation"); e.alpha = a; e.beta = b; e.gamma = g; window.dispatchEvent(e); }, [a, b, g]);
-    const settle = async (pred) => { let L; for (let i = 0; i < 40; i++) { L = await look(); if (pred(L)) return L; await page.waitForTimeout(100); } return L; };
+    let lastO = null;
+    const sendO = (a, b, g) => { lastO = [a, b, g]; return page.evaluate(([a, b, g]) => { const e = new Event("deviceorientation"); e.alpha = a; e.beta = b; e.gamma = g; window.dispatchEvent(e); }, [a, b, g]); };
+    const settle = async (pred) => { let L; for (let i = 0; i < 80; i++) { L = await look(); if (pred(L)) return L; if (lastO) await sendO(...lastO); await page.waitForTimeout(100); } return L; };
     const look = () => page.evaluate(() => { const x = document.querySelector(".d3box canvas").__xr, T = THREE, f = new T.Vector3(0, 0, -1).applyQuaternion(x.cam.quaternion); return { f: f.toArray().map(v => +v.toFixed(3)), p: x.cam.position.toArray().map(v => +v.toFixed(2)) }; });
     await sendO(40, 90, 0); let L = await settle(l => l.f[2] < -.9);
     ok(Math.abs(L.f[0]) < .01 && Math.abs(L.f[1]) < .01 && L.f[2] < -.99, "phone upright (beta 90): camera looks horizontally forward " + JSON.stringify(L.f));
