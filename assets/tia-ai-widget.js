@@ -33,6 +33,8 @@
     send: "ارسال",
     typing: "در حال نوشتن…",
     search: "جست‌وجو در اینترنت (آزمایشی)",
+    seePage: "دیدن صفحه: وضعیت آزمایش فعلی را برای تیا ای‌آی بفرست",
+    seeNote: "تیا ای‌آی وضعیت این صفحه را دید.",
     disclaimer: "پاسخ‌ها ممکن است اشتباه باشند؛ برای موارد مهم منبع را بررسی کن.",
     openLabel: "باز کردن گفت‌وگو با تیا ای‌آی",
     closeLabel: "بستن گفت‌وگو",
@@ -146,6 +148,7 @@
     '<textarea id="input" rows="1" maxlength="' + MAX_MESSAGE + '" aria-label="' + TEXT.placeholder + '" placeholder="' + TEXT.placeholder + '"></textarea>' +
     '<button class="send" id="send" type="button">' + TEXT.send + "</button>" +
     "</div>" +
+    '<label class="opts" id="seeRow" hidden><input type="checkbox" id="seepage" checked><span>' + TEXT.seePage + "</span></label>" +
     '<label class="opts"><input type="checkbox" id="search"><span>' + TEXT.search + "</span></label>" +
     '<div class="fine">' + TEXT.disclaimer + "</div>" +
     "</div>" +
@@ -161,6 +164,38 @@
     if (text != null) n.textContent = text;
     return n;
   }
+
+  /* وضعیت صفحهٔ فعلی (فقط متن کوتاه: عنوان‌ها، لغزنده‌ها، خروجی‌ها، توضیح سه‌بعدی، متن انتخاب‌شده) */
+  function pageContext() {
+    try {
+      var tool = document.querySelector(".tool");
+      if (!tool) return null;
+      var t = function (n) { return n ? String(n.textContent || "").replace(/\s+/g, " ").trim() : ""; };
+      var h1 = tool.querySelector("h1"), kick = tool.querySelector(".kicker");
+      var ctx = { module: t(h1).slice(0, 120), lab: "", url: (function () { try { var root = new URL(".", document.baseURI).pathname; return location.pathname.indexOf(root) === 0 ? location.pathname.slice(root.length) : location.pathname; } catch (e) { return ""; } })(), controls: [], readouts: [], headings: [], caption: "", selection: "" };
+      var k = t(kick); var m = /^([A-Za-z ]+)\s*\//.exec(k); ctx.lab = m ? m[1].trim() : "";
+      tool.querySelectorAll("input[type=range]").forEach(function (r) {
+        if (ctx.controls.length >= 12) return;
+        var l = r.closest("label"), name = (l && l.childNodes[0] ? l.childNodes[0].textContent : r.id) || "";
+        ctx.controls.push({ label: name.trim().slice(0, 60), value: String(r.value).slice(0, 40) });
+      });
+      tool.querySelectorAll("select, input[type=text], input[type=number]").forEach(function (e) {
+        if (ctx.controls.length >= 12 || e.closest(".kdata, .msn, .offpack")) return;
+        var l = e.closest("label"), name = (l && l.childNodes[0] ? l.childNodes[0].textContent : e.id) || "";
+        if (name.trim()) ctx.controls.push({ label: name.trim().slice(0, 60), value: String(e.value).slice(0, 40) });
+      });
+      tool.querySelectorAll(".bstat > div").forEach(function (d) {
+        if (ctx.readouts.length >= 10) return;
+        var b = d.querySelector("b"), sm = d.querySelector("small");
+        if (b && sm) ctx.readouts.push({ label: t(sm).slice(0, 60), value: t(b).slice(0, 60) });
+      });
+      tool.querySelectorAll("h2,h3").forEach(function (h) { if (ctx.headings.length < 6 && !h.closest(".msn")) { var x = t(h); if (x) ctx.headings.push(x.slice(0, 80)); } });
+      var cap = tool.querySelector("#d3cap"); if (cap) ctx.caption = t(cap).slice(0, 300);
+      var sel = window.getSelection && String(window.getSelection() || "").trim(); if (sel) ctx.selection = sel.slice(0, 300);
+      return ctx;
+    } catch (e) { return null; }
+  }
+  window.__tiaPageContext = pageContext;
 
   function validMsg(m) {
     return m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string";
@@ -313,7 +348,8 @@
         message: text,
         history: history,
         search: state.search,
-        mode: "general"
+        mode: "general",
+        context: (els.see && els.see.checked) ? pageContext() : undefined
       }),
       signal: ctrl.signal
     })
@@ -357,6 +393,7 @@
     els.launcher.setAttribute("aria-label", open ? TEXT.closeLabel : TEXT.openLabel);
     if (open) {
       els.hint.hidden = true;
+      if (els.seeRow) els.seeRow.hidden = !document.querySelector(".tool");
       try {
         sessionStorage.setItem(SEEN_KEY, "1");
       } catch (e) {}
@@ -393,6 +430,8 @@
     els.input = shadow.getElementById("input");
     els.send = shadow.getElementById("send");
     els.search = shadow.getElementById("search");
+    els.see = shadow.getElementById("seepage");
+    els.seeRow = shadow.getElementById("seeRow");
     els.close = shadow.getElementById("close");
     els.newchat = shadow.getElementById("newchat");
 

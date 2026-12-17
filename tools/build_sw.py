@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 html = (ROOT / "index.html").read_text(encoding="utf-8")
 refs = []
 # three.min.js عمداً پیش‌ذخیره نمی‌شود (۵۸۹KB)؛ بار اول در زمان بیکاری می‌آید و همان‌جا در حافظهٔ آفلاین ذخیره می‌شود.
-EXTRA = ["quiz/", "assets/question-bank.js?v=2", "assets/quiz.js?v=1"]
+EXTRA = ["quiz/", "sim/", "assets/question-bank.js?v=2", "assets/exam-engine.js?v=1", "assets/quiz.js?v=2"]
 for m in re.finditer(r'(?:src|href)="((?:assets/[^"#]+)|manifest\.webmanifest|favicon[^"]*)"', html):
     u = m.group(1)
     if u not in refs:
@@ -28,15 +28,70 @@ self.addEventListener("fetch",e=>{
  const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);if(u.origin!==location.origin)return;
  const nav=r.mode==="navigate"||(r.headers.get("accept")||"").includes("text/html");
  const net=()=>fetch(r).then(res=>{if(res&&res.ok){const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp)).catch(()=>{})}return res});
- const off=async()=>{const c=await caches.open(CACHE);let m=await c.match(r,{ignoreSearch:true});
-  if(!m&&nav)m=await c.match(new URL("index.html",self.registration.scope).href)||await c.match(self.registration.scope);
+ const off=async()=>{let m=await find(r,{ignoreSearch:true});
+  if(!m&&nav)m=await find(new URL("index.html",self.registration.scope).href)||await find(self.registration.scope);
   return m||new Response("بدون اینترنت",{status:503,headers:{"Content-Type":"text/plain; charset=utf-8"}})};
  /* صفحه‌ها: نسخهٔ ذخیره‌شده فوراً می‌آید و به‌روزرسانی در پس‌زمینه انجام می‌شود (stale-while-revalidate). */
- if(nav){e.respondWith((async()=>{const c=await caches.open(CACHE);const m=await c.match(r,{ignoreSearch:true});const n=net();if(m){n.catch(()=>{});return m}try{return await n}catch(_){return off()}})());return}
+ if(nav){e.respondWith((async()=>{const m=await find(r,{ignoreSearch:true});const n=net();if(m){n.catch(()=>{});return m}try{return await n}catch(_){return off()}})());return}
  /* دارایی‌ها: از حافظه، و به‌روزرسانی بی‌صدا در پس‌زمینه. */
- e.respondWith(caches.open(CACHE).then(async c=>{const m=await c.match(r);if(m){net().catch(()=>{});return m}return net().catch(off)}))});
+ e.respondWith((async()=>{const m=await find(r);if(m){net().catch(()=>{});return m}return net().catch(off)})())});
+/* بستهٔ آفلاین هر آزمایشگاه: حافظهٔ جدا با نام pack-<lab> که با به‌روزرسانی سرویس‌ورکر پاک نمی‌شود. */
+const META=()=>new URL("__pack_meta__",self.registration.scope).href;
+async function find(r,opt){const c=await caches.open(CACHE);let m=await c.match(r,opt);if(m)return m;
+ for(const k of await caches.keys()){if(k.startsWith("pack-")){const p=await caches.open(k);m=await p.match(r,opt);if(m)return m}}return null}
+async function packStatus(lab,say){const ok=await caches.has("pack-"+lab);if(!ok){say({type:"pack-status",lab,state:"none"});return}
+ const p=await caches.open("pack-"+lab),m=await p.match(META());if(!m){say({type:"pack-status",lab,state:"partial"});return}
+ const j=await m.json();say({type:"pack-status",lab,state:"ready",ver:j.ver,at:j.at,n:j.n,failed:j.failed})}
+async function packRun(d,say){const lab=d.lab,urls=d.urls||[],cache=await caches.open("pack-"+lab);let done=0,failed=0,i=0;
+ const base=self.registration.scope;
+ async function one(){while(i<urls.length){const u=urls[i++],req=new Request(new URL(u,base).href);
+  try{if(!(await cache.match(req))){const res=await fetch(req,{cache:"reload"});if(!res.ok)throw 0;await cache.put(req,res)}}catch(_){failed++}
+  done++;say({type:"pack-progress",lab,done,total:urls.length,failed})}}
+ await Promise.all([one(),one(),one(),one()]);
+ await cache.put(META(),new Response(JSON.stringify({ver:d.ver,at:Date.now(),n:urls.length,failed}),{headers:{"Content-Type":"application/json"}}));
+ say({type:"pack-status",lab,state:failed?"partial":"ready",ver:d.ver,at:Date.now(),n:urls.length,failed})}
+self.addEventListener("message",e=>{const d=e.data||{},src=e.source,say=m=>{try{src&&src.postMessage(m)}catch(_){}};
+ if(d.type==="pack")e.waitUntil(packRun(d,say));
+ else if(d.type==="pack-status")e.waitUntil(packStatus(d.lab,say));
+ else if(d.type==="pack-delete")e.waitUntil(caches.delete("pack-"+d.lab).then(()=>say({type:"pack-status",lab:d.lab,state:"none"})))});
 '''
 import json
 out = tpl.replace("%VER%", ver).replace("%PRE%", json.dumps(files, ensure_ascii=False))
 (ROOT / "sw.js").write_text(out, encoding="utf-8")
 print("sw.js:", len(files), "files, cache tia-" + ver)
+
+
+# ---- بستهٔ آفلاین هر آزمایشگاه: assets/offline-packs.json ----
+import os
+rt = (ROOT / "assets" / "routes.js").read_text(encoding="utf-8")
+R = json.loads(re.search(r"l:(\[.*?\]),m:", rt, re.S).group(1))
+M = json.loads(re.search(r",m:(\[\[.*?\]\]),root:", rt, re.S).group(1))
+core_min = (ROOT / "assets" / "app.min.js").read_text(encoding="utf-8")
+rest_url = "assets/" + re.search(r'TIA_REST="([^"]+)"', core_min).group(1)
+ASSET = re.compile(r'(?:src|href)="((?:assets/|favicon)[^"#]+)"')
+def size_of(u):
+    p = ROOT / u.split("?")[0]
+    if p.is_dir(): p = p / "index.html"
+    return p.stat().st_size if p.is_file() else 0
+def hash_of(urls):
+    hh = hashlib.sha256()
+    for u in urls:
+        p = ROOT / u.split("?")[0]
+        if p.is_dir(): p = p / "index.html"
+        if p.is_file(): hh.update(p.read_bytes())
+    return hh.hexdigest()[:10]
+packs = {}
+for i, lab in enumerate(R):
+    pages = [lab + "/"] + [lab + "/" + slug + "/" for slug in M[i]]
+    assets = []
+    for pg in pages:
+        f = ROOT / pg / "index.html"
+        if not f.is_file(): continue
+        for m in ASSET.finditer(f.read_text(encoding="utf-8")):
+            if m.group(1) not in assets: assets.append(m.group(1))
+    for extra in (rest_url, "assets/vendor/three.min.js"):
+        if extra not in assets: assets.append(extra)
+    urls = pages + assets
+    packs[lab] = {"n": len(pages), "files": len(urls), "bytes": sum(size_of(u) for u in urls), "h": hash_of(urls), "urls": urls}
+(ROOT / "assets" / "offline-packs.json").write_text(json.dumps({"v": 1, "labs": packs}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+print("offline-packs.json:", ", ".join("%s %d pages %.1fMB" % (k, v["n"], v["bytes"]/1048576) for k, v in packs.items()))

@@ -1,0 +1,62 @@
+/* آزمایشگاه تیا: استایل صفحه‌های شبیه‌ساز سنگین (sim/). رنگ برند #7B5CFF؛ بدون گرادیان و درخشش. */
+body.simpage{background:var(--bg);margin:0}
+body.simpage.light{background:var(--bg)}
+.simpage .sp-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 24px;border-bottom:1px solid var(--line);background:var(--bg2,#0d1220)}
+.simpage.light .sp-top{background:#fff}
+.simpage .sp-brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:600}
+.simpage .sp-brand img{width:30px;height:30px;border-radius:8px}
+.simpage .sp-nav{display:flex;gap:6px;flex-wrap:wrap}
+.simpage .sp-nav a,.simpage .sp-nav button{color:var(--muted);text-decoration:none;font-size:13px;padding:7px 12px;border-radius:9px;border:1px solid transparent;background:none;cursor:pointer}
+.simpage .sp-nav a:hover,.simpage .sp-nav button:hover,.simpage .sp-nav a[aria-current]{color:var(--text);border-color:var(--line)}
+.simpage .sp-main{max-width:1280px;margin:0 auto;padding:26px 24px 40px}
+.simpage h1{font-size:26px;margin:0 0 6px}
+.simpage .sp-kicker{font-size:11px;letter-spacing:.4px;color:var(--muted);margin-bottom:6px}
+.simpage .sp-lead{color:var(--muted);line-height:2;margin:0 0 18px;max-width:900px}
+.simpage .sp-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.simpage .sp-panel{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px}
+.simpage.light .sp-panel{background:#fff}
+.simpage .sp-panel h2{font-size:15px;margin:0 0 10px}
+.simpage .sp-stage{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#05070d;line-height:0}
+.simpage .sp-stage canvas{display:block;width:100%;height:auto;touch-action:none}
+.simpage .sp-tools{position:absolute;top:8px;left:8px;display:flex;gap:6px;z-index:3;line-height:1}
+.simpage .sp-stage:fullscreen{display:flex;align-items:center;justify-content:center;border-radius:0}
+.simpage .sp-stage:fullscreen canvas{max-height:100vh;width:auto;max-width:100vw}
+.simpage .sp-btn{font:inherit;font-size:13px;min-height:36px;padding:7px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel2,#151e30);color:var(--text);cursor:pointer}
+.simpage.light .sp-btn{background:#f4f6fb}
+.simpage .sp-btn:hover{border-color:#7B5CFF}
+.simpage .sp-btn.main{background:#7B5CFF;border-color:#7B5CFF;color:#fff}
+.simpage .sp-btn:disabled{opacity:.5;cursor:default}
+.simpage .sp-btn:focus-visible,.simpage input:focus-visible,.simpage select:focus-visible{outline:2px solid #C8B4FF;outline-offset:2px}
+.simpage .sp-tools .sp-btn{min-height:30px;padding:4px 10px;font-size:12px;background:#0b1425e6;color:#edf2ff}
+.simpage .sp-ctl{display:grid;gap:5px;margin:0 0 12px}
+.simpage .sp-ctl label,.simpage .sp-ctl .sp-lab{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.simpage .sp-ctl output{color:var(--text);font-variant-numeric:tabular-nums}
+.simpage input[type=range]{width:100%;accent-color:#7B5CFF}
+.simpage select,.simpage input[type=number],.simpage input[type=text]{width:100%;min-height:36px;padding:6px 10px;border-radius:9px;border:1px solid var(--line);background:var(--bg2,#0d1220);color:var(--text)}
+.simpage.light select,.simpage.light input[type=number],.simpage.light input[type=text]{background:#fff}
+.simpage .sp-row{display:flex;gap:8px;flex-wrap:wrap}
+.simpage .sp-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.simpage .sp-stat{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel)}
+.simpage.light .sp-stat{background:#fff}
+.simpage .sp-stat small{display:block;font-size:11px;color:var(--muted)}
+.simpage .sp-stat b{display:block;font-size:17px;margin-top:2px;font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
+.simpage .sp-eq{direction:ltr;text-align:left;font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-size:15px;padding:10px 14px;margin:10px 0;border-radius:10px;background:var(--bg2,#0d1220);border:1px solid var(--line);overflow-x:auto}
+.simpage.light .sp-eq{background:#f4f6fb}
+.simpage .sp-sec{margin-top:26px}
+.simpage .sp-sec h2{font-size:18px;margin:0 0 8px}
+.simpage .sp-sec p,.simpage .sp-sec li{line-height:2;color:var(--muted)}
+.simpage .sp-sec ul,.simpage .sp-sec ol{padding-inline-start:22px;margin:6px 0}
+.simpage .sp-warn{padding:12px 14px;border:1px solid #f0bc7266;border-radius:12px;background:#f0bc7214;color:var(--text);margin:12px 0;line-height:1.9}
+.simpage .sp-hint{font-size:12px;color:var(--muted);line-height:1.9;margin:6px 0 0}
+.simpage .sp-bar{height:6px;border-radius:6px;background:#ffffff1a;overflow:hidden;margin-top:8px}
+.simpage .sp-bar i{display:block;height:100%;width:0;background:#7B5CFF}
+.simpage .sp-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.simpage .sp-card{display:block;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);text-decoration:none}
+.simpage.light .sp-card{background:#fff}
+.simpage .sp-card:hover{border-color:#7B5CFF}
+.simpage .sp-card b{display:block;font-size:16px;margin-bottom:6px}
+.simpage .sp-card span{display:block;font-size:13px;color:var(--muted);line-height:1.9}
+.simpage .sp-foot{border-top:1px solid var(--line);padding:18px 24px;color:var(--muted);font-size:12px;text-align:center}
+.simpage .sp-tip{position:absolute;pointer-events:none;z-index:4;background:#0b1425f2;color:#edf2ff;border:1px solid #3a4766;border-radius:8px;padding:6px 9px;font-size:12px;line-height:1.7;direction:rtl;white-space:nowrap;display:none}
+@media(max-width:900px){.simpage .sp-grid{grid-template-columns:1fr}.simpage .sp-main{padding:18px 14px 32px}.simpage .sp-top{padding:10px 14px}}
+@media(prefers-reduced-motion:reduce){.simpage *{transition:none!important;animation:none!important}}

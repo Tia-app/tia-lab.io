@@ -1,0 +1,65 @@
+name: Platform feature checks
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  platform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright
+        run: |
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+      - name: Generated files are up to date
+        run: |
+          python3 tools/bundle.py --expand
+          python3 tools/bundle.py
+          python3 tools/build_sw.py
+          git diff --exit-code -- assets/app.min.js assets/app.rest.min.js sw.js assets/offline-packs.json
+      - name: Worker pool
+        run: node scripts/workers_check.cjs
+      - name: Offline packs
+        run: node scripts/offline_check.cjs
+      - name: Numeric cores (Ulam, N-body, wave, Schrodinger)
+        run: |
+          node scripts/ulam_core_check.cjs
+          node scripts/nbody_core_check.cjs
+          node scripts/wave_core_check.cjs
+          node scripts/schro_core_check.cjs
+      - name: Simulator pages in a browser
+        run: |
+          node scripts/sim_ulam_check.cjs
+          node scripts/sim_nbody_check.cjs
+          node scripts/sim_wave_check.cjs
+          node scripts/sim_schro_check.cjs
+      - name: Exam engine, missions, AI widget, XR hooks
+        run: |
+          node scripts/exam_check.cjs
+          node scripts/exam_ui_check.cjs
+          node scripts/mission_core_check.cjs
+          node scripts/mission_check.cjs
+          node scripts/ai_widget_check.cjs
+          node scripts/xr_check.cjs
+      - name: AI worker tests
+        run: node worker/tia-ai-api/test/worker.test.mjs
