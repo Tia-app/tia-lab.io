@@ -29,7 +29,7 @@ jobs:
           node-version: "22"
       - name: Install Playwright
         run: |
-          npm install --no-save --no-audit --no-fund playwright
+          npm install --no-save --no-audit --no-fund playwright esbuild
           npx playwright install --with-deps chromium
       - name: Generated files are up to date
         run: |
