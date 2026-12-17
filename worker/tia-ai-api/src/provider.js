@@ -6,9 +6,12 @@ export async function generate(env, messages) {
   const maxTokens = Math.min(+env.MAX_TOKENS || 700, 1200), temperature = 0.3;
   if (kind === "workers-ai") {
     if (!env.AI || typeof env.AI.run !== "function") throw new Error("ai_binding_missing");
-    const model = env.MODEL || "@cf/meta/llama-3.1-8b-instruct";
+    const model = env.MODEL || "@cf/google/gemma-4-26b-a4b-it";
     const res = await withTimeout(env.AI.run(model, { messages, max_tokens: maxTokens, temperature }), 25000);
-    const text = res && (typeof res === "string" ? res : res.response);
+    const pick = (r) => !r ? "" : typeof r === "string" ? r : typeof r.response === "string" ? r.response
+      : (r.choices && r.choices[0] && r.choices[0].message && typeof r.choices[0].message.content === "string") ? r.choices[0].message.content
+      : (r.result && typeof r.result.response === "string") ? r.result.response : "";
+    const text = pick(res).replace(/<think>[\s\S]*?<\/think>/g, "");
     if (!text || typeof text !== "string") throw new Error("empty_response");
     return { text: text.trim(), provider: "workers-ai", model };
   }

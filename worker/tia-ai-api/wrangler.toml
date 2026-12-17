@@ -8,5 +8,5 @@ binding = "AI"
 [vars]
 ALLOWED_ORIGIN = "https://tia-app.github.io"
 PROVIDER = "workers-ai"
-MODEL = "@cf/meta/llama-3.1-8b-instruct"
+MODEL = "@cf/google/gemma-4-26b-a4b-it"
 MAX_TOKENS = "700"
