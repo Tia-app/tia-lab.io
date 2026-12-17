@@ -7,12 +7,15 @@ export async function generate(env, messages) {
   if (kind === "workers-ai") {
     if (!env.AI || typeof env.AI.run !== "function") throw new Error("ai_binding_missing");
     const model = env.MODEL || "@cf/google/gemma-4-26b-a4b-it";
-    const res = await withTimeout(env.AI.run(model, { messages, max_tokens: maxTokens, temperature }), 25000);
+    const legacy = /llama-3|llama-2|mistral-7b/.test(model);
+    const input = legacy ? { messages, max_tokens: maxTokens, temperature }
+      : { messages, max_completion_tokens: maxTokens + 1500, temperature, chat_template_kwargs: { enable_thinking: false } };   // مدل‌های جدید استدلالی‌اند؛ جا برای فکر کردن می‌گذاریم و آن را خاموش می‌خواهیم
+    const res = await withTimeout(env.AI.run(model, input), 40000);
     const pick = (r) => !r ? "" : typeof r === "string" ? r : typeof r.response === "string" ? r.response
       : (r.choices && r.choices[0] && r.choices[0].message && typeof r.choices[0].message.content === "string") ? r.choices[0].message.content
       : (r.result && typeof r.result.response === "string") ? r.result.response : "";
     const text = pick(res).replace(/<think>[\s\S]*?<\/think>/g, "");
-    if (!text || typeof text !== "string") throw new Error("empty_response");
+    if (!text || !text.trim()) { const m = res && res.choices && res.choices[0]; throw new Error("empty_response keys=" + Object.keys(res || {}).join(",") + " msg=" + Object.keys((m && m.message) || {}).join(",") + " finish=" + (m && m.finish_reason)); }
     return { text: text.trim(), provider: "workers-ai", model };
   }
   if (kind === "openai") {
