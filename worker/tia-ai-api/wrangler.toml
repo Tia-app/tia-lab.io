@@ -1,0 +1,12 @@
+name = "tia-ai-api"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[ai]
+binding = "AI"
+
+[vars]
+ALLOWED_ORIGIN = "https://tia-app.github.io"
+PROVIDER = "workers-ai"
+MODEL = "@cf/meta/llama-3.1-8b-instruct"
+MAX_TOKENS = "700"

@@ -12,6 +12,7 @@
   var KEY_STATS = "tia_quiz_stats", KEY_MISTAKES = "tia_quiz_mistakes", KEY_BYCAT = "tia_quiz_by_cat";
   var MAX_MISTAKES = 300, DOWNLOAD_COUNT = 1000;
 
+  var EX = window.TiaExam, ex = EX ? EX.load() : null, t0 = 0, deadline = 0, timerId = 0;
   var questions = [], index = 0, correct = 0, locked = false, review = [], wrongThis = [], mode = "exam";
 
   function readJSON(key, fallback) {
@@ -126,6 +127,13 @@
       var saved = readMistakes();
       if (!saved.length) return;
       list = shuffle(saved).slice(0, 10);
+    } else if (kind === "adaptive" && EX) {
+      ex = EX.load(); list = EX.adaptive(ex, 10, currentFilter());
+    } else if (kind === "review" && EX) {
+      ex = EX.load(); list = EX.dueIds(ex).slice(0, 10).map(function (id) { return B.get(id); });
+      if (!list.length) { $("exMsg").textContent = "الان پرسش موعددار برای مرور نداری."; return; }
+    } else if (kind === "mock" && EX) {
+      var mk = EX.mock(20, 20, currentFilter()); list = mk.questions; deadline = Date.now() + mk.limitMs;
     } else {
       list = B.draw(10, currentFilter());
       if (!list.length) {
@@ -133,7 +141,8 @@
         return;
       }
     }
-    mode = kind === "practice" ? "practice" : "exam";
+    mode = kind;
+    t0 = Date.now();
     questions = list;
     index = 0;
     correct = 0;
@@ -144,6 +153,27 @@
     $("result").classList.remove("active");
     $("quiz").classList.add("active");
     render();
+    if (kind === "mock") startTimer();
+  }
+
+  function fmtTime(ms) { var s = Math.max(0, Math.ceil(ms / 1000)); return digits(Math.floor(s / 60)) + ":" + digits(("0" + (s % 60)).slice(-2)); }
+  function startTimer() {
+    var el = $("timer"); el.hidden = false; clearInterval(timerId);
+    var tick = function () {
+      var left = deadline - Date.now(); el.textContent = "زمان باقی‌مانده " + fmtTime(left);
+      if (left <= 0) timeUp();
+    };
+    tick(); timerId = setInterval(tick, 500);
+  }
+  function stopTimer() { clearInterval(timerId); timerId = 0; $("timer").hidden = true; }
+  function timeUp() {
+    stopTimer();
+    for (var i = index; i < questions.length; i++) {
+      var q = questions[i];
+      if (review.length > i) continue;
+      review.push({ id: q.id, c: q.c, d: q.d, q: q.q, chosen: "بدون پاسخ", right: q.a[q.k], ok: false, skipped: true });
+    }
+    finish();
   }
 
   function render() {
@@ -176,6 +206,11 @@
     review.push({ id: q.id, c: q.c, d: q.d, q: q.q, chosen: q.a[choice], right: q.a[q.k], ok: ok });
     if (!ok) wrongThis.push(snapshot(q));
     else if (mode === "practice") removeMistake(q.id);
+    if (EX && ex) { EX.record(ex, q, ok); EX.save(ex); }
+    if (mode === "mock") {
+      if (index === questions.length - 1) finish(); else { index++; render(); }
+      return;
+    }
     Array.prototype.forEach.call($("answers").children, function (b, i) {
       b.disabled = true;
       if (i === q.k) b.classList.add("correct");
@@ -188,6 +223,12 @@
   }
 
   function finish() {
+    stopTimer();
+    if (EX && ex) {
+      var by = {}; review.forEach(function (r) { if (r.skipped) return; var p = by[r.c] || (by[r.c] = [0, 0]); p[1]++; if (r.ok) p[0]++; });
+      EX.addSession(ex, { kind: mode, n: review.length, ok: review.filter(function (r) { return r.ok; }).length, secs: Math.round((Date.now() - t0) / 1000), by: by });
+      EX.save(ex); paintExam();
+    }
     var total = questions.length, pct = Math.round(correct / total * 100), s = readStats();
     s.attempts++;
     s.last = pct;
@@ -300,6 +341,52 @@
       $("next").click();
     }
   });
+
+  /* ---- آزمون تطبیقی: داشبورد و دکمه‌ها ---- */
+  var KIND = { adaptive: "تطبیقی", review: "مرور", mock: "آزمایشی", exam: "عادی", practice: "تمرین" };
+  function row(a, b) { var r = document.createElement("div"); r.className = "exrow"; var x = document.createElement("span"), y = document.createElement("b"); x.textContent = a; y.textContent = b; r.append(x, y); return r; }
+  function paintExam() {
+    if (!EX || !$("examHub")) return;
+    var st = EX.load(), s = EX.stats(st), abil = $("exAbil"), bx = $("exBoxes"), h = $("exHist"), due = EX.dueIds(st).length;
+    abil.textContent = ""; bx.textContent = ""; h.textContent = "";
+    s.rows.forEach(function (r) {
+      var d = document.createElement("div"), top = row(r.c, r.r == null ? "بدون داده" : EX.label(r.r) + " · " + digits(r.r));
+      var bar = document.createElement("div"); bar.className = "exbar"; var i = document.createElement("i");
+      i.style.width = r.r == null ? "0%" : Math.max(4, Math.min(100, (r.r - 700) / 7)) + "%"; bar.appendChild(i);
+      d.append(top, bar); abil.appendChild(d);
+    });
+    s.boxes.forEach(function (n, i) { bx.appendChild(row("جعبهٔ " + digits(i + 1) + " (" + digits([1, 2, 4, 8, 16][i]) + " روز)", digits(n))); });
+    st.hist.slice(-6).reverse().forEach(function (e) {
+      var d = new Date(e.t), when = "";
+      try { when = d.toLocaleDateString("fa-IR"); } catch (_) { when = ""; }
+      h.appendChild(row(when + " · " + (KIND[e.kind] || e.kind), digits(e.ok) + " از " + digits(e.n)));
+    });
+    if (!st.hist.length) { var p = document.createElement("p"); p.className = "exnote"; p.textContent = "هنوز آزمونی ثبت نشده است."; h.appendChild(p); }
+    $("exReview").disabled = !due;
+    $("exReview").textContent = due ? "مرور پرسش‌های موعددار (" + digits(due) + ")" : "مرور پرسش‌های موعددار";
+  }
+  if (EX && $("examHub")) {
+    $("exAdaptive").addEventListener("click", function () { start("adaptive"); });
+    $("exReview").addEventListener("click", function () { start("review"); });
+    $("exMock").addEventListener("click", function () { start("mock"); });
+    $("exExport").addEventListener("click", function () {
+      var url = URL.createObjectURL(new Blob([EX.exportJSON(EX.load())], { type: "application/json;charset=utf-8" })), a = document.createElement("a");
+      a.href = url; a.download = "tia-exam-progress.json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    });
+    $("exImport").addEventListener("click", function () { $("exFile").click(); });
+    $("exFile").addEventListener("change", function () {
+      var f = this.files && this.files[0]; if (!f) return;
+      if (f.size > 2000000) { $("exMsg").textContent = "فایل خیلی بزرگ است."; return; }
+      var rd = new FileReader();
+      rd.onload = function () {
+        var r = EX.importJSON(String(rd.result));
+        if (!r.ok) { $("exMsg").textContent = r.error; return; }
+        EX.save(r.state); ex = r.state; paintExam(); $("exMsg").textContent = "پیشرفت بازگردانی شد.";
+      };
+      rd.readAsText(f); this.value = "";
+    });
+    paintExam();
+  }
 
   $("bankCount").textContent = grouped(B.size);
   paintStats();
