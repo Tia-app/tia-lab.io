@@ -4,7 +4,7 @@
 const RM=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
 const raf=window.requestAnimationFrame.bind(window);
 /* ۱) گذار نرم بین نماهای برنامه (View Transitions API در صورت پشتیبانی) */
-try{if(typeof window.show==="function"&&document.startViewTransition){const o=window.show;window.show=function(){const a=arguments,t=this;if(RM()||document.hidden)return o.apply(t,a);try{document.startViewTransition(()=>{o.apply(t,a)})}catch(e){o.apply(t,a)}}}}catch(e){}
+try{if(typeof window.show==="function"&&document.startViewTransition){const o=window.show;window.show=function(){const a=arguments,t=this;if(RM()||document.hidden)return o.apply(t,a);try{const vt=document.startViewTransition(()=>{o.apply(t,a)});if(vt){["ready","finished","updateCallbackDone"].forEach(k=>{try{vt[k]&&vt[k].catch(()=>{})}catch(e){}})}}catch(e){o.apply(t,a)}}}}catch(e){}
 /* ۲) نوار پیشرفت اسکرول + سایهٔ سربرگ */
 const bar=document.createElement("div");bar.id="mo-prog";bar.setAttribute("aria-hidden","true");document.body.appendChild(bar);
 let tick=0;const onScroll=()=>{if(tick)return;tick=raf(()=>{tick=0;const d=document.documentElement,max=d.scrollHeight-innerHeight,p=max>0?Math.min(1,scrollY/max):0;bar.style.setProperty("--sp",p.toFixed(4));bar.classList.toggle("on",scrollY>120&&max>600);const tp=document.querySelector(".top");if(tp)tp.classList.toggle("mo-stuck",scrollY>8)})};

@@ -86,7 +86,7 @@
   <div class="cards" id="homeCards"></div>
   <div class="lower"><div class="panel"><h3>ابزارهای سریع</h3><div class="shortcuts"><button class="shortcut" data-quick="calculator"><b>ماشین‌حساب علمی</b><small>محاسبه عبارت‌های عددی</small></button><button class="shortcut" data-quick="prime"><b>بررسی عدد اول</b><small>تحلیل و تجزیه عدد</small></button><button class="shortcut" data-quick="converter"><b>مبدل مبنا</b><small>مبنای ۲ تا ۳۶</small></button><button class="shortcut" data-quick="graph"><b>رسم تابع</b><small>نمایش نمودار تابع</small></button></div></div><div class="panel"><h3>آخرین فعالیت‌ها</h3><div class="activity" id="recent">هنوز فعالیتی ثبت نشده است.</div></div><div class="panel"><h3>ترکیب بخش‌ها</h3><div class="mix" id="labMix"></div></div></div>
   <section class="features" aria-label="چرا آزمایشگاه تیا">
-    <div class="feature"><span class="fico">⚡</span><div><b>سبک و سریع</b><p>هستهٔ صفحه فوراً می‌آید و بخش‌های سنگین فقط وقتِ لازم بار می‌شوند.</p></div></div>
+    <div class="feature"><span class="fico">↯</span><div><b>سبک و سریع</b><p>هستهٔ صفحه فوراً می‌آید و بخش‌های سنگین فقط وقتِ لازم بار می‌شوند.</p></div></div>
     <div class="feature"><span class="fico">⌂</span><div><b>بدون ثبت‌نام</b><p>همه‌چیز در همین مرورگر اجرا می‌شود؛ نیازی به حساب کاربری نیست.</p></div></div>
     <div class="feature"><span class="fico">↺</span><div><b>آفلاین هم کار می‌کند</b><p>صفحه‌هایی که باز کرده‌ای بدون اینترنت هم در دسترس می‌مانند.</p></div></div>
   </section>
@@ -124,7 +124,7 @@
 </main>
 </div><div class="toast" id="toast"></div>
 <script src="assets/core.js?v=2"></script>
-<script src="assets/app.min.js?v=8b083cb7" defer></script>
+<script src="assets/app.min.js?v=19347fa1" defer></script>
 <script>document.addEventListener("DOMContentLoaded",function(){var el=document.getElementById("labMix"),R=window.ROUTES;if(!el||!R||!R.l)return;var tones=["#a58cff","#58d5e8","#f0bb72","#5bd5a3","#69b8ff","#f28fae","#62c99e","#c49aff","#8be26e","#5fd6b0"],fa=function(n){return String(n).replace(/\d/g,function(d){return "۰۱۲۳۴۵۶۷۸۹"[+d]})},max=Math.max.apply(null,R.m.map(function(a){return a.length}));el.innerHTML=R.l.map(function(slug,i){var n=(typeof labs!=="undefined"&&labs[i]&&labs[i].name)||slug,c=R.m[i].length,t=tones[i]||"#9c8cff";return '<button class="mixrow" type="button" data-lab="'+i+'" title="باز کردن '+n+'"><span class="mixname">'+n+'</span><span class="mixbar"><i style="width:'+Math.round(c/max*100)+'%;background:linear-gradient(90deg,'+t+'cc,'+t+')"></i></span><b>'+fa(c)+'</b></button>'}).join("");el.addEventListener("click",function(e){var b=e.target.closest("[data-lab]");if(b&&typeof openLab==="function")openLab(+b.dataset.lab)})})</script>
 <script src="assets/tia-ai-widget.js?v=6" defer></script>
 </body></html>
