@@ -6,6 +6,7 @@
 
   /* ================= بخش محاسباتی (بدون DOM، قابل آزمون در Node) ================= */
   var FA = "۰۱۲۳۴۵۶۷۸۹";
+  var LRI = function (t) { return "\u2066" + t + "\u2069"; };
   function parseNum(s) {
     if (typeof s === "number") return s;
     var t = String(s == null ? "" : s).replace(/[۰-۹]/g, function (d) { return FA.indexOf(d); }).replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); })
@@ -130,7 +131,6 @@
   root.TiaMissionsCore = core;
 
   /* ================= رابط کاربری ================= */
-  var LRI = function (t) { return "\u2066" + t + "\u2069"; };
   var fa = function (v) { return String(v).replace(/\d/g, function (d) { return FA[+d]; }).replace(/(\d|[۰-۹])\.(?=[۰-۹])/g, "$1٫"); };
   var num = function (v, p) { if (!isFinite(v)) return "-"; var s = (+v).toPrecision(p || 4); if (/e/.test(s)) s = (+s).toExponential(p ? p - 1 : 3); return fa(s.replace(/\.?0+(e|$)/, "$1")); };
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
