@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 html = (ROOT / "index.html").read_text(encoding="utf-8")
 refs = []
 # three.min.js عمداً پیش‌ذخیره نمی‌شود (۵۸۹KB)؛ بار اول در زمان بیکاری می‌آید و همان‌جا در حافظهٔ آفلاین ذخیره می‌شود.
-EXTRA = ["quiz/", "sim/", "assets/question-bank.js?v=2", "assets/exam-engine.js?v=1", "assets/quiz.js?v=2"]
+EXTRA = ["assets/pwa.js", "quiz/", "sim/", "assets/question-bank.js?v=2", "assets/exam-engine.js?v=1", "assets/quiz.js?v=2"]
 for m in re.finditer(r'(?:src|href)="((?:assets/[^"#]+)|manifest\.webmanifest|favicon[^"]*)"', html):
     u = m.group(1)
     if u not in refs:
