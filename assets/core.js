@@ -328,6 +328,9 @@ document.addEventListener("keydown",e=>{if(e.key==="/"&&!["INPUT","TEXTAREA"].in
  const base=document.querySelector("base");
  const home=document.querySelector('#side [data-view="home"]');
  if(!base||!home)return;
+ // On the SPA root, let the normal view handler run. Redirect only from a standalone lab page.
+ const homePath=new URL(base.href,location.href).pathname;
+ if(location.pathname===homePath)return;
  home.addEventListener("click",event=>{
   event.preventDefault();
   event.stopImmediatePropagation();
