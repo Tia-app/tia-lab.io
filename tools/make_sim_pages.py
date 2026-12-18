@@ -40,7 +40,7 @@ def head(slug, title, desc, depth):
 <link rel="canonical" href="{url}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/assets/og.png">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
-<link rel="stylesheet" href="assets/site.css?v=13">
+<link rel="stylesheet" href="assets/site.css?v=14">
 <link rel="stylesheet" href="assets/sim-heavy.css?v=1">
 </head>
 <body class="simpage">
@@ -67,7 +67,7 @@ def build():
         depth = 2 if slug else 1
         body = open(frag, encoding="utf8").read()
         tags = "".join(f'<script src="{s}?v=1"></script>\n' for s in BASE_SCRIPTS + scripts)
-        tags += '<script src="assets/tia-ai-widget.js?v=6" defer></script>\n'
+        tags += '<script src="assets/tia-ai-widget.js?v=7" defer></script>\n'
         out = head(slug, title, desc, depth) + body + FOOT + tags + '<script>SIM.themeButton(document.getElementById("spTheme"))</script>\n</body></html>\n'
         d = os.path.join(ROOT, "sim", slug) if slug else os.path.join(ROOT, "sim")
         os.makedirs(d, exist_ok=True)
