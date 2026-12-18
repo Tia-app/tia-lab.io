@@ -27,12 +27,13 @@ self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.a
 self.addEventListener("fetch",e=>{
  const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);if(u.origin!==location.origin)return;
  const nav=r.mode==="navigate"||(r.headers.get("accept")||"").includes("text/html");
- const net=()=>fetch(r).then(res=>{if(res&&res.ok){const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp)).catch(()=>{})}return res});
+ const net=()=>fetch(r,{cache:nav?"reload":"default"}).then(res=>{if(res&&res.ok){const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp)).catch(()=>{})}return res});
  const off=async()=>{let m=await find(r,{ignoreSearch:true});
   if(!m&&nav)m=await find(new URL("index.html",self.registration.scope).href)||await find(self.registration.scope);
   return m||new Response("بدون اینترنت",{status:503,headers:{"Content-Type":"text/plain; charset=utf-8"}})};
  /* صفحه‌ها: نسخهٔ ذخیره‌شده فوراً می‌آید و به‌روزرسانی در پس‌زمینه انجام می‌شود (stale-while-revalidate). */
- if(nav){e.respondWith((async()=>{const m=await find(r,{ignoreSearch:true});const n=net();if(m){n.catch(()=>{});return m}try{return await n}catch(_){return off()}})());return}
+ /* صفحه‌ها: همیشه نسخهٔ شبکه در اولویت است؛ نسخهٔ کش فقط هنگام قطع اینترنت استفاده می‌شود. */
+ if(nav){e.respondWith((async()=>{try{return await net()}catch(_){return off()}})());return}
  /* دارایی‌ها: از حافظه، و به‌روزرسانی بی‌صدا در پس‌زمینه. */
  e.respondWith((async()=>{const m=await find(r);if(m){net().catch(()=>{});return m}return net().catch(off)})())});
 /* بستهٔ آفلاین هر آزمایشگاه: حافظهٔ جدا با نام pack-<lab> که با به‌روزرسانی سرویس‌ورکر پاک نمی‌شود. */
