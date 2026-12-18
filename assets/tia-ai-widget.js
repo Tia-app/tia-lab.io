@@ -443,6 +443,12 @@
       seen = sessionStorage.getItem(SEEN_KEY) === "1";
     } catch (e) {}
     els.hint.hidden = seen;
+    // راهنما فقط چند ثانیه می‌ماند تا روی کنترل‌های صفحه نیفتد
+    if (!seen) {
+      var hideHint = function () { els.hint.hidden = true; };
+      setTimeout(hideHint, 7000);
+      window.addEventListener("scroll", hideHint, { once: true, passive: true });
+    }
 
     applyTheme();
     if (cfg.theme === "auto") {
