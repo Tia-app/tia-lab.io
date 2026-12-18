@@ -21,7 +21,8 @@ const path = require("node:path");
     if (!ready) throw new Error("Local test server did not start.");
 
     browser = await chromium.launch({ headless: true });
-    const page = await browser.newPage();
+    const context = await browser.newContext({ serviceWorkers: "block" });
+    const page = await context.newPage();
     const pageErrors = [];
     const consoleErrors = [];
     page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
@@ -73,7 +74,11 @@ const path = require("node:path");
     }
     await page.locator('#side [data-view="home"]').click();
     await page.waitForSelector("#view-home.active");
-    await page.locator('#view-home [data-quick="graph"]').click();
+    const graphShortcut = page.locator('#view-home [data-quick="graph"]');
+    await graphShortcut.evaluate(el => {
+      el.scrollIntoView({ block: "center" });
+      el.click();
+    });
     await page.waitForSelector("#view-tool.active");
     await page.locator("#toolBack").click();
     await page.waitForSelector("#view-home.active");
