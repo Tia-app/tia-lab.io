@@ -28,7 +28,7 @@ self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.a
 self.addEventListener("fetch",e=>{
  const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);if(u.origin!==location.origin)return;
  const nav=r.mode==="navigate"||(r.headers.get("accept")||"").includes("text/html");
- const refresh=nav||r.destination==="script"||r.destination==="style"||r.destination==="worker"||/\\.(?:json|webmanifest)$/i.test(u.pathname);
+ const refresh=nav||r.destination==="script"||r.destination==="style"||r.destination==="worker"||u.pathname.toLowerCase().endsWith(".json")||u.pathname.toLowerCase().endsWith(".webmanifest");
  const net=()=>fetch(r,{cache:refresh?"reload":"default"}).then(res=>{if(res&&res.ok){const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp)).catch(()=>{})}return res});
  const off=async()=>{let m=await find(r,{ignoreSearch:true});
   if(!m&&nav)m=await find(new URL("index.html",self.registration.scope).href)||await find(self.registration.scope);
