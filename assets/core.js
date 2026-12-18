@@ -1,14 +1,20 @@
-/* بارگذاری به‌روزرسان سرویس‌ورکر روی همهٔ صفحه‌ها، حتی صفحات تودرتوی آزمایشگاه‌ها. */
+/* بررسی و به‌روزرسانی Service Worker در همهٔ صفحه‌ها، حتی آزمایشگاه‌های تودرتو. */
 (()=>{
  if(!("serviceWorker" in navigator))return;
  const core=Array.from(document.scripts).find(s=>/\/assets\/core\.js(?:\?|$)/.test(s.src));
  if(!core)return;
- const already=Array.from(document.scripts).some(s=>/\/assets\/pwa\.js(?:\?|$)/.test(s.src));
- if(already)return;
- const updater=document.createElement("script");
- updater.src=new URL("pwa.js",core.src).href;
- updater.async=true;
- document.head.appendChild(updater);
+ const base=new URL("../",core.src).href;
+ const update=async()=>{
+  try{
+   const registration=await navigator.serviceWorker.register(base+"sw.js",{
+    scope:base,
+    updateViaCache:"none"
+   });
+   await registration.update();
+  }catch(_){}
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",update,{once:true});
+ else update();
 })();
 
 /* هستهٔ مشترک همهٔ صفحه‌ها: فهرست آزمایشگاه‌ها و بخش‌ها، ناوبری، ثبت سابقه و ابزار پایه.
