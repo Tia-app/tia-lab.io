@@ -28,9 +28,11 @@ const args = ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-g
   let q = await where(); await p.mouse.move(q.x, q.y); q = await where(); await p.mouse.move(q.x, q.y); await p.mouse.down(); await p.mouse.up(); await p.waitForTimeout(150);
   ok(await p.evaluate(l => window.__opened.includes(l), pos.lab), "کلیک روی جرم، آزمایشگاه " + pos.lab + " را باز می‌کند");
   /* کشیدن می‌چرخاند و کلیک حساب نمی‌شود */
-  const before = await p.evaluate(() => window.__tiaOrrery.scene.children.find(c => c.type === "Group").rotation.y);
-  await p.mouse.move(pos.x - 200, pos.y + 160); await p.mouse.down(); await p.mouse.move(pos.x - 100, pos.y + 160, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(300);
-  const after = await p.evaluate(() => window.__tiaOrrery.scene.children.find(c => c.type === "Group").rotation.y);
+  const rotY = () => p.evaluate(() => window.__tiaOrrery.scene.children.find(c => c.type === "Group").rotation.y);
+  const rect = await p.evaluate(() => { const r = window.__tiaOrrery.renderer.domElement.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  const before = await rotY();
+  await p.mouse.move(rect.x - 60, rect.y + 150); await p.mouse.down(); await p.mouse.move(rect.x + 90, rect.y + 150, { steps: 8 }); await p.mouse.up();
+  let after = before; for (let k = 0; k < 40 && Math.abs(after - before) <= 0.05; k++) { await p.waitForTimeout(100); after = await rotY(); }
   ok(Math.abs(after - before) > 0.05, "کشیدن، منظومه را می‌چرخاند");
   /* آیکون‌های کارت */
   await p.evaluate(() => { delete window.openLab; });
