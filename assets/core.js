@@ -1,3 +1,16 @@
+/* بارگذاری به‌روزرسان سرویس‌ورکر روی همهٔ صفحه‌ها، حتی صفحات تودرتوی آزمایشگاه‌ها. */
+(()=>{
+ if(!("serviceWorker" in navigator))return;
+ const core=Array.from(document.scripts).find(s=>/\/assets\/core\.js(?:\?|$)/.test(s.src));
+ if(!core)return;
+ const already=Array.from(document.scripts).some(s=>/\/assets\/pwa\.js(?:\?|$)/.test(s.src));
+ if(already)return;
+ const updater=document.createElement("script");
+ updater.src=new URL("pwa.js",core.src).href;
+ updater.async=true;
+ document.head.appendChild(updater);
+})();
+
 /* هستهٔ مشترک همهٔ صفحه‌ها: فهرست آزمایشگاه‌ها و بخش‌ها، ناوبری، ثبت سابقه و ابزار پایه.
    این فایل تنها منبع است؛ در صفحه‌ها تکرار نمی‌شود. بخش‌های تازه را tools/register_content.py به آن اضافه می‌کند. */
 const labs=[
