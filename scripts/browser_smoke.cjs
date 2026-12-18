@@ -52,6 +52,12 @@ const path = require("node:path");
     await page.locator('#side [data-view="home"]').click();
     await page.waitForSelector("#view-home.active");
 
+    // A standalone experiment page must return to the repository home from its sidebar.
+    await page.goto("http://127.0.0.1:4173/math/sieve/", { waitUntil: "networkidle" });
+    await page.locator('#side [data-view="home"]').click();
+    await page.waitForURL("http://127.0.0.1:4173/");
+    await page.waitForSelector("#view-home.active");
+
     // Quick tools must return to the view from which they were opened.
     for (const view of ["home", "labs", "dashboard"]) {
       if (view !== "home") {
