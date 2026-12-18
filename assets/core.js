@@ -303,3 +303,15 @@ if(readStoredValue("tia_theme")==="light")document.body.classList.add("light");
 $("#hamb").onclick=()=>{const open=$("#side").classList.toggle("open");$("#hamb").setAttribute("aria-expanded",String(open))};
 $("#full").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
 document.addEventListener("keydown",e=>{if(e.key==="/"&&!["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){e.preventDefault();$("#globalSearch").focus()}if(e.key==="Escape"){$("#side").classList.remove("open");$("#hamb").setAttribute("aria-expanded","false")}});
+
+/* صفحه‌های مستقل آزمایش‌ها: بازگشت از هر بخش به صفحهٔ اصلی سایت */
+(()=>{
+ const base=document.querySelector("base");
+ const home=document.querySelector('#side [data-view="home"]');
+ if(!base||!home)return;
+ home.addEventListener("click",event=>{
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  location.assign(base.href);
+ },true);
+})();
