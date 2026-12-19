@@ -4,6 +4,7 @@
 (() => {
   "use strict";
   if (!("serviceWorker" in navigator) || !window.ROUTES) return;
+  try { if (!navigator.serviceWorker) return; } catch (e) { return; }   // صفحهٔ سندباکس‌شده اجازهٔ خواندن آن را نمی‌دهد
   const FA = "۰۱۲۳۴۵۶۷۸۹", fa = n => String(n).replace(/\d/g, d => FA[+d]);
   const mb = b => fa((b / 1048576).toFixed(1).replace(".", "٫"));
   let manifest = null, loading = null;
