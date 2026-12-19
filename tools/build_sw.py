@@ -69,7 +69,12 @@ rt = (ROOT / "assets" / "routes.js").read_text(encoding="utf-8")
 R = json.loads(re.search(r"l:(\[.*?\]),m:", rt, re.S).group(1))
 M = json.loads(re.search(r",m:(\[\[.*?\]\]),root:", rt, re.S).group(1))
 core_min = (ROOT / "assets" / "app.min.js").read_text(encoding="utf-8")
-rest_url = "assets/" + re.search(r'TIA_REST="([^"]+)"', core_min).group(1)
+CH = json.loads((ROOT / "tools" / "chunks_manifest.json").read_text(encoding="utf-8"))
+def _u(u): return u.split("?")[0]
+SHARED = [_u(u) for u in CH["rt"] + CH["home"]]
+LABX = {}
+for _i, _L in enumerate(CH["labs"]):
+    LABX[_i] = [_u(CH["libs"][k]) for k in _L["libs"]] + [_u(f) for f in _L["files"]]
 ASSET = re.compile(r'(?:src|href)="((?:assets/|favicon)[^"#]+)"')
 def size_of(u):
     p = ROOT / u.split("?")[0]
@@ -91,7 +96,7 @@ for i, lab in enumerate(R):
         if not f.is_file(): continue
         for m in ASSET.finditer(f.read_text(encoding="utf-8")):
             if m.group(1) not in assets: assets.append(m.group(1))
-    for extra in (rest_url, "assets/vendor/three.min.js"):
+    for extra in SHARED + LABX.get(i, []) + ["assets/vendor/three.min.js"]:
         if extra not in assets: assets.append(extra)
     urls = pages + assets
     packs[lab] = {"n": len(pages), "files": len(urls), "bytes": sum(size_of(u) for u in urls), "h": hash_of(urls), "urls": urls}

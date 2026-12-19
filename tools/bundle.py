@@ -19,6 +19,8 @@ TAG = re.compile(r'<script src="assets/([\w.\-]+\.js)(\?v=\d+)?"( defer)?></scri
 BUN = re.compile(r'<script src="assets/app\.min\.js(\?v=[\w]+)?"( defer)?></script>\n?')
 DYN = re.compile(r'\(\(\)=>\{const current=document\.currentScript;if\(!current\)return;const script=document\.createElement\("script"\);script\.src=new URL\("([\w.\-]+)\?v=\d+",current\.src\)\.href;script\.async=false;document\.head\.appendChild\(script\)\}\)\(\);')
 
+PRE = re.compile(r'<link rel="preload" as="script"[^>]*data-ch>\n?')
+
 def pages():
     out = []
     for dp, dn, fn in os.walk(ROOT):
@@ -62,10 +64,16 @@ def bundle():
         elif lst != ref: sys.exit("فهرست اسکریپت‌ها در صفحهٔ %s فرق دارد" % p)
     names = [u.split("?")[0] for u in ref]
     cn = [n for n in names if n in CORE]; rn = [n for n in names if n not in CORE]
-    rest = "window.__restReady=true;\n" + ";\n".join(mini(os.path.join(ROOT, "assets", n), n) for n in rn)
-    hr = hashlib.sha256(rest.encode()).hexdigest()[:8]
-    open(os.path.join(ROOT, "assets", "app.rest.min.js"), "w", encoding="utf8").write(rest + "\n")
-    core = 'window.TIA_REST="app.rest.min.js?v=%s";\n' % hr + ";\n".join(mini(os.path.join(ROOT, "assets", n), n) for n in cn)
+    # «بقیه» دیگر یک فایل نیست: هر آزمایشگاه و بخش مشترک تکهٔ خودش را دارد (tools/split_chunks.cjs)
+    node = shutil.which("node") or sys.exit("node پیدا نشد")
+    r = subprocess.run([node, os.path.join(ROOT, "tools", "split_chunks.cjs")], capture_output=True, text=True)
+    if r.returncode: sys.exit("split_chunks.cjs ناموفق:\n" + r.stdout + r.stderr)
+    sys.stdout.write(r.stdout.replace("chunks:", "chunks:", 1))
+    manifest = open(os.path.join(ROOT, "tools", "chunks_manifest.json"), encoding="utf8").read()
+    hr = json.loads(manifest)["v"]
+    stale = os.path.join(ROOT, "assets", "app.rest.min.js")
+    if os.path.exists(stale): os.remove(stale)
+    core = 'window.TIA_CHUNKS=%s;\n' % manifest + ";\n".join(mini(os.path.join(ROOT, "assets", n), n) for n in cn)
     h = hashlib.sha256(core.encode()).hexdigest()[:8]
     open(os.path.join(ROOT, "assets", "app.min.js"), "w", encoding="utf8").write(core + "\n")
     json.dump(ref, open(ORDER, "w"), ensure_ascii=False, indent=0)
@@ -75,8 +83,15 @@ def bundle():
             if m.group(1) in KEEP: return m.group(0)
             if first[0]: first[0] = False; return '<script src="assets/app.min.js?v=%s"%s></script>\n' % (h, m.group(3) or "")
             return ""
-        open(p, "w", encoding="utf8").write(TAG.sub(sub, t))
-    print("bundle: core %d files %.0f KB (v=%s) + rest %d files %.0f KB (v=%s), %d pages" % (len(cn), len(core.encode()) / 1024, h, len(rn), len(rest.encode()) / 1024, hr, len(pg)))
+        t = PRE.sub("", TAG.sub(sub, t))
+        ms = re.search(r"TIA_START\s*=\s*\[(\d+),\s*(\d+)\]", t)
+        if ms:   # صفحهٔ ماژول: فایل‌های همان آزمایشگاه از همان لحظهٔ خواندن HTML دانلود شوند
+            L = json.loads(manifest)["labs"][int(ms.group(1))]; M = json.loads(manifest)
+            urls = M["rt"] + [M["libs"][k] for k in L["libs"]] + L["files"]
+            tags = "".join('<link rel="preload" as="script" href="%s" data-ch>\n' % u for u in urls)
+            t = t.replace('<script src="assets/app.min.js', tags + '<script src="assets/app.min.js', 1)
+        open(p, "w", encoding="utf8").write(t)
+    print("bundle: core %d files %.0f KB (v=%s) + chunks (v=%s) %d files, %d pages" % (len(cn), len(core.encode()) / 1024, h, hr, len(rn), len(pg)))
 
 if __name__ == "__main__":
     expand() if "--expand" in sys.argv else bundle()

@@ -29,14 +29,14 @@ jobs:
           node-version: "22"
       - name: Install Playwright
         run: |
-          npm install --no-save --no-audit --no-fund playwright esbuild
+          npm install --no-save --no-audit --no-fund playwright esbuild acorn
           npx playwright install --with-deps chromium
       - name: Generated files are up to date
         run: |
           python3 tools/bundle.py --expand
           python3 tools/bundle.py
           python3 tools/build_sw.py
-          git diff --exit-code -- assets/app.min.js assets/app.rest.min.js sw.js assets/offline-packs.json
+          test -z "$(git status --porcelain)" || { git status --short; git diff --stat; exit 1; }
       - name: Worker pool
         run: node scripts/workers_check.cjs
       - name: Offline packs
