@@ -61,6 +61,5 @@ jobs:
           node scripts/mission_check.cjs
           node scripts/ai_widget_check.cjs
           node scripts/xr_check.cjs
-          node scripts/lab3d_check.cjs
       - name: AI worker tests
         run: node worker/tia-ai-api/test/worker.test.mjs

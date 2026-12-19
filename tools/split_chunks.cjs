@@ -18,7 +18,7 @@ const ESB = [path.join(ROOT, "node_modules/.bin/esbuild"), "/opt/npm-tools/node_
 const SLUGS = ["math", "ai", "physics", "tech", "space", "data", "earth", "library", "biology", "chemistry"];
 const CORE = new Set(["routes.js", "mathcore.js", "engines.js", "learn.js", "a11y.js", "pwa.js", "fx.js", "motion.js", "lazyload.js"]);
 const KEEP = new Set(["tia-ai-widget.js", "core.js"]);
-const HOME = ["lab3d.js"];                                   // فقط صفحهٔ اصلی
+const HOME = [];                                   // فقط صفحهٔ اصلی
 const LIBS = { "bio-core": { f: "bio-core.js", id: /\bBIO\b/ }, kit: { f: "kit.js", id: /\bKIT\b/ }, real: { f: "real.js", id: /\bREAL\b/ } };
 const LIB_ORDER = ["bio-core", "kit", "real"];
 const WHOLE = { 8: ["bio1.js", "bio2.js", "bio3.js", "bio4.js", "bio5.js"], 9: ["chem.js", "chem100.js"], 2: ["phys2.js"], 6: ["earth.js"] };
@@ -87,7 +87,7 @@ const manifest = { rt: [], home: [], libs: {}, labs: [] }, report = [];
 const peopleSrc = read("people.js"), peopleCode = "window.SCI=window.SCI||{};" + peopleSrc.slice(peopleSrc.indexOf("\n", peopleSrc.indexOf("window.SCI=")));   // کد عکس و گروه‌ها در زیرساخت می‌ماند؛ داده‌ها در بستهٔ هر آزمایشگاه
 const rtCode = "window.__restReady=true;\n" + runtimeFiles.map(n => min(read(n), n)).join(";\n") + ";\n" + min(peopleCode, "people-code.js");
 manifest.rt.push(emit("assets/shared/runtime.min.js", rtCode)); report.push(["runtime", runtimeFiles.length + " فایل", rtCode.length]);
-const homeCode = HOME.map(n => min(read(n), n)).join(";\n"); manifest.home.push(emit("assets/shared/home.min.js", homeCode)); report.push(["home", HOME.join(","), homeCode.length]);
+if (HOME.length) { const homeCode = HOME.map(n => min(read(n), n)).join(";\n"); manifest.home.push(emit("assets/shared/home.min.js", homeCode)); report.push(["home", HOME.join(","), homeCode.length]); }
 /* کتابخانه‌های اختیاری */
 const libCode = {}; for (const k of LIB_ORDER) { libCode[k] = min(read(LIBS[k].f), LIBS[k].f); manifest.libs[k] = emit("assets/shared/libs/" + k + ".min.js", libCode[k]); report.push(["lib " + k, LIBS[k].f, libCode[k].length]); }
 const rtRaw = runtimeFiles.map(read).join("\n");
