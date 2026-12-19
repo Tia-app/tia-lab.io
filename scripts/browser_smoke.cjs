@@ -101,7 +101,7 @@ const path = require("node:path");
 
     // every module opens without a script error (catches id collisions between shared panels and module code)
     const modErrors = []; let cur = "";
-    page.on("pageerror", e => { if (!/Transition was skipped|document is sandboxed/.test(e.message)) modErrors.push(cur + ": " + e.message + " @ " + String(e.stack).split("\n").slice(1, 3).join(" ; ")); });
+    page.on("pageerror", e => { if (!/Transition was skipped|document is sandboxed|Service worker is disabled because the context is sandboxed/.test(e.message)) modErrors.push(cur + ": " + e.message + " @ " + String(e.stack).split("\n").slice(1, 3).join(" ; ")); });
     await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
     const counts = await page.evaluate(() => labs.map(l => l.mods.length));
     for (let li = 0; li < counts.length; li++) {
