@@ -26,6 +26,9 @@ pi.oninput=()=>{sel=0;rp()};pu.onclick=e=>{const x=e.target.closest("li[data-n]"
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();op();return}
 if(pal.classList.contains("on")){if(e.key==="Escape")cl();else if(e.key==="ArrowDown"){sel=Math.min(items.length-1,sel+1);rp();e.preventDefault()}else if(e.key==="ArrowUp"){sel=Math.max(0,sel-1);rp();e.preventDefault()}else if(e.key==="Enter")pick(sel)}
 else if(e.altKey&&cur&&Q("#view-tool.active")){const d=e.key==="ArrowLeft"?1:e.key==="ArrowRight"?-1:0,n=cur[1]+d;if(d&&n>=0&&n<labs[cur[0]].mods.length)openModule(cur[0],n)}});
+TIA.boot6=()=>{if(TIA.boot6.done)return;TIA.boot6.done=1;
 let pre0=null;if(location.hash.startsWith("#~")){try{pre0=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(2)))))}catch{}}
 const S0=window.TIA_START;if(S0){S0[1]===undefined?openLab(S0[0]):openModule(S0[0],S0[1],pre0)}else{const m=location.hash.match(/^#\/([0-9])\/(\d+)~(.+)$/);if(m){try{openModule(+m[1],+m[2],JSON.parse(decodeURIComponent(escape(atob(m[3])))))}catch{}}}
+};
+if(!window.TIA_CHUNKS)TIA.boot6();
 })();
