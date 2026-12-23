@@ -166,6 +166,13 @@ const path = require("node:path");
     if (!aiRequest || !aiRequest.message.includes("مدار متوالی و موازی") || !aiRequest.message.includes("آزمایشگاه: فیزیک")) throw new Error("Active lab context was not sent with the AI request.");
     await page.locator("#clearLabContext").click();
     if (await page.locator("#labContext").isVisible()) throw new Error("Clear lab context control failed.");
+    // Standalone module pages pass their context through the same-origin referrer.
+    await page.goto("http://127.0.0.1:4173/physics/series-parallel/", { waitUntil: "networkidle" });
+    await page.locator('#side a[href="ai-chat/"]').click();
+    await page.waitForURL("http://127.0.0.1:4173/ai-chat/");
+    await page.waitForFunction(() => document.querySelector("#labContext")?.style.display === "flex", null, { timeout: 10000 });
+    const referrerContext = await page.evaluate(() => JSON.parse(localStorage.getItem("tia_ai_context") || "null"));
+    if (!referrerContext || referrerContext.lab !== "فیزیک" || !referrerContext.module.includes("مدار متوالی و موازی")) throw new Error("Standalone module referrer did not populate Tia AI context.");
     if (pageErrors.length) throw new Error("AI chat JavaScript errors: " + pageErrors.join(" | "));
 
     console.log("PASS: home, navigation, all modules, quiz, and branded AI workspace interactions work.");
