@@ -119,9 +119,14 @@ const path = require("node:path");
     pageErrors.length = 0;
     consoleErrors.length = 0;
 
+    // The SPA must hand its active module to Tia AI before navigation.
+    await page.evaluate(() => { localStorage.removeItem("tia_ai_context"); openModule(2, 15); });
+    await page.locator('#side a[href="ai-chat/"]').click();
+    await page.waitForURL("http://127.0.0.1:4173/ai-chat/");
+    const savedLabContext = await page.evaluate(() => JSON.parse(localStorage.getItem("tia_ai_context") || "null"));
+    if (!savedLabContext || savedLabContext.lab !== "فیزیک" || savedLabContext.module !== "مدار متوالی و موازی") throw new Error("SPA did not save the active lab context before opening Tia AI.");
     // The full Tia AI workspace must render its real brand mark and custom sphere without calling the API.
-    await page.evaluate(() => localStorage.setItem("tia_ai_context", JSON.stringify({ lab: "فیزیک", module: "مدار متوالی و موازی", description: "مقاومت معادل و جریان مدار", path: "/physics/series-parallel/", updatedAt: Date.now() })));
-    await page.goto("http://127.0.0.1:4173/ai-chat/", { waitUntil: "domcontentloaded" });
+    await page.waitForLoadState("domcontentloaded");
     await page.locator(".welcome-grid").waitFor({ timeout: 15000 });
     const aiUi = await page.evaluate(() => ({
       title: document.title,
@@ -158,7 +163,7 @@ const path = require("node:path");
     await page.locator("#prompt").fill("این مدار چه چیزی را نشان می‌دهد؟");
     await page.locator("#send").click();
     await page.locator(".message.assistant").waitFor({ timeout: 10000 });
-    if (!aiRequest || !aiRequest.message.includes("مدار متوالی و موازی") || !aiRequest.message.includes("مقاومت معادل و جریان مدار")) throw new Error("Active lab context was not sent with the AI request.");
+    if (!aiRequest || !aiRequest.message.includes("مدار متوالی و موازی") || !aiRequest.message.includes("آزمایشگاه: فیزیک")) throw new Error("Active lab context was not sent with the AI request.");
     await page.locator("#clearLabContext").click();
     if (await page.locator("#labContext").isVisible()) throw new Error("Clear lab context control failed.");
     if (pageErrors.length) throw new Error("AI chat JavaScript errors: " + pageErrors.join(" | "));
