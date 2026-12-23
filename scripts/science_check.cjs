@@ -155,7 +155,7 @@ const ok = (name, cond, extra = "") => { console.log((cond ? "PASS " : "FAIL ") 
     // 13) Electrical energy: 60 W for 4 h/day over 30 days = 7.2 kWh.
     {
       const { page, errs } = await open("physics/electric-power");
-      await page.evaluate(() => { for (const [id, value] of [["pw_p", 60], ["pw_h", 4], ["pw_d", 30]]) { const input = document.getElementById(id); input.value = String(value); input.dispatchEvent(new Event("input", { bubbles: true })); } });
+      await page.evaluate(() => { for (const [id, value] of [["pw_p", 60], ["pw_h", 4], ["pw_d", 30]]) { const input = document.getElementById(id); input.value = String(value); input.dispatchEvent(new Event("input", { bubbles: true })); input.dispatchEvent(new Event("change", { bubbles: true })); } });
       await page.waitForTimeout(250);
       const kwh = parseFloat(norm(await text(page, "#pw_e")).replace("٫", "."));
       const cost = parseFloat(norm(await text(page, "#pw_c2")).replace("٫", "."));
