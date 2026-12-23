@@ -125,6 +125,19 @@
 </main>
 </div><div class="toast" id="toast"></div>
 <script src="assets/core.js?v=2"></script>
+<script>
+document.addEventListener("click",function(event){
+ const link=event.target.closest('a[href="ai-chat/"]');
+ if(!link)return;
+ const tool=document.querySelector("#view-tool.active .tool");
+ if(!tool)return;
+ const title=tool.querySelector("h1")?.textContent?.trim();
+ if(!title)return;
+ const lab=typeof labs!=="undefined"?labs.find(item=>item.mods.includes(title)):null;
+ const description=(tool.innerText||"").replace(/\\s+/g," ").trim().slice(0,600);
+ try{localStorage.setItem("tia_ai_context",JSON.stringify({lab:lab?.name||"آزمایشگاه تیا",module:title,description,path:location.pathname,updatedAt:Date.now()}))}catch(_){}
+},true);
+</script>
 <script src="assets/app.min.js?v=743e8fdd" defer></script>
 <script>document.addEventListener("DOMContentLoaded",function(){var el=document.getElementById("labMix"),R=window.ROUTES;if(!el||!R||!R.l)return;var tones=["#a58cff","#58d5e8","#f0bb72","#5bd5a3","#69b8ff","#f28fae","#62c99e","#c49aff","#8be26e","#5fd6b0"],fa=function(n){return String(n).replace(/\d/g,function(d){return "۰۱۲۳۴۵۶۷۸۹"[+d]})},max=Math.max.apply(null,R.m.map(function(a){return a.length}));el.innerHTML=R.l.map(function(slug,i){var n=(typeof labs!=="undefined"&&labs[i]&&labs[i].name)||slug,c=R.m[i].length,t=tones[i]||"#9c8cff";return '<button class="mixrow" type="button" data-lab="'+i+'" title="باز کردن '+n+'"><span class="mixname">'+n+'</span><span class="mixbar"><i style="width:'+Math.round(c/max*100)+'%;background:linear-gradient(90deg,'+t+'cc,'+t+')"></i></span><b>'+fa(c)+'</b></button>'}).join("");el.addEventListener("click",function(e){var b=e.target.closest("[data-lab]");if(b&&typeof openLab==="function")openLab(+b.dataset.lab)})})</script>
 <script src="assets/tia-ai-widget.js?v=7" defer></script>
