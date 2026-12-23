@@ -389,6 +389,7 @@ body{background:radial-gradient(ellipse at 74% -18%,#2520444d 0,transparent 34%)
  <header class="top"><div style="display:flex;align-items:center;gap:10px;min-width:0"><button class="btn mobile-menu" id="menuBtn" aria-label="نمایش فهرست گفتگوها" aria-controls="sidebar">☰</button><div class="top-title"><b id="activeTitle">گفت‌وگوی جدید</b><small id="subTitle">دستیار علمی آزمایشگاه تیا</small></div></div>
  <div class="top-actions"><button class="btn" id="btnSearch" aria-pressed="false" title="جست‌وجوی وب برای پرسش بعدی">جست‌وجوی وب</button><button class="btn" id="btnMem" aria-pressed="true" title="استفاده از حافظه در پاسخ‌ها">حافظه</button><button class="btn" id="btnExport" title="ذخیرهٔ این گفتگو">خروجی</button></div></header>
  <div class="banner" id="offline" role="status">اینترنت قطع است؛ سابقهٔ گفتگوها در دسترس است ولی ارسال پرسش ممکن نیست.</div>
+ <div class="banner" id="labContext" role="status" style="display:none;background:var(--card);border:1px solid var(--line);color:var(--text);padding:10px 14px;display:none;align-items:center;justify-content:space-between;gap:12px"><span id="labContextText"></span><button class="btn" id="clearLabContext" type="button">برداشتن زمینه</button></div>
  <section class="messages" id="messages" role="log" aria-live="polite" aria-label="پیام‌ها"></section>
  <div class="status" id="status" role="status"></div>
  <div class="composer-wrap"><div class="composer"><label class="sr" for="prompt">پرسش</label><textarea id="prompt" rows="2" maxlength="3000" placeholder="سؤالت را دربارهٔ علم، ریاضی یا برنامه‌نویسی بنویس..."></textarea><div class="compose-bottom"><span class="hint">Enter برای ارسال · Shift+Enter برای خط جدید</span><span class="cc" id="cc">۰ / ۳۰۰۰</span><button class="send" id="send">ارسال ↑</button></div></div><div class="hint" style="text-align:center;margin-top:8px">پاسخ‌های هوش مصنوعی ممکن است اشتباه باشند؛ منابع مهم را بررسی کن.</div></div>
@@ -435,6 +436,8 @@ const now=()=>new Date().toISOString();
 const fa=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[+d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+let labContext=(()=>{const v=rd("tia_ai_context",null);return v&&typeof v.lab==="string"&&typeof v.module==="string"&&Date.now()-Number(v.updatedAt||0)<86400000?v:null})();
+function renderLabContext(){const el=$("#labContext");if(!el)return;if(!labContext){el.style.display="none";return}$("#labContextText").textContent="زمینهٔ فعال: "+labContext.lab+" / "+labContext.module+" · تیا پاسخ را با توجه به این بخش تنظیم می‌کند.";el.style.display="flex"}
 let saveErr=false;
 const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));saveErr=false}catch(e){saveErr=true;status("فضای ذخیره‌سازی مرورگر پر است؛ تغییرات ذخیره نشدند.")}};
 let chats=[],mem=[],S={style:"balanced",level:"general",theme:"dark",font:14,search:false,memOn:true};
@@ -511,6 +514,7 @@ function renderAll(){renderList();renderMessages();renderTop()}
 /* ---------- ساخت پرسش و ارسال ---------- */
 function buildMessage(text){
  const parts=[];
+ if(labContext){parts.push("زمینهٔ فعال آزمایشگاه تیا:\nآزمایشگاه: "+labContext.lab+"\nبخش: "+labContext.module+"\nراهنمای بخش: "+(labContext.description||"")+"\nپرسش را در ارتباط با همین بخش پاسخ بده. اگر موضوع پرسش خارج از این زمینه بود، پاسخ عمومی بده و وانمود نکن که اطلاعاتی از بخش داری.")}
  if(S.memOn&&mem.length){let m=mem.map(x=>"- "+x.text).join("\n").slice(0,900);parts.push("اطلاعات ذخیره‌شده دربارهٔ کاربر (فقط اگر به پرسش ربط دارد استفاده کن):\n"+m)}
  const st={short:"پاسخ کوتاه و فشرده بده.",balanced:"",long:"پاسخ مفصل و مرحله‌به‌مرحله بده و مثال بیاور."}[S.style]||"";
  const lv={general:"",school:"سطح توضیح: دانش‌آموز دبیرستان.",uni:"سطح توضیح: دانشگاهی."}[S.level]||"";
@@ -567,6 +571,7 @@ function importAll(file){const fr=new FileReader();fr.onload=()=>{try{const d=JS
 /* ---------- رویدادها ---------- */
 function sizeInput(){const t=$("#prompt");t.style.height="auto";t.style.height=Math.min(200,t.scrollHeight)+"px";const n=t.value.length;$("#cc").textContent=fa(n)+" / "+fa(MAXT);$("#cc").classList.toggle("over",n>MAXT)}
 $("#newChat").onclick=createChat;$("#send").onclick=()=>send();$("#prompt").addEventListener("input",sizeInput);
+$("#clearLabContext").onclick=()=>{labContext=null;try{localStorage.removeItem("tia_ai_context")}catch(_){}renderLabContext();toast("زمینهٔ آزمایشگاه برداشته شد.")};
 $("#searchChats").addEventListener("input",renderList);
 $("#tabAll").onclick=()=>{arch=false;activeId=null;renderAll()};$("#tabArc").onclick=()=>{arch=true;activeId=null;renderAll()};
 $("#menuBtn").onclick=()=>$("#sidebar").classList.toggle("open");$("#closeSidebar").onclick=()=>$("#sidebar").classList.remove("open");
@@ -587,7 +592,7 @@ document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",e=>{if
 $("#prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
 document.addEventListener("keydown",e=>{if(e.altKey&&(e.key==="n"||e.key==="N")){e.preventDefault();createChat()}if((e.ctrlKey||e.metaKey)&&(e.key==="k"||e.key==="K")){e.preventDefault();$("#sidebar").classList.add("open");$("#searchChats").focus()}});
 const net=()=>{$("#offline").classList.toggle("on",!navigator.onLine)};addEventListener("online",net);addEventListener("offline",net);
-load();applyLook();net();
+load();applyLook();net();renderLabContext();
 const q=new URLSearchParams(location.search);
 if(q.get("new")==="1"||q.get("q")||!chats.some(c=>!c.archived))createChat();else{const f=chats.filter(c=>!c.archived).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt))[0];activeId=f?f.id:null}
 renderAll();
