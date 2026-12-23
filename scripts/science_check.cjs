@@ -169,7 +169,7 @@ const ok = (name, cond, extra = "") => { console.log((cond ? "PASS " : "FAIL ") 
       await page.fill("#eq_i", "Fe + O2 -> Fe2O3");
       await page.waitForTimeout(350);
       const t = await text(page, "#eq_r");
-      ok("balancer 4Fe + 3O2 -> 2Fe2O3", /4Fe \\+ 3O₂ → 2Fe₂O₃/.test(t), t);
+      ok("balancer 4Fe + 3O2 -> 2Fe2O3", /4Fe \+ 3O₂ → 2Fe₂O₃/.test(t), t);
       ok("second balancing case: no page errors", errs.length === 0, errs.join("|"));
       await page.close();
     }
