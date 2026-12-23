@@ -123,6 +123,56 @@ const ok = (name, cond, extra = "") => { console.log((cond ? "PASS " : "FAIL ") 
       ok("ohm: no page errors", errs.length === 0, errs.join("|"));
       await page.close();
     }
+    // 11) Acid/base indicators: phenolphthalein is colorless in acid and pink in a strong base.
+    {
+      const { page, errs } = await open("chemistry/acid-base-ph");
+      const color = async value => {
+        await page.locator("#ph_v").evaluate((el, v) => { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); }, String(value));
+        await page.waitForTimeout(250);
+        return page.locator("#ph_d .ktag").evaluate(el => getComputedStyle(el).backgroundColor);
+      };
+      const acid = await color(2.2), base = await color(12.5);
+      ok("phenolphthalein colorless in acid", acid !== base && !/226, 48, 138/.test(base), acid);
+      ok("phenolphthalein pink in strong base", /226, 48, 138/.test(base), base);
+      ok("acid/base indicators: no page errors", errs.length === 0, errs.join("|"));
+      await page.close();
+    }
+    // 12) Series/parallel circuit: three parallel resistors 10,20,30 ohm at 12 V.
+    {
+      const { page, errs } = await open("physics/series-parallel");
+      await page.locator("#sp_c .kchip").filter({ hasText: "موازی" }).click();
+      await page.waitForTimeout(250);
+      const e = parseFloat(norm(await text(page, "#sp_e")).replace("٫", "."));
+      const i = parseFloat(norm(await text(page, "#sp_i")).replace("٫", "."));
+      const p = parseFloat(norm(await text(page, "#sp_p")).replace("٫", "."));
+      const expectedR = 1 / (1 / 10 + 1 / 20 + 1 / 30);
+      ok("parallel equivalent resistance = 5.45 ohm", Math.abs(e - expectedR) < 0.02, String(e));
+      ok("parallel total current = 2.2 A", Math.abs(i - 2.2) < 0.02, String(i));
+      ok("parallel total power = 26.4 W", Math.abs(p - 26.4) < 0.15, String(p));
+      ok("series/parallel circuit: no page errors", errs.length === 0, errs.join("|"));
+      await page.close();
+    }
+    // 13) Electrical energy: 60 W for 4 h/day over 30 days = 7.2 kWh.
+    {
+      const { page, errs } = await open("physics/electric-power");
+      await page.waitForTimeout(250);
+      const kwh = parseFloat(norm(await text(page, "#pw_e")).replace("٫", "."));
+      const cost = parseFloat(norm(await text(page, "#pw_c2")).replace("٫", "."));
+      ok("electric energy = 7.2 kWh", Math.abs(kwh - 7.2) < 0.01, String(kwh));
+      ok("electricity cost = 7200 toman at 1000/kWh", Math.abs(cost - 7200) < 1, String(cost));
+      ok("electric power: no page errors", errs.length === 0, errs.join("|"));
+      await page.close();
+    }
+    // 14) Equation balancer: iron oxidation must conserve Fe and O atoms.
+    {
+      const { page, errs } = await open("chemistry/equation-balancer");
+      await page.fill("#eq_i", "Fe + O2 -> Fe2O3");
+      await page.waitForTimeout(350);
+      const t = await text(page, "#eq_r");
+      ok("balancer 4Fe + 3O2 -> 2Fe2O3", /4Fe \\+ 3O₂ → 2Fe₂O₃/.test(t), t);
+      ok("second balancing case: no page errors", errs.length === 0, errs.join("|"));
+      await page.close();
+    }
     // 10) Blood glucose: a healthy model returns close to the baseline after a meal
     {
       const { page, errs } = await open("biology/blood-glucose");
