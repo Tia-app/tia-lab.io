@@ -40,6 +40,9 @@ const path = require("node:path");
     await page.waitForSelector("#view-home.active");
     const labCards = await page.locator("#homeCards .lab").count();
     if (labCards !== 10) { const scriptLoadErrors = await page.evaluate(() => window.__scriptLoadErrors || []); throw new Error(`Expected 10 home lab cards, found ${labCards}.\nPage errors: ${pageErrors.join(" | ") || "none"}\nScript errors: ${JSON.stringify(scriptLoadErrors)}\nConsole errors: ${consoleErrors.join(" | ") || "none"}`); }
+    const registryStats = await page.evaluate(() => ({ labs: labs.length, modules: labs.reduce((n, lab) => n + lab.mods.length, 0), metric: document.querySelector("#modN")?.textContent || "", filter: document.querySelector("#labCount")?.textContent || "" }));
+    const metricNumber = registryStats.metric.replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+    if (registryStats.labs !== 10 || registryStats.modules !== 204 || Number(metricNumber) !== registryStats.modules || !registryStats.filter.includes("۲۰۴")) throw new Error("Homepage counters do not match the live registry: " + JSON.stringify(registryStats));
 
     for (const view of ["labs", "favorites", "history", "dashboard"]) {
       await page.locator(`#side [data-view="${view}"]`).click();
