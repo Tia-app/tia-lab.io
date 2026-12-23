@@ -144,6 +144,20 @@ def main():
                     if len(mods) != len(slug_list):
                         errors.append("assets/core.js: lab %d (%s) has %d module names but routes.js has %d slugs"
                                       % (i, lab_keys[i] if i < len(lab_keys) else "?", len(mods), len(slug_list)))
+                # شمارندهٔ صفحهٔ اصلی باید از registry محاسبه شود، نه از عدد ثابت HTML.
+                total_modules = sum(len(items) for items in slugs)
+                index_text = (ROOT / "index.html").read_text(encoding="utf-8")
+                readme_text = (ROOT / "README.md").read_text(encoding="utf-8")
+                metric = re.search(r'<strong id="modN">([^<]*)</strong>', index_text)
+                if metric is None:
+                    errors.append("index.html: dynamic module counter #modN is missing")
+                elif metric.group(1).strip() not in {"۰", "0", ""}:
+                    errors.append("index.html: #modN contains a hard-coded total; it must be populated by core.js")
+                if 'if($("#modN"))$("#modN").textContent=digits(nm)' not in core_text:
+                    errors.append("assets/core.js: module counter is not calculated from the live registry")
+                fa_total = str(total_modules).translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹"))
+                if f"{fa_total} بخش" not in readme_text:
+                    errors.append(f"README.md: expected current module total ({fa_total}) is missing")
         except (AttributeError, ValueError, json.JSONDecodeError) as exc:
             errors.append(f"cannot read the lab registry: {exc}")
 
