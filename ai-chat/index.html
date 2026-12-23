@@ -438,6 +438,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 let labContext=(()=>{const v=rd("tia_ai_context",null);return v&&typeof v.lab==="string"&&typeof v.module==="string"&&Date.now()-Number(v.updatedAt||0)<86400000?v:null})();
 function renderLabContext(){const el=$("#labContext");if(!el)return;if(!labContext){el.style.display="none";return}$("#labContextText").textContent="زمینهٔ فعال: "+labContext.lab+" / "+labContext.module+" · تیا پاسخ را با توجه به این بخش تنظیم می‌کند.";el.style.display="flex"}
+async function loadReferrerContext(){try{const ref=new URL(document.referrer);if(ref.origin!==location.origin)return;const base=new URL("../",location.href).pathname;const rel=ref.pathname.startsWith(base)?ref.pathname.slice(base.length):"";const parts=rel.split("/").filter(Boolean);if(parts.length<2||parts[0]==="ai-chat")return;const response=await fetch(ref.href,{credentials:"same-origin"});if(!response.ok)return;const html=await response.text();const doc=new DOMParser().parseFromString(html,"text/html");const names={math:"ریاضیات",ai:"هوش مصنوعی",physics:"فیزیک",tech:"فناوری",space:"فضا",data:"علم داده",earth:"زمین",library:"دانشنامه",biology:"زیست‌شناسی",chemistry:"شیمی"};const title=(doc.title||parts[1]).split("|")[0].trim();labContext={lab:names[parts[0]]||parts[0],module:title,description:doc.querySelector('meta[name="description"]')?.content||"",path:ref.pathname,updatedAt:Date.now()};localStorage.setItem("tia-ai-context",JSON.stringify(labContext));renderLabContext()}catch(_){}}
 let saveErr=false;
 const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));saveErr=false}catch(e){saveErr=true;status("فضای ذخیره‌سازی مرورگر پر است؛ تغییرات ذخیره نشدند.")}};
 let chats=[],mem=[],S={style:"balanced",level:"general",theme:"dark",font:14,search:false,memOn:true};
@@ -592,7 +593,7 @@ document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",e=>{if
 $("#prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
 document.addEventListener("keydown",e=>{if(e.altKey&&(e.key==="n"||e.key==="N")){e.preventDefault();createChat()}if((e.ctrlKey||e.metaKey)&&(e.key==="k"||e.key==="K")){e.preventDefault();$("#sidebar").classList.add("open");$("#searchChats").focus()}});
 const net=()=>{$("#offline").classList.toggle("on",!navigator.onLine)};addEventListener("online",net);addEventListener("offline",net);
-load();applyLook();net();renderLabContext();
+load();applyLook();net();renderLabContext();loadReferrerContext();
 const q=new URLSearchParams(location.search);
 if(q.get("new")==="1"||q.get("q")||!chats.some(c=>!c.archived))createChat();else{const f=chats.filter(c=>!c.archived).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt))[0];activeId=f?f.id:null}
 renderAll();
