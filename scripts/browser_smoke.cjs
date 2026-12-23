@@ -117,6 +117,7 @@ const path = require("node:path");
     consoleErrors.length = 0;
 
     // The full Tia AI workspace must render its real brand mark and custom sphere without calling the API.
+    await page.evaluate(() => localStorage.setItem("tia_ai_context", JSON.stringify({ lab: "فیزیک", module: "مدار متوالی و موازی", description: "مقاومت معادل و جریان مدار", path: "/physics/series-parallel/", updatedAt: Date.now() })));
     await page.goto("http://127.0.0.1:4173/ai-chat/", { waitUntil: "domcontentloaded" });
     await page.locator(".welcome-grid").waitFor({ timeout: 15000 });
     const aiUi = await page.evaluate(() => ({
@@ -134,6 +135,7 @@ const path = require("node:path");
         !aiUi.hasComposer || !aiUi.hasHistory || !aiUi.hasMemory || !aiUi.hasWebSearch || aiUi.horizontalOverflow) {
       throw new Error("Tia AI workspace check failed: " + JSON.stringify(aiUi));
     }
+    if (!(await page.locator("#labContext").isVisible()) || !(await page.locator("#labContextText").innerText()).includes("مدار متوالی و موازی")) throw new Error("Active lab context was not shown in Tia AI.");
     await page.locator("#openSet").click();
     await page.locator("#dSet[open]").waitFor();
     await page.locator("#sTheme").selectOption("dark");
@@ -145,6 +147,17 @@ const path = require("node:path");
     if (await page.locator("#btnMem").getAttribute("aria-pressed") !== "false") throw new Error("AI chat memory toggle failed.");
     await page.locator("#newChat").click();
     if (!await page.locator("#activeTitle").innerText().then(x => x.includes("گفت"))) throw new Error("AI chat new-conversation control failed.");
+    let aiRequest = null;
+    await page.route("https://tia-ai-api.ghtaha1391.workers.dev/chat", async route => {
+      aiRequest = route.request().postDataJSON();
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: true, answer: "زمینهٔ آزمایشگاه دریافت شد." }) });
+    });
+    await page.locator("#prompt").fill("این مدار چه چیزی را نشان می‌دهد؟");
+    await page.locator("#send").click();
+    await page.locator(".message.assistant").waitFor({ timeout: 10000 });
+    if (!aiRequest || !aiRequest.message.includes("مدار متوالی و موازی") || !aiRequest.message.includes("مقاومت معادل و جریان مدار")) throw new Error("Active lab context was not sent with the AI request.");
+    await page.locator("#clearLabContext").click();
+    if (await page.locator("#labContext").isVisible()) throw new Error("Clear lab context control failed.");
     if (pageErrors.length) throw new Error("AI chat JavaScript errors: " + pageErrors.join(" | "));
 
     console.log("PASS: home, navigation, all modules, quiz, and branded AI workspace interactions work.");
