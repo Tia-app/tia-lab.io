@@ -151,7 +151,7 @@ def main():
                 metric = re.search(r'<strong id="modN">([^<]*)</strong>', index_text)
                 if metric is None:
                     errors.append("index.html: dynamic module counter #modN is missing")
-                elif metric.group(1).strip() not in {"۰", "0", ""}:
+                elif metric.group(1).strip() not in {"۰", "0", "", "—"}:
                     errors.append("index.html: #modN contains a hard-coded total; it must be populated by core.js")
                 if 'if($("#modN"))$("#modN").textContent=digits(nm)' not in core_text:
                     errors.append("assets/core.js: module counter is not calculated from the live registry")
