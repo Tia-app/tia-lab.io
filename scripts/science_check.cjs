@@ -132,7 +132,7 @@ const ok = (name, cond, extra = "") => { console.log((cond ? "PASS " : "FAIL ") 
         return page.locator("#ph_d .ktag").evaluate(el => getComputedStyle(el).backgroundColor);
       };
       const acid = await color(2.2), base = await color(12.5);
-      ok("phenolphthalein colorless in acid", acid !== base && !/226, 48, 138/.test(base), acid);
+      ok("phenolphthalein colorless in acid", /233, 238, 245/.test(acid), acid);
       ok("phenolphthalein pink in strong base", /226, 48, 138/.test(base), base);
       ok("acid/base indicators: no page errors", errs.length === 0, errs.join("|"));
       await page.close();
