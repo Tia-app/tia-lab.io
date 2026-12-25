@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Add defer to the shared site scripts on every generated HTML page."""
+"""Add defer to shared scripts on every generated HTML page; safe to rerun."""
 from pathlib import Path
 import re
 
