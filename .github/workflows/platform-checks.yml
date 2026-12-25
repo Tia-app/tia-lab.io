@@ -63,3 +63,11 @@ jobs:
           node scripts/xr_check.cjs
       - name: AI worker tests
         run: node worker/tia-ai-api/test/worker.test.mjs
+      - name: Account API tests
+        run: node worker/tia-accounts/test/api.test.mjs
+      - name: Account UI in a browser
+        run: node scripts/account_ui_check.cjs
+      - name: Account catalog is up to date
+        run: |
+          python3 tools/build_account_catalog.py
+          git diff --exit-code assets/account/catalog.js
