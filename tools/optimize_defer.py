@@ -5,7 +5,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = re.compile(
-    r'<script src="assets/(core\\.js|app\\.min\\.js)([^"]*)"(?:\\s+defer)?></script>'
+    r'<script src="assets/(core\.js|app\.min\.js)([^"]*)"(?:\s+defer)?></script>'
 )
 changed = 0
 for path in ROOT.rglob("*.html"):
