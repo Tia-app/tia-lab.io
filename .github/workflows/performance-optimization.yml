@@ -32,6 +32,23 @@ jobs:
         run: python tools/build_sw.py
       - name: Defer shared scripts across HTML pages
         run: python tools/optimize_defer.py
+      - name: Validate generated assets and HTML
+        run: |
+          python -m py_compile tools/build_sw.py tools/optimize_defer.py
+          node --check sw.js
+          python - <<'PY'
+          from pathlib import Path
+          import re, sys
+          root = Path(".")
+          pattern = re.compile(r'<script src="assets/(?:core\.js|app\.min\.js)[^"]*"(?!\s+defer)>')
+          pages = [p for p in root.rglob("*.html") if not any(x in {".git", "node_modules", "site-upload"} for x in p.parts)]
+          bad = [str(p) for p in pages if pattern.search(p.read_text(encoding="utf-8"))]
+          print(f"Checked {len(pages)} HTML pages.")
+          if bad:
+              print("Synchronous shared scripts remain:", *bad[:20], sep="\n")
+              sys.exit(1)
+          print("All shared core/app scripts are deferred.")
+          PY
       - name: Commit optimized HTML pages
         run: |
           if git diff --quiet; then
