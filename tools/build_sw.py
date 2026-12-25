@@ -20,7 +20,7 @@ for u in ["index.html", "404.html", "quiz/index.html", "ai-chat/index.html"] + r
     if p.is_file():
         h.update(p.read_bytes())
 # برای تغییر سازگاری کش، این شناسه را افزایش بده؛ خروجی sw.js باید با آن همگام بماند.
-ver = "hybrid-cache-v4"
+ver = "hybrid-cache-" + h.hexdigest()[:10]
 tpl = r'''/* آزمایشگاه تیا: اجرای آفلاین. این فایل را tools/build_sw.py می‌سازد؛ دستی ویرایشش نکن. */
 const CACHE="tia-%VER%",PRE=%PRE%;
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(PRE.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
