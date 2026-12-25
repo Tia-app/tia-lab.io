@@ -24,6 +24,10 @@
 | `tools/register_content.py` | ثبت آزمایشگاه و بخش‌ها در همهٔ صفحه‌ها، مسیرها و نقشهٔ سایت |
 | `scripts/` | بررسی‌های خودکار |
 
+## حساب کاربری
+
+اختیاری است و تا وقتی نشانی API در `assets/account/config.js` خالی باشد غیرفعال می‌ماند. راه‌اندازی و امنیت: [worker/tia-accounts/README-FA.md](worker/tia-accounts/README-FA.md).
+
 ## افزودن یک بخش
 
 1. ورودی را به `tools/new_modules.json` اضافه کن.

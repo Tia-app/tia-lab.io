@@ -1,0 +1,14 @@
+name = "tia-accounts"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://tia-app.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tia-accounts"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+# Secrets (never written here): PEPPER (required), MAIL_WEBHOOK_URL and MAIL_WEBHOOK_SECRET (optional)

@@ -1,0 +1,12 @@
+{
+  "name": "tia-accounts",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test/api.test.mjs",
+    "dev": "wrangler dev",
+    "migrate": "wrangler d1 migrations apply tia-accounts --remote",
+    "deploy": "wrangler deploy"
+  }
+}
