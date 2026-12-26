@@ -16,12 +16,14 @@
 <div id="app" class="app">
   <aside class="side" aria-label="فهرست گفتگوها">
     <header class="side-head">
-      <a class="icon" href="../" aria-label="بازگشت به آزمایشگاه">→</a>
+      <a class="icon" id="home" href="../" aria-label="بازگشت به آزمایشگاه"></a>
       <h1>گفتگوها</h1>
-      <button class="icon" id="new" type="button" aria-label="گفتگوی تازه">✎</button>
+      <button class="icon" id="look" type="button" aria-label="ظاهر و اعلان"></button>
+      <button class="icon accent" id="new" type="button" aria-label="گفتگوی تازه"></button>
     </header>
     <input id="filter" type="search" placeholder="جستجو در گفتگوها" aria-label="جستجو در گفتگوها">
     <div id="stories" class="stories" aria-label="استوری‌ها"></div>
+    <div id="tabs" class="tabs" role="group" aria-label="دسته‌ها"></div>
     <ul id="chats" class="chats"></ul>
   </aside>
   <main id="room" class="room"><p class="empty">در حال بارگذاری…</p></main>
@@ -30,6 +32,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript><p>برای گفتگو باید جاوااسکریپت فعال باشد.</p></noscript>
 <script src="../assets/account/boot.js"></script>
+<script src="../assets/account/art.js"></script>
 <script src="../assets/account/chat.js"></script>
 </body>
 </html>

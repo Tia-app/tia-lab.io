@@ -21,6 +21,85 @@
   const date = t => new Date(t).toLocaleDateString("fa-IR", { year: "numeric", month: "long", day: "numeric" });
   const dateTime = t => new Date(t).toLocaleString("fa-IR", { dateStyle: "medium", timeStyle: "short" });
   const go = p => location.assign(p + ".html");
+  const Art = window.TiaArt;
+
+  /* امتیاز و سطح فقط از دادهٔ واقعی حساب محاسبه می‌شود */
+  function scores(progress) {
+    const seen = progress.items.length, done = progress.items.filter(i => i.done).length;
+    const correct = progress.quizzes.reduce((n, q) => n + q.correct, 0);
+    const xp = seen * 10 + done * 30 + correct * 2, level = Math.floor(Math.sqrt(xp / 50)) + 1;
+    return { seen, done, correct, xp, level, from: 50 * (level - 1) ** 2, to: 50 * level ** 2 };
+  }
+  const isoDay = t => new Date(t + 210 * 60000).toISOString().slice(0, 10); /* تقویم ایران */
+  function streak(days) {
+    const set = new Set(days), now = Date.now();
+    let t = set.has(isoDay(now)) ? now : now - 864e5, current = 0;
+    while (set.has(isoDay(t))) { current++; t -= 864e5; }
+    let best = 0, run = 0, last = null;
+    for (const d of [...set].sort()) {
+      run = last && Date.parse(d) - Date.parse(last) === 864e5 ? run + 1 : 1;
+      best = Math.max(best, run); last = d;
+    }
+    return { current, best: Math.max(best, current) };
+  }
+  const gauge = (value, max, label, caption) => h("div", { class: "gauge" },
+    Art.svg(`<circle cx="50" cy="50" r="42" class="g-bg"/>` + (!value ? "" : `<circle cx="50" cy="50" r="42" class="g-fg" pathLength="100" stroke-dasharray="${max ? Math.min(100, 100 * value / max) : 0} 100" transform="rotate(-90 50 50)"/>`), "0 0 100 100", "gauge-svg"),
+    h("b", null, label), h("small", null, caption));
+
+  function radar(labels, values) {
+    const n = labels.length, point = (i, r) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [200 + r * Math.cos(a), 160 + r * Math.sin(a)]; };
+    const poly = r => labels.map((_, i) => point(i, r).join(",")).join(" ");
+    const body = [30, 60, 90, 120].map(r => `<polygon points="${poly(r)}" class="grid"/>`).join("")
+      + labels.map((_, i) => `<line x1="200" y1="160" x2="${point(i, 120)[0]}" y2="${point(i, 120)[1]}" class="grid"/>`).join("")
+      + `<polygon points="${values.map((v, i) => point(i, 4 + 116 * v).join(",")).join(" ")}" class="area"/>`
+      + labels.map((l, i) => { const [x, y] = point(i, 142); return `<text x="${x}" y="${y + 4}" text-anchor="middle">${l}</text>`; }).join("");
+    const svg = Art.svg(body, "0 0 400 320", "radar");
+    svg.removeAttribute("aria-hidden"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "نمودار پیشرفت در آزمایشگاه‌ها");
+    return svg;
+  }
+  function heatmap(days) {
+    const set = new Set(days), now = Date.now(), weekday = (new Date(now + 210 * 60000).getUTCDay() + 1) % 7; /* شنبه = ۰ */
+    const cells = [];
+    for (let i = 16 * 7 + weekday; i >= 0; i--) {
+      const t = now - i * 864e5, on = set.has(isoDay(t));
+      cells.push(h("i", { class: on ? "on" : "", title: date(t) + (on ? " — فعال" : "") }));
+    }
+    return h("div", { class: "heat", role: "img", "aria-label": `${fa(set.size)} روز فعالیت ثبت شده` }, cells);
+  }
+  function quizChart(quizzes) {
+    const last = quizzes.slice(0, 12).reverse();
+    const body = [0, 50, 100].map(v => `<line x1="0" y1="${110 - v}" x2="360" y2="${110 - v}" class="grid"/>`).join("")
+      + last.map((q, i) => { const v = q.total ? 100 * q.correct / q.total : 0; return `<rect x="${i * 30 + 6}" y="${110 - Math.max(2, v)}" width="18" height="${Math.max(2, v)}" rx="5" class="bar"/>`; }).join("");
+    const svg = Art.svg(body, "0 0 360 114", "quizchart");
+    svg.removeAttribute("aria-hidden"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "درصد درست آزمون‌های اخیر");
+    return svg;
+  }
+  function badges(s, progress, marks, days) {
+    const labs = new Set(progress.items.map(i => i.key.split("/")[0])).size, best = streak(days).best;
+    return [
+      ["spark", "اولین قدم", "یک بخش را ببین", s.seen, 1], ["search", "کاوشگر", "۲۰ بخش ببین", s.seen, 20], ["eye", "جهان‌گرد", "از ۵ آزمایشگاه دیدن کن", labs, 5],
+      ["check", "پشتکار", "۱۰ بخش را تمام کن", s.done, 10], ["poll", "آزمون‌دهنده", "اولین آزمون", progress.quizzes.length, 1], ["spark", "تیزهوش", "۱۰۰ پاسخ درست", s.correct, 100],
+      ["bookmark", "گنجینه‌دار", "۵ بخش را نشان کن", marks.length, 5], ["clock", "منظم", "۳ روز پشت سر هم", best, 3], ["bell", "خستگی‌ناپذیر", "۷ روز پشت سر هم", best, 7]
+    ].map(([symbol, name, how, have, need]) => ({ symbol, name, how, have: Math.min(have, need), need, ok: have >= need }));
+  }
+  const badgeGrid = list => h("div", { class: "badges" }, list.map(b => h("div", { class: "badge-item" + (b.ok ? " ok" : "") }, Art.medal(b.symbol, b.ok), h("b", null, b.name), h("small", null, b.ok ? "گرفته شد" : `${b.how} (${fa(b.have)} از ${fa(b.need)})`))));
+
+  /* کارت دستاورد به‌صورت تصویر؛ فقط نام نمایشی و عددها */
+  function shareCard(user, s, days, earned) {
+    const c = h("canvas", { width: 1000, height: 560 }), x = c.getContext("2d");
+    const g = x.createLinearGradient(0, 0, 1000, 560); g.addColorStop(0, "#2a1670"); g.addColorStop(1, "#0b0b14");
+    x.fillStyle = g; x.fillRect(0, 0, 1000, 560);
+    x.strokeStyle = "#7b5cff55"; x.lineWidth = 3;
+    for (const a of [-0.3, 0.8, 1.9]) { x.beginPath(); x.ellipse(170, 170, 230, 80, a, 0, 2 * Math.PI); x.stroke(); }
+    x.direction = "rtl"; x.textAlign = "right"; x.fillStyle = "#c8b4ff";
+    x.font = "700 30px Vazirmatn, Tahoma"; x.fillText("آزمایشگاه تیا · کارت دستاورد", 940, 80);
+    x.fillStyle = "#fff"; x.font = "800 58px Vazirmatn, Tahoma"; x.fillText(user.displayName, 940, 190, 880);
+    x.font = "600 34px Vazirmatn, Tahoma";
+    [`سطح ${fa(s.level)} · ${fa(s.xp)} امتیاز`, `${fa(s.done)} بخش انجام‌شده از ${fa(s.seen)} بخش دیده‌شده`, `${fa(streak(days).best)} روز پیاپی · ${fa(earned)} نشان دستاورد`].forEach((line, i) => x.fillText(line, 940, 300 + i * 70));
+    x.fillStyle = "#9c9cb8"; x.font = "400 24px Vazirmatn, Tahoma"; x.fillText(date(Date.now()), 940, 525);
+    c.toBlob(blob => { const a = h("a", { download: "tia-lab-card.png", href: URL.createObjectURL(blob) }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); });
+  }
+  const avatarOf = (user, cls = "") => user.avatar ? h("img", { class: "avatar " + cls, src: user.avatar, alt: "تصویر پروفایل" }) : h("div", { class: `avatar ${Art.tone(user.displayName)} ${cls}` }, [...user.displayName][0]);
 
   const MESSAGES = {
     network: "ارتباط با سرور حساب برقرار نشد. اینترنت را بررسی کن و دوباره تلاش کن.",
@@ -68,7 +147,19 @@
   const field = (label, name, attrs = {}) => h("label", null, label, h("input", { name, ...attrs }));
   const check = (label, name, checked) => h("label", { class: "check" }, h("input", { type: "checkbox", name, checked: !!checked }), label);
   const userField = () => field("نام کاربری", "username", { class: "ltr", autocomplete: "username", autocapitalize: "none", spellcheck: "false", maxlength: 24, required: true });
-  const passField = (label, name, auto) => field(label, name, { type: "password", class: "ltr", autocomplete: auto, maxlength: 128, required: true });
+  const passField = (label, name, auto) => {
+    const input = h("input", { name, type: "password", class: "ltr", autocomplete: auto, maxlength: 128, required: true });
+    const eye = h("button", { type: "button", class: "eye", "aria-label": "نمایش رمز", "aria-pressed": "false", onclick: () => {
+      const hidden = input.type === "password";
+      input.type = hidden ? "text" : "password"; eye.setAttribute("aria-pressed", String(hidden));
+    } }, Art.icon("eye"));
+    let meter = null;
+    if (auto === "new-password" && name === "password") {
+      meter = h("meter", { min: 0, max: 4, low: 2, high: 3, optimum: 4, value: 0, "aria-label": "قدرت رمز", hidden: true });
+      input.addEventListener("input", () => { const v = input.value; meter.hidden = !v; meter.value = !v ? 0 : v.length < 10 ? 1 : 2 + (v.length >= 14) + (/\s|[^\p{L}\p{N}]/u.test(v) || (/\p{L}/u.test(v) && /\p{N}/u.test(v))); });
+    }
+    return h("label", null, label, h("span", { class: "pass" }, input, eye), meter);
+  };
   const userName = el => el.username.value.trim().toLowerCase();
 
   function checkNewPassword(username, password, again) {
@@ -95,6 +186,9 @@
       h("label", { class: "check" }, agree, "کدها را جای امنی ذخیره کردم."), next);
   }
 
+  const welcome = () => h("aside", { class: "welcome" }, Art.hero(), h("h2", null, "دانشمند درونت را بیدار کن"),
+    h("ul", null, [["chat", "گفتگوی گروهی با هم‌کلاسی‌ها"], ["poll", "پیشرفت، سطح و نشان‌های دستاورد"], ["share", "همگام بین گوشی و رایانه"], ["lock", "حریم خصوصی در اختیار خودت"]].map(([i, s]) => h("li", null, Art.icon(i), s))));
+
   /* بعد از ورود: پیش از هر همگام‌سازی، دربارهٔ دادهٔ قبلی این دستگاه بپرس */
   async function afterSignIn(A, user) {
     const next = async () => { A.data.switchTo(user.id); try { await A.data.sync(); } catch (_) { } go("dashboard"); };
@@ -120,11 +214,11 @@
           await afterSignIn(A, data.user);
         } catch (e) { if (e.code === "totp_required") totp.hidden = false; throw e; }
       }, h("p", null, h("a", { href: "register.html" }, "ساخت حساب تازه"), " · ", h("a", { href: "recovery.html" }, "رمز را فراموش کرده‌ام")));
-      show(h("h1", null, "ورود"), f);
+      show(welcome(), h("div", null, h("h1", null, "ورود"), f));
     },
 
     async register(A, { config }) {
-      show(h("h1", null, "ساخت حساب"), form("", [
+      show(welcome(), h("div", null, h("h1", null, "ساخت حساب"), form("", [
         userField(), h("p", { class: "hint" }, "حروف انگلیسی، عدد و _ ؛ بعداً قابل تغییر نیست."),
         field("نام نمایشی (اختیاری)", "displayName", { maxlength: 40, autocomplete: "nickname" }),
         passField("رمز عبور", "password", "new-password"), h("p", { class: "hint" }, "دست‌کم ۱۰ نویسه. چند کلمهٔ پشت سر هم رمز خوبی است."),
@@ -135,7 +229,7 @@
         if (stop(msg, !/^[a-z][a-z0-9_]{2,23}$/.test(username) ? MESSAGES.invalid_username : checkNewPassword(username, el.password.value, el.again.value))) return;
         const data = await A.register({ username, password: el.password.value, displayName: el.displayName.value.trim() || undefined, email: (el.email && el.email.value.trim()) || undefined, remember: el.remember.checked });
         show(h("h1", null, "حساب ساخته شد"), codesCard(data.recoveryCodes, () => afterSignIn(A, data.user).catch(() => go("dashboard"))));
-      }, h("p", null, "حساب داری؟ ", h("a", { href: "login.html" }, "ورود"))));
+      }, h("p", null, "حساب داری؟ ", h("a", { href: "login.html" }, "ورود")))));
     },
 
     async recovery(A, { config }) {
@@ -170,33 +264,64 @@
       const total = catalog.reduce((n, l) => n + l[1].length, 0), done = seen.filter(i => i.done).length;
       const item = (key, right) => { const m = info(key); return m && h("li", null, h("a", { href: m.href }, m.lab + " / " + m.name), h("span", { class: "muted" }, right)); };
       const listing = (items, empty) => items.length ? h("ul", { class: "list" }, items) : h("p", { class: "muted" }, empty);
-      const stat = (label, value) => h("div", { class: "stat" }, h("b", null, value), label);
+      const stat = (label, value, symbol) => h("div", { class: "stat" }, Art.icon(symbol), h("b", null, value), label);
       const kinds = { exam: "آزمون", mock: "آزمون آزمایشی", practice: "تمرین" };
+      const days = progress.days || [], s = scores({ items: seen, quizzes: progress.quizzes }), run = streak(days);
+      const medals = badges(s, { items: seen, quizzes: progress.quizzes }, marks.items, days);
+      const perLab = catalog.map((lab, li) => { const mine = seen.filter(i => info(i.key).li === li); return { name: lab[0], route: routes.l[li], total: lab[1].length, seen: mine.length, done: mine.filter(i => i.done).length }; });
+      const resume = seen.find(i => !i.done);
+      /* پیشنهاد: اولین بخش ندیده از آزمایشگاه‌های کمتر دیده‌شده */
+      const known = new Set(seen.map(i => i.key));
+      const ideas = perLab.map((l, li) => ({ l, li })).sort((a, b) => a.l.seen / a.l.total - b.l.seen / b.l.total).slice(0, 3).map(({ li }) => {
+        const mi = routes.m[li].findIndex(m => !known.has(routes.l[li] + "/" + m));
+        return mi < 0 ? null : h("a", { class: "idea " + Art.tone(catalog[li][0]), href: `../${routes.l[li]}/${routes.m[li][mi]}/` }, h("small", null, catalog[li][0]), h("b", null, catalog[li][1][mi]));
+      });
 
       const activity = seen.slice(0, 10).map(i => ({ t: i.lastAt, node: item(i.key, dateTime(i.lastAt)) }))
         .concat(progress.quizzes.slice(0, 10).map(q => ({ t: q.takenAt, node: h("li", null, h("span", null, `${kinds[q.kind] || "آزمون"}: ${fa(q.correct)} از ${fa(q.total)}`), h("span", { class: "muted" }, dateTime(q.takenAt))) })))
         .sort((a, b) => b.t - a.t).slice(0, 10).map(x => x.node);
 
-      show(h("h1", null, "سلام " + user.displayName), msg,
-        h("div", { class: "stats" }, stat("بخش دیده‌شده", fa(seen.length)), stat("بخش انجام‌شده", fa(done)), stat("آزمون", fa(progress.quizzes.length)), stat("نشان", fa(marks.items.length))),
-        card("نمای کلی حساب", h("p", null, `نام کاربری: ${user.username} · عضو از ${date(user.createdAt)} · وضعیت: ${user.status === "active" ? "فعال" : "غیرفعال"}`),
-          h("p", { class: "row" }, h("a", { href: "profile.html" }, "ویرایش پروفایل"), h("a", { href: "settings.html" }, "تنظیمات و نشست‌ها")),
-          user.recoveryCodesLeft < 3 && user.role !== "admin" && h("p", { class: "msg error" }, "کدهای بازیابی رو به پایان است؛ از تنظیمات کد تازه بساز.")),
-        card("پیشرفت آموزشی", h("p", null, `${fa(done)} از ${fa(total)} بخش انجام شده`), h("progress", { max: total, value: done, "aria-label": "پیشرفت کل" })),
-        card("فعالیت‌های اخیر", listing(activity, "هنوز فعالیتی ثبت نشده است.")),
-        card("آزمایشگاه‌ها", h("ul", { class: "list" }, catalog.map((lab, li) => {
-          const mine = seen.filter(i => info(i.key).li === li);
-          return h("li", null, h("a", { href: `../${routes.l[li]}/` }, lab[0]), h("span", { class: "muted" }, `${fa(mine.length)} دیده‌شده · ${fa(mine.filter(i => i.done).length)} انجام‌شده از ${fa(lab[1].length)}`));
-        }))),
-        card("بخش‌های مشاهده‌شده", listing(seen.slice(0, 50).map(i => item(i.key, i.done ? "انجام شد" : "دیده شد")), "هنوز بخشی را ندیده‌ای.")),
-        card("آزمون‌های انجام‌شده", listing(progress.quizzes.slice(0, 30).map(q => h("li", null, h("span", null, `${kinds[q.kind] || "آزمون"}: ${fa(q.correct)} از ${fa(q.total)}`), h("span", { class: "muted" }, dateTime(q.takenAt)))), "هنوز آزمونی ثبت نشده است.")),
-        card("نشان‌شده‌ها", listing(marks.items.map(m => item(m.key, date(m.createdAt))).filter(Boolean), "بخشی را نشان نکرده‌ای.")));
+      const heroCard = h("section", { class: "card hero-card" },
+        avatarOf(user),
+        h("div", { class: "who" }, h("h1", null, "سلام " + user.displayName), user.bio ? h("p", { dir: "auto" }, user.bio) : null,
+          h("p", { class: "muted" }, `@${user.username} · عضو از ${date(user.createdAt)}`),
+          h("div", { class: "level" }, h("b", null, "سطح " + fa(s.level)), h("progress", { max: s.to - s.from, value: s.xp - s.from, "aria-label": "پیشرفت تا سطح بعد" }), h("small", null, `${fa(s.xp)} امتیاز · ${fa(s.to - s.xp)} تا سطح بعد`))),
+        h("div", { class: "streak", title: "روزهای پشت سر هم" }, Art.sticker("volcano"), h("b", null, fa(run.current)), h("small", null, "روز پیاپی")));
+
+      const quick = h("div", { class: "quick" }, [["chat.html", "chat", "گفتگوها"], ["../quiz/", "poll", "آزمون"], ["../ai-chat/", "spark", "دستیار تیا"], ["../", "home", "آزمایشگاه‌ها"]]
+        .map(([href, symbol, label]) => h("a", { href }, Art.icon(symbol), label)));
+
+      show(heroCard, msg, quick,
+        user.recoveryCodesLeft < 3 && user.role !== "admin" ? h("p", { class: "msg error" }, "کدهای بازیابی رو به پایان است؛ از تنظیمات کد تازه بساز.") : null,
+        h("div", { class: "stats" }, stat("بخش دیده‌شده", fa(seen.length), "eye"), stat("بخش انجام‌شده", fa(s.done), "check"), stat("آزمون", fa(progress.quizzes.length), "poll"), stat("نشان", fa(marks.items.length), "bookmark")),
+        h("div", { class: "cols" },
+          card("پیشرفت آموزشی", h("div", { class: "gauges" }, gauge(s.done, total, fa(Math.round(100 * s.done / total)) + "٪", "انجام‌شده"), gauge(seen.length, total, fa(Math.round(100 * seen.length / total)) + "٪", "دیده‌شده")),
+            h("p", null, `${fa(s.done)} از ${fa(total)} بخش انجام شده`),
+            resume ? h("a", { class: "btn primary", href: info(resume.key).href }, "ادامه بده: " + info(resume.key).name) : null),
+          card("نقشهٔ مهارت‌ها", radar(perLab.map(l => l.name), perLab.map(l => l.total ? (l.seen + l.done) / (2 * l.total) : 0)))),
+        card("قدم بعدی", h("div", { class: "ideas" }, ideas)),
+        card("تقویم فعالیت", heatmap(days), h("p", { class: "muted" }, `${fa(days.length)} روز فعال · بهترین رکورد پیاپی: ${fa(run.best)}`)),
+        card("نشان‌های دستاورد", badgeGrid(medals), h("button", { onclick: () => shareCard(user, s, days, medals.filter(b => b.ok).length) }, "دانلود کارت دستاورد")),
+        h("div", { class: "cols" },
+          card("نتیجهٔ آزمون‌ها", progress.quizzes.length ? quizChart(progress.quizzes) : h("p", { class: "muted" }, "هنوز آزمونی ثبت نشده است."),
+            listing(progress.quizzes.slice(0, 8).map(q => h("li", null, h("span", null, `${kinds[q.kind] || "آزمون"}: ${fa(q.correct)} از ${fa(q.total)}`), h("span", { class: "muted" }, dateTime(q.takenAt)))), "")),
+          card("فعالیت‌های اخیر", listing(activity, "هنوز فعالیتی ثبت نشده است."))),
+        card("آزمایشگاه‌ها", h("div", { class: "labs" }, perLab.map(l => h("a", { class: "lab", href: `../${l.route}/` }, h("span", { class: "dot " + Art.tone(l.name) }), h("b", null, l.name),
+          h("progress", { max: l.total, value: l.done, "aria-label": l.name }), h("small", null, `${fa(l.seen)} دیده‌شده · ${fa(l.done)} انجام‌شده از ${fa(l.total)}`))))),
+        h("div", { class: "cols" },
+          card("بخش‌های مشاهده‌شده", listing(seen.slice(0, 30).map(i => item(i.key, i.done ? "انجام شد" : "دیده شد")), "هنوز بخشی را ندیده‌ای.")),
+          card("نشان‌شده‌ها", listing(marks.items.map(m => item(m.key, date(m.createdAt))).filter(Boolean), "بخشی را نشان نکرده‌ای."))));
     },
 
     async profile(A, { user }) {
       let avatar;
-      const picture = src => src ? h("img", { class: "avatar", src, alt: "تصویر پروفایل" }) : h("div", { class: "avatar" }, user.displayName.slice(0, 1));
-      const preview = h("div", null, picture(user.avatar));
+      const picture = src => avatarOf({ ...user, avatar: src }, "big");
+      const preview = h("div", { class: "preview" }, picture(user.avatar));
+      const setAvatar = canvas => {
+        avatar = canvas.toDataURL("image/webp", 0.8);
+        if (!avatar.startsWith("data:image/webp")) avatar = canvas.toDataURL("image/jpeg", 0.8);
+        preview.replaceChildren(picture(avatar));
+      };
       const pick = h("input", { type: "file", accept: "image/png,image/jpeg,image/webp", onchange: async e => {
         const file = e.target.files[0];
         if (!file) return;
@@ -204,22 +329,52 @@
           const bitmap = await createImageBitmap(file), side = Math.min(bitmap.width, bitmap.height);
           const canvas = h("canvas", { width: 128, height: 128 });
           canvas.getContext("2d").drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, 128, 128);
-          avatar = canvas.toDataURL("image/webp", 0.8);
-          if (!avatar.startsWith("data:image/webp")) avatar = canvas.toDataURL("image/jpeg", 0.8);
-          preview.replaceChildren(picture(avatar));
+          setAvatar(canvas);
         } catch (_) { e.target.value = ""; alert("این فایل تصویر خوانا نیست."); }
       } });
+
+      /* آواتارساز: یک شکل علمی روی زمینهٔ رنگی */
+      const colors = [["#8b6cff", "#3b1fb0"], ["#22b8d8", "#123a6b"], ["#2fbf86", "#0b3b44"], ["#ff7aa8", "#7a1f55"], ["#f7a843", "#8a2f1a"], ["#2a2a42", "#0b0b14"]];
+      let color = 0, shape = null;
+      const draw = () => {
+        if (!shape) return;
+        const svg = Art.sticker(shape);
+        svg.setAttribute("width", "200"); svg.setAttribute("height", "200");
+        const img = new Image();
+        img.onload = () => {
+          const canvas = h("canvas", { width: 128, height: 128 }), x = canvas.getContext("2d"), g = x.createLinearGradient(0, 0, 128, 128);
+          g.addColorStop(0, colors[color][0]); g.addColorStop(1, colors[color][1]);
+          x.fillStyle = g; x.fillRect(0, 0, 128, 128); x.drawImage(img, 16, 16, 96, 96);
+          setAvatar(canvas);
+        };
+        img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+      };
+      const builder = card("آواتار علمی بساز",
+        h("div", { class: "shapes" }, Art.stickers.map(s => h("button", { type: "button", class: "shape", "aria-label": "آواتار " + s.label, title: s.label, onclick: () => { shape = s.id; draw(); } }, Art.sticker(s.id)))),
+        h("div", { class: "swatches" }, colors.map((_, i) => h("button", { type: "button", class: "swatch sw" + i, "aria-label": "رنگ " + fa(i + 1), onclick: () => { color = i; if (!shape) shape = "atom"; draw(); } }))),
+        h("p", { class: "muted" }, "بعد از انتخاب، «ذخیره» را بزن."));
+
+      const bio = h("textarea", { name: "bio", rows: 3, maxlength: 160, dir: "auto", placeholder: "مثلاً: عاشق ستاره‌شناسی‌ام" });
+      bio.value = user.bio || "";
+      const [progress, marks] = await Promise.all([A.call("/user/progress"), A.call("/user/bookmarks")]);
+      const s = scores(progress), medals = badges(s, progress, marks.items, progress.days || []).filter(b => b.ok);
+
       show(h("h1", null, "پروفایل"),
-        card("", preview, h("p", null, "نام کاربری: " + user.username), h("p", null, "تاریخ عضویت: " + date(user.createdAt)), h("p", null, "وضعیت حساب: " + (user.status === "active" ? "فعال" : "غیرفعال"))),
-        form("ویرایش", [field("نام نمایشی", "displayName", { value: user.displayName, maxlength: 40 }), h("label", null, "تصویر پروفایل (مربع و کوچک می‌شود)", pick),
-          user.avatar && check("حذف تصویر فعلی", "remove")], "ذخیره", async (el, msg) => {
-          const body = { displayName: el.displayName.value };
-          if (el.remove && el.remove.checked) body.avatar = null; else if (avatar) body.avatar = avatar;
-          const data = await A.call("/user/profile", { method: "PATCH", body });
-          await A.updateCachedUser(data.user);
-          preview.replaceChildren(picture(data.user.avatar));
-          say(msg, "ذخیره شد.", "ok");
-        }));
+        h("section", { class: "card cover" }, h("div", { class: "cover-art" }, Art.hero()), preview, h("h2", null, user.displayName),
+          h("p", { class: "muted" }, `@${user.username} · عضو از ${date(user.createdAt)} · سطح ${fa(s.level)} · ${user.status === "active" ? "فعال" : "غیرفعال"}`),
+          medals.length ? h("div", { class: "mini-medals" }, medals.map(b => h("span", { title: b.name }, Art.medal(b.symbol, true)))) : null),
+        h("div", { class: "cols" },
+          form("ویرایش", [field("نام نمایشی", "displayName", { value: user.displayName, maxlength: 40 }), h("label", null, "دربارهٔ من (هم‌گفتگوها می‌بینند)", bio),
+            h("label", null, "تصویر دلخواه (مربع و کوچک می‌شود)", pick), user.avatar && check("حذف تصویر فعلی", "remove")], "ذخیره", async (el, msg) => {
+            const body = { displayName: el.displayName.value, bio: el.bio.value.trim() };
+            if (el.remove && el.remove.checked) body.avatar = null; else if (avatar) body.avatar = avatar;
+            const data = await A.call("/user/profile", { method: "PATCH", body });
+            user = data.user;
+            await A.updateCachedUser(data.user);
+            preview.replaceChildren(picture(data.user.avatar));
+            say(msg, "ذخیره شد.", "ok");
+          }, h("p", { class: "muted" }, "نشانی، شمارهٔ تلفن یا نام مدرسه را در پروفایل ننویس.")),
+          builder));
     },
 
     async settings(A, { user, config }) {
@@ -233,6 +388,13 @@
       let current = "dark";
       try { current = localStorage.getItem("tia_theme") || user.settings.theme || "dark"; } catch (_) { }
       theme.elements.theme.value = current;
+
+      const privacy = form("حریم خصوصی گفتگو", [h("label", null, "چه کسی می‌تواند گفتگوی خصوصی تازه با من شروع کند؟", h("select", { name: "dm" },
+        h("option", { value: "shared" }, "فقط هم‌گروهی‌هایم (پیشنهادی)"), h("option", { value: "everyone" }, "هر کسی که نام کاربری‌ام را بداند"), h("option", { value: "nobody" }, "هیچ‌کس")))], "ذخیرهٔ حریم خصوصی", async (el, msg) => {
+        await A.call("/user/profile", { method: "PATCH", body: { dmPolicy: el.dm.value } });
+        say(msg, "ذخیره شد.", "ok");
+      }, h("p", { class: "muted" }, "گفتگوهایی که از قبل داری باز می‌مانند؛ برای بستنشان «مسدودکردن» را بزن."));
+      privacy.elements.dm.value = user.dmPolicy || "shared";
 
       const password = form("تغییر رمز عبور", [passField("رمز فعلی", "old", "current-password"), passField("رمز تازه", "password", "new-password"), passField("تکرار رمز تازه", "again", "new-password")],
         "تغییر رمز", async (el, msg) => {
@@ -298,7 +460,7 @@
         h("div", { class: "row" }, h("button", { class: "primary", onclick: leave(false) }, "خروج از حساب"), h("button", { class: "danger", onclick: leave(true) }, "خروج از همهٔ دستگاه‌ها")), outMsg);
       logout.id = "logout";
 
-      show(h("h1", null, "تنظیمات حساب"), guest, theme, password, email, codesBox, card("مدیریت نشست‌ها", sessionList, sessionMsg), logout);
+      show(h("h1", null, "تنظیمات حساب"), guest, privacy, theme, password, email, codesBox, card("مدیریت نشست‌ها", sessionList, sessionMsg), logout);
       if (location.hash === "#logout") logout.scrollIntoView();
       await loadSessions();
     }
@@ -306,12 +468,12 @@
 
   function nav(signedIn) {
     const items = signedIn ? [["chat", "گفتگوها"], ["dashboard", "داشبورد"], ["profile", "پروفایل"], ["settings", "تنظیمات"]] : [["login", "ورود"], ["register", "ثبت‌نام"], ["recovery", "بازیابی"]];
-    document.getElementById("a-nav").replaceChildren(...items.map(([p, label]) => h("a", { href: p + ".html", "aria-current": p === page ? "page" : null }, label)));
+    document.getElementById("a-nav").replaceChildren(...items.map(([p, label]) => h("a", { href: p + ".html", "aria-current": p === page ? "page" : null }, Art.icon({ chat: "chat", dashboard: "home", profile: "user", settings: "gear", login: "user", register: "plus", recovery: "lock" }[p]), label)));
   }
 
   async function init() {
     const open = ["login", "register", "recovery"].includes(page);
-    if (open) main.classList.add("narrow");
+    if (open) main.classList.add(page === "recovery" ? "narrow" : "auth");
     if (!(await window.TiaAccountBoot)) return show(card("حساب کاربری", h("p", null, "حساب کاربری هنوز راه‌اندازی نشده است."), h("a", { href: "../" }, "بازگشت به آزمایشگاه")));
     const A = window.TiaAccount;
     if (!window.isSecureContext || !window.indexedDB) return show(card("", h("p", null, "این مرورگر برای ورود امن پشتیبانی لازم را ندارد.")));

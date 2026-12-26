@@ -10,7 +10,7 @@ const ROOT = path.resolve(__dirname, "..");
 const SITE_PORT = +process.env.SITE_PORT || 4391;
 const SITE = `http://127.0.0.1:${SITE_PORT}/`;
 const SHOTS = process.env.SHOTS;
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".woff2": "font/woff2" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
 
 async function main() {
   const site = http.createServer((req, res) => {
@@ -189,6 +189,11 @@ async function main() {
     await register(phone, "mina"); await phone.waitForURL(/dashboard/);
     await three.goto(SITE + "account/chat.html"); await three.waitForSelector("#new");
     await three.click("#new"); await three.fill(".sheet input[dir=ltr]", "mina"); await three.click("text=شروع گفتگوی خصوصی");
+    await three.waitForSelector("text=فقط از هم‌گروهی‌هایش");
+    step("chat: strangers cannot message by default");
+    await phone.goto(SITE + "account/settings.html"); await phone.waitForSelector("[name=dm]");
+    await phone.selectOption("[name=dm]", "everyone"); await phone.click("text=ذخیرهٔ حریم خصوصی"); await phone.waitForSelector("text=ذخیره شد.");
+    await three.click("text=شروع گفتگوی خصوصی");
     await three.waitForSelector(".composer textarea");
     await three.fill(".composer textarea", "سلام مینا <img src=x onerror=alert(1)>"); await three.click(".send");
     await three.waitForSelector(".msg.mine");
@@ -197,7 +202,7 @@ async function main() {
     assert.equal(await phone.locator(".log img").count(), 0, "message text is never parsed as HTML");
     await phone.fill(".composer textarea", "سلام سارا"); await phone.click(".send");
     await three.waitForSelector(".msg:not(.mine) >> text=سلام سارا", { timeout: 15000 });
-    await three.waitForSelector(".msg.mine >> text=✓✓");
+    await three.waitForSelector(".msg.mine .tick.read");
     step("chat: message, live delivery, read receipt, no HTML injection");
 
     await three.click(".msg:not(.mine)", { button: "right" }); await three.click(".menu >> text=پاسخ");
@@ -214,7 +219,8 @@ async function main() {
 
     const png = await three.evaluate(() => { const c = document.createElement("canvas"); c.width = c.height = 200; const x = c.getContext("2d"); x.fillStyle = "#7b5cff"; x.fillRect(0, 0, 200, 200); return c.toDataURL().split(",")[1]; });
     await three.click("[aria-label=پیوست]");
-    let chooser = three.waitForEvent("filechooser"); await three.click("text=عکس"); await (await chooser).setFiles({ name: "a.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") });
+    let chooser = three.waitForEvent("filechooser"); await three.click(".sheet >> text=عکس"); await (await chooser).setFiles({ name: "a.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") });
+    await three.click(".sheet button.primary");
     await phone.waitForFunction(() => { const i = document.querySelector(".log img.pic"); return i && i.naturalWidth === 200; }, null, { timeout: 20000 });
     await three.click("[aria-label=پیوست]");
     const big = Buffer.alloc(450000, 7);
@@ -223,24 +229,61 @@ async function main() {
     const [download] = await Promise.all([phone.waitForEvent("download"), phone.click(".fileb >> text=notes.bin")]);
     assert.ok(fs.readFileSync(await download.path()).equals(big));
     await three.click("[aria-label='ضبط پیام صوتی']"); await three.waitForTimeout(1500); await three.click("[aria-label='پایان ضبط و ارسال']");
-    await phone.click(".fileb >> text=پیام صوتی", { timeout: 20000 }); await phone.waitForSelector(".log audio");
+    await phone.click(".voice .play", { timeout: 20000 }); await phone.waitForSelector(".voice[data-ready]");
     await noOverflow(phone, "chat room"); await shot(phone, "chat-mobile"); await shot(three, "chat-desktop");
     step("chat: photo, 450 KB file (byte exact) and voice message");
 
-    await three.click("text=داستان تازه"); await three.fill(".sheet input[maxlength='300']", "داستان من"); await three.click(".sheet >> text=انتشار");
+    await three.click("text=داستان تازه"); await three.fill(".sheet input[maxlength='280']", "داستان من"); await three.click(".sheet >> text=انتشار");
     await three.waitForSelector("text=داستان شما");
     await phone.goto(SITE + "account/chat.html"); await phone.click(".story >> nth=1");
-    await phone.waitForSelector(".viewer >> text=داستان من"); await shot(phone, "story-mobile"); await phone.click(".viewer >> text=بستن");
+    await phone.waitForSelector(".viewer >> text=داستان من"); await shot(phone, "story-mobile"); await phone.click(".viewer [aria-label=بستن]");
     await noOverflow(phone, "chat list"); await shot(phone, "chats-mobile");
     step("chat: story visible to the contact");
 
     await three.click("#new"); await three.fill(".sheet input[maxlength='40']", "کلاس علوم"); await three.click("text=ساخت گروه");
     await three.waitForSelector(".room-head >> text=کلاس علوم"); await three.click("[aria-label='اطلاعات گفتگو']");
-    const code = await three.textContent(".sheet code"); await three.click(".sheet button:text-is('بستن')");
+    const code = await three.textContent(".sheet code"); await three.click("[aria-label='بستن پنجره']");
     await phone.click("#new"); await phone.fill(".sheet input[maxlength='20']", code); await phone.click("text=پیوستن با کد");
     await phone.fill(".composer textarea", "سلام بچه‌ها"); await phone.click(".send");
     await three.waitForSelector(".msg >> text=سلام بچه‌ها", { timeout: 15000 });
     step("chat: group by invite code");
+
+    /* 9. استیکر، نظرسنجی، سنجاق، جستجو، قالب‌بندی، ظاهر */
+    await three.click("[aria-label='شکلک و استیکر']"); await three.click("[aria-label='استیکر موشک']");
+    await phone.waitForSelector(".msg.bare .sticker", { timeout: 15000 });
+    await three.click("[aria-label=پیوست]"); await three.click(".sheet >> text=نظرسنجی");
+    await three.fill(".sheet label input", "کدام آزمایش؟"); await three.fill("[aria-label='گزینهٔ ۱']", "آتشفشان"); await three.fill("[aria-label='گزینهٔ ۲']", "آهنربا");
+    await three.click("text=ساخت نظرسنجی");
+    await phone.click(".choice >> text=آهنربا", { timeout: 15000 });
+    await three.waitForSelector(".poll >> text=۱ رأی", { timeout: 15000 });
+    await three.fill(".composer textarea", "*پررنگ* و `E=mc2` و ||راز|| https://example.com 🚀"); await three.click(".send");
+    await phone.waitForSelector(".msg .text b >> text=پررنگ", { timeout: 15000 });
+    assert.equal(await phone.locator(".msg .text a[rel='noopener noreferrer']").count(), 1);
+    await phone.click(".spoiler"); await phone.waitForSelector(".spoiler.shown");
+    await three.click(".msg >> text=سلام بچه‌ها", { button: "right" }); await three.click(".menu >> text=سنجاق‌کردن");
+    await phone.waitForSelector(".pinbar >> text=سلام بچه‌ها", { timeout: 15000 });
+    await phone.click("[aria-label='جستجو در گفتگو']"); await phone.fill(".sheet input[type=search]", "بچه");
+    await phone.click(".hit"); await phone.waitForSelector(".msg.flash");
+    await shot(phone, "group-mobile"); await shot(three, "group-desktop"); await noOverflow(phone, "group");
+    await three.click("[aria-label='شکلک و استیکر']"); await shot(three, "picker-desktop"); await three.click("[aria-label='شکلک و استیکر']");
+    await three.click("[aria-label='اطلاعات گفتگو']"); await shot(three, "info-desktop"); await three.click("[aria-label='بستن پنجره']");
+    await three.click("#look"); await three.click(".sheet >> text=سبز"); await three.click("[aria-label='بستن پنجره']");
+    assert.ok(await three.evaluate(() => document.documentElement.classList.contains("accent-green")));
+    step("chat: sticker, poll, rich text, pin, search, appearance");
+
+    /* 10. صفحه‌های حساب */
+    await three.goto(SITE + "account/dashboard.html"); await three.waitForSelector(".radar");
+    if (SHOTS) await three.screenshot({ path: path.join(SHOTS, "dashboard-full.png"), fullPage: true });
+    await three.goto(SITE + "account/profile.html"); await three.click("[aria-label='آواتار اتم']"); await three.waitForSelector(".preview img");
+    await three.click("button[type=submit]"); await three.waitForSelector("text=ذخیره شد.");
+    if (SHOTS) await three.screenshot({ path: path.join(SHOTS, "profile-full.png"), fullPage: true });
+    await phone.goto(SITE + "account/dashboard.html"); await phone.waitForSelector(".radar"); await noOverflow(phone, "dashboard phone");
+    if (SHOTS) await phone.screenshot({ path: path.join(SHOTS, "dashboard-phone-full.png"), fullPage: true });
+    const fresh = await device(); await fresh.goto(SITE + "account/register.html"); await fresh.waitForSelector(".welcome .hero"); await shot(fresh, "register-desktop");
+    step("account pages: dashboard charts, science avatar, welcome");
+    await three.evaluate(() => localStorage.setItem("tia_theme", "light"));
+    await three.goto(SITE + "account/chat.html"); await three.click(".chats button.chat >> text=کلاس علوم"); await three.waitForSelector(".poll"); await three.waitForTimeout(600); await shot(three, "light-chat");
+    await three.goto(SITE + "account/dashboard.html"); await three.waitForSelector(".radar"); await shot(three, "light-dashboard");
 
     assert.deepEqual(errors, []);
     step("no page errors or CSP violations");

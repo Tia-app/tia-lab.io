@@ -217,6 +217,7 @@ test("missing secret fails closed", async () => {
 const uid = () => crypto.randomUUID().replaceAll("-", "");
 async function pair() {
   const e = env(), a = await register(e, "sara"), b = await register(e, "nima"), c = await register(e, "reza");
+  await call(e, "PATCH", "/user/profile", { token: b.token, body: { dmPolicy: "everyone" } });
   const chat = (await call(e, "POST", "/chat/dm", { token: a.token, body: { username: "nima" } })).body.chatId;
   const say = (who, text, extra = {}, id = chat) => call(e, "POST", `/chat/${id}/messages`, { token: who.token, body: { clientId: uid(), text, ...extra } });
   const read = (who, id = chat, body = {}) => call(e, "POST", `/chat/${id}/sync`, { token: who.token, body });
@@ -235,6 +236,63 @@ async function upload(e, who, chatId, mime, size) {
   return made;
 }
 const download = (e, who, id, n = 0) => handle(new Request(`https://api.test/files/${id}/chunks/${n}`, { headers: { Origin: ORIGIN, Authorization: "Bearer " + who.token } }), e);
+
+test("privacy: strangers cannot open a private chat unless allowed; shared group or saved messages work", async () => {
+  const e = env(), a = await register(e, "sara"), b = await register(e, "nima");
+  const dm = (who, username) => call(e, "POST", "/chat/dm", { token: who.token, body: { username } });
+  assert.equal(b.user.dmPolicy, "shared");
+  assert.equal((await dm(a, "nima")).body.error, "dm_closed");
+  const self = await dm(a, "sara"); assert.equal(self.status, 200);
+  assert.equal((await dm(a, "sara")).body.chatId, self.body.chatId);
+  const g = (await call(e, "POST", "/chat/groups", { token: a.token, body: { kind: "group", title: "کلاس" } })).body.chatId;
+  const code = (await call(e, "GET", `/chat/${g}/info`, { token: a.token })).body.inviteCode;
+  await call(e, "POST", "/chat/join", { token: b.token, body: { code } });
+  assert.equal((await dm(a, "nima")).status, 200);
+  const c = await register(e, "mina");
+  await call(e, "PATCH", "/user/profile", { token: c.token, body: { dmPolicy: "nobody", bio: "سلام" } });
+  await call(e, "POST", "/chat/join", { token: c.token, body: { code } });
+  assert.equal((await dm(a, "mina")).body.error, "dm_closed");
+  assert.equal((await call(e, "PATCH", "/user/profile", { token: c.token, body: { dmPolicy: "x" } })).status, 400);
+});
+test("chat: polls, pin, typing, search, preferences and group details", async () => {
+  const e = env(), a = await register(e, "sara"), b = await register(e, "nima");
+  const g = (await call(e, "POST", "/chat/groups", { token: a.token, body: { kind: "group", title: "کلاس" } })).body.chatId;
+  const code = (await call(e, "GET", `/chat/${g}/info`, { token: a.token })).body.inviteCode;
+  await call(e, "POST", "/chat/join", { token: b.token, body: { code } });
+  const post = (who, path, body) => call(e, "POST", path, { token: who.token, body });
+  const sync = async who => (await post(who, `/chat/${g}/sync`, {})).body;
+  const poll = await post(a, `/chat/${g}/messages`, { clientId: uid(), poll: { question: "کدام؟", options: ["الف", "ب"] } });
+  assert.equal(poll.status, 201);
+  assert.equal((await post(a, `/chat/${g}/messages`, { clientId: uid(), poll: { question: "q", options: ["1"] } })).status, 400);
+  assert.equal((await post(b, `/chat/messages/${poll.body.id}/vote`, { choice: 2 })).status, 400);
+  assert.equal((await post(b, `/chat/messages/${poll.body.id}/vote`, { choice: 1 })).status, 200);
+  assert.equal((await call(e, "PATCH", `/chat/messages/${poll.body.id}`, { token: a.token, body: { text: "x" } })).status, 403);
+  let s = await sync(a);
+  assert.deepEqual(s.messages[0].meta.options, ["الف", "ب"]);
+  assert.deepEqual(s.messages[0].votes, [{ u: b.user.id, c: 1 }]);
+  assert.equal((await post(b, `/chat/${g}/pin`, { messageId: poll.body.id })).status, 403);
+  await post(a, `/chat/${g}/pin`, { messageId: poll.body.id });
+  await post(b, `/chat/${g}/typing`, {});
+  s = await sync(a);
+  assert.equal(s.pinned.id, poll.body.id);
+  assert.deepEqual(s.typing, ["nima"]);
+  assert.equal((await post(b, `/chat/${g}/search`, { q: "کدام" })).body.messages.length, 1);
+  assert.equal((await post(b, `/chat/${g}/search`, { q: "%" })).body.messages.length, 0);
+  await post(b, `/chat/${g}/prefs`, { pinned: true, muted: true });
+  const row = (await call(e, "GET", "/chat/list", { token: b.token })).body.chats[0];
+  assert.equal(row.pinned, 1); assert.equal(row.muted, 1);
+  assert.equal((await post(b, `/chat/${g}/about`, { title: "x", about: "y" })).status, 403);
+  await post(a, `/chat/${g}/about`, { title: "علوم هشتم", about: "تمرین‌ها" });
+  assert.equal((await sync(b)).messages.length, 1);
+  assert.equal((await call(e, "GET", `/chat/${g}/info`, { token: b.token })).body.about, "تمرین‌ها");
+});
+test("activity days come from real timestamps only", async () => {
+  const e = env(), a = await register(e, "sara");
+  const t = Date.UTC(2026, 0, 1, 21, 0); /* 00:30 next day in Iran */
+  await call(e, "POST", "/user/progress", { token: a.token, body: { items: [{ key: "math/sieve", seenAt: t, lastAt: t }] } });
+  await call(e, "POST", "/user/progress", { token: a.token, body: {} });
+  assert.deepEqual((await call(e, "GET", "/user/progress", { token: a.token })).body.days, ["2026-01-02"]);
+});
 
 test("chat: direct messages, unread, read receipts, retry without duplicates", async () => {
   const { e, a, b, chat, say, read } = await pair();
