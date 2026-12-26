@@ -1,16 +1,20 @@
 /* آزمایشگاه تیا: اجرای آفلاین. این فایل را tools/build_sw.py می‌سازد؛ دستی ویرایشش نکن. */
-const CACHE="tia-network-first-v3",PRE=["./", "index.html", "ai-chat/", "assets/vendor/Vazirmatn-variable.woff2?v=1", "assets/vendor/vazirmatn.css?v=1", "manifest.webmanifest", "favicon-32.png", "assets/apple-touch-icon.png", "assets/fx.css", "assets/space-theme.css?v=7", "assets/motion.css?v=5", "assets/site.css?v=16", "assets/logo-84.png", "assets/core.js?v=2", "assets/app.min.js?v=707ad45e", "assets/tia-ai-widget.js?v=7", "assets/pwa.js", "quiz/", "sim/", "assets/question-bank.js?v=2", "assets/exam-engine.js?v=1", "assets/quiz.js?v=2"];
+const CACHE="tia-hybrid-cache-37cefb2bf7",PRE=["./", "index.html", "ai-chat/", "assets/vendor/Vazirmatn-variable.woff2?v=1", "assets/vendor/vazirmatn.css?v=1", "manifest.webmanifest", "favicon-32.png", "assets/apple-touch-icon.png", "assets/fx.css", "assets/space-theme.css?v=7", "assets/motion.css?v=5", "assets/site.css?v=16", "assets/logo-84.png", "assets/core.js?v=2", "assets/app.min.js?v=707ad45e", "assets/tia-ai-widget.js?v=7", "assets/pwa.js", "quiz/", "sim/", "assets/question-bank.js?v=2", "assets/exam-engine.js?v=1", "assets/quiz.js?v=2"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(PRE.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("tia-")&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
  const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);if(u.origin!==location.origin)return;
  const nav=r.mode==="navigate"||(r.headers.get("accept")||"").includes("text/html");
- const refresh=nav||r.destination==="script"||r.destination==="style"||r.destination==="worker"||u.pathname.toLowerCase().endsWith(".json")||u.pathname.toLowerCase().endsWith(".webmanifest");
- const net=()=>fetch(r,{cache:refresh?"reload":"default"}).then(res=>{if(res&&res.ok){const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp)).catch(()=>{})}return res});
+ const versioned=u.searchParams.has("v")||u.searchParams.has("ver")||/(?:^|[.-])[a-f0-9]{8,}(?:[.-]|$)/i.test(u.pathname.split("/").pop()||"");
+ const immutable=!nav&&versioned&&["script","style","font","image"].includes(r.destination);
+ const refresh=nav||(!immutable&&(r.destination==="script"||r.destination==="style"||r.destination==="worker"||u.pathname.toLowerCase().endsWith(".json")||u.pathname.toLowerCase().endsWith(".webmanifest")));
+ const net=()=>fetch(r,{cache:nav?"no-cache":"default"}).then(res=>{if(res&&res.ok){const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp)).catch(()=>{})}return res});
  const off=async()=>{let m=await find(r,{ignoreSearch:true});
   if(!m&&nav)m=await find(new URL("index.html",self.registration.scope).href)||await find(self.registration.scope);
   return m||new Response("بدون اینترنت",{status:503,headers:{"Content-Type":"text/plain; charset=utf-8"}})};
- /* صفحات و کد اجرایی: ابتدا شبکه؛ نسخهٔ کش فقط هنگام قطع اینترنت استفاده می‌شود. */
+ /* فایل‌های نسخه‌دار با تغییر URL نسخهٔ تازه می‌گیرند؛ کش سریع برای آن‌ها امن است. */
+ if(immutable){e.respondWith((async()=>{const m=await find(r);if(m)return m;return net().catch(off)})());return}
+ /* صفحات و منابع بدون نسخه: ابتدا شبکه، سپس نسخهٔ کش‌شده در حالت آفلاین. */
  if(refresh){e.respondWith((async()=>{try{return await net()}catch(_){return off()}})());return}
  /* رسانه‌های ثابت: کش سریع، با پشتیبان شبکه و حالت آفلاین. */
  e.respondWith((async()=>{const m=await find(r);if(m)return m;return net().catch(off)})())});
