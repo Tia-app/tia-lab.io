@@ -8,8 +8,10 @@
 2. **ساخت پایگاه:** Storage & Databases → D1 → Create database → نام: `tia-accounts`.
 3. **ساخت جدول‌ها:** همان پایگاه → Console → کل محتوای `migrations/0001_init.sql` را بچسبان و Execute را بزن.
    بعد همین کار را با `migrations/0002_chat.sql` انجام بده.
+   بعد `migrations/0003_polish.sql` را هم اجرا کن (هر فایل فقط یک بار، به ترتیب).
    جدول‌های فایل اول: users، user_profiles، user_sessions، user_recovery، user_progress، quiz_attempts، user_bookmarks، admin_audit_logs، auth_throttle.
    جدول‌های فایل دوم: chats، chat_members، files، file_chunks، messages، reactions، stories، story_views، blocks، reports.
+   جدول‌های فایل سوم: poll_votes، activity_days.
 4. **ساخت Worker:** Workers & Pages → Create → Worker («Hello World») → نام: `tia-accounts` → Deploy.
 5. **کد:** Edit code → همهٔ کد نمونه را پاک کن → محتوای `src/index.js` را بچسبان → Deploy.
 6. **اتصال پایگاه:** Worker → Settings → Bindings → Add → D1 database → Variable name: `DB` (حروف بزرگ) → پایگاه `tia-accounts`.
@@ -61,7 +63,12 @@ npm run deploy
 
 ## گفتگوها
 
-صفحهٔ `account/chat.html`: گفتگوی خصوصی (با نام کاربری دقیق)، گروه و کانال (با کد دعوت)، پاسخ، ویرایش، حذف، واکنش، عکس، فایل، ویس، استوری ۲۴ ساعته، مسدودکردن و گزارش.
+صفحهٔ `account/chat.html` همچنین این‌ها را دارد: استیکرهای اختصاصی، نظرسنجی، پیام سنجاق‌شده، سنجاق و بی‌صداکردن گفتگو، جستجو، هدایت پیام، پیام‌های ذخیره‌شده،
+«در حال نوشتن»، وضعیت برخط، قالب‌بندی متن، لینک دعوت، تم و پس‌زمینه، و اعلان مرورگر تا وقتی برگه باز است.
+
+- **حریم خصوصی پیش‌فرض:** فقط هم‌گروهی‌ها می‌توانند گفتگوی خصوصی تازه شروع کنند (کاربر در تنظیمات تغییرش می‌دهد). کد دعوت گروه را فقط به آشنا بده.
+
+امکانات پایه: گفتگوی خصوصی (با نام کاربری دقیق)، گروه و کانال (با کد دعوت)، پاسخ، ویرایش، حذف، واکنش، عکس، فایل، ویس، استوری ۲۴ ساعته، مسدودکردن و گزارش.
 حساب‌های آن همان حساب‌های تیا لب است و به اپ تیا وصل نیست.
 
 - **رمزنگاری سرتاسری ندارد.** صاحب پایگاه D1 می‌تواند متن پیام‌ها و فایل‌ها را ببیند. این را به کاربران بگو.
@@ -83,11 +90,11 @@ npm run deploy
 ## آزمون‌ها
 
 ```bash
-node worker/tia-accounts/test/api.test.mjs     # ۲۶ آزمون API
+node worker/tia-accounts/test/api.test.mjs     # ۲۹ آزمون API
 node scripts/account_ui_check.cjs              # آزمون مرورگر (Playwright)
 python3 tools/build_account_catalog.py         # بعد از تغییر نام یا تعداد بخش‌ها
 ```
 
 ## Migration بعدی
 
-فایل‌های اجراشده را تغییر نده؛ برای هر تغییر، فایل تازه (`0003_...sql`) بساز.
+فایل‌های اجراشده را تغییر نده؛ برای هر تغییر، فایل تازه (`0004_...sql`) بساز.

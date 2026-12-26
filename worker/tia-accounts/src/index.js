@@ -136,13 +136,13 @@ async function checkPassword(env, user, key) {
 
 async function userView(env, userId) {
   const r = await one(env,
-    `SELECT u.id, u.username, u.role, u.status, u.created_at, p.display_name, p.avatar, p.email, p.email_verified_at, p.settings,
+    `SELECT u.id, u.username, u.role, u.status, u.created_at, p.display_name, p.avatar, p.email, p.email_verified_at, p.settings, p.bio, p.dm_policy,
        (SELECT COUNT(*) FROM user_recovery r WHERE r.user_id = u.id AND r.kind = 'code' AND r.used_at IS NULL) AS codes_left
      FROM users u JOIN user_profiles p ON p.user_id = u.id WHERE u.id = ?1`, userId);
   return {
     id: r.id, username: r.username, role: r.role, status: r.status, createdAt: r.created_at,
     displayName: r.display_name, avatar: r.avatar, email: r.email, emailVerified: !!r.email_verified_at,
-    settings: JSON.parse(r.settings), recoveryCodesLeft: r.codes_left
+    settings: JSON.parse(r.settings), bio: r.bio, dmPolicy: r.dm_policy, recoveryCodesLeft: r.codes_left
   };
 }
 
@@ -364,6 +364,11 @@ route("PATCH", "/user/profile", async ({ env, auth, body }) => {
     if (body.avatar !== null && !(typeof body.avatar === "string" && body.avatar.length <= MAX_AVATAR && /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/.test(body.avatar))) fail(400, "invalid_avatar");
     add("avatar", body.avatar);
   }
+  if (body.bio !== undefined) add("bio", body.bio === "" ? "" : text(body.bio, 160));
+  if (body.dmPolicy !== undefined) {
+    if (!["shared", "everyone", "nobody"].includes(body.dmPolicy)) fail(400, "invalid_input");
+    add("dm_policy", body.dmPolicy);
+  }
   if (body.settings !== undefined) {
     const s = body.settings || {};
     add("settings", JSON.stringify({ theme: s.theme === "light" ? "light" : "dark" }));
@@ -426,8 +431,14 @@ route("POST", "/user/email/verify", async ({ env, auth, body }) => {
 route("GET", "/user/progress", async ({ env, auth }) => ({
   items: await all(env, "SELECT module_key AS key, seen_at AS seenAt, last_at AS lastAt, done FROM user_progress WHERE user_id = ?1 ORDER BY last_at DESC", auth.id),
   quizzes: (await all(env, "SELECT taken_at AS takenAt, kind, total, correct, seconds, by_category AS byCategory FROM quiz_attempts WHERE user_id = ?1 ORDER BY taken_at DESC LIMIT 200", auth.id))
-    .map(q => ({ ...q, byCategory: JSON.parse(q.byCategory) }))
+    .map(q => ({ ...q, byCategory: JSON.parse(q.byCategory) })),
+  days: (await all(env, "SELECT day FROM activity_days WHERE user_id = ?1 ORDER BY day DESC LIMIT 400", auth.id)).map(r => r.day)
 }), true);
+
+/* calendar day in Iran (UTC+03:30) of each uploaded timestamp */
+const rememberDays = (env, userId, stamps) => run(env,
+  "INSERT OR IGNORE INTO activity_days (user_id, day) SELECT ?1, date(value / 1000, 'unixepoch', '+210 minutes') FROM json_each(?2) WHERE value > 0",
+  userId, JSON.stringify(stamps));
 
 /* Merge, never overwrite: earliest first visit, latest last visit. "done" changes only when the client sends it.
    One statement per table keeps the request inside the free plan's per-request query limit. */
@@ -463,6 +474,7 @@ route("POST", "/user/progress", async ({ env, auth, body }) => {
        SELECT ?1, json_extract(value, '$.t'), json_extract(value, '$.k'), json_extract(value, '$.n'), json_extract(value, '$.c'), json_extract(value, '$.s'), json_extract(value, '$.b')
        FROM json_each(?2)`, auth.id, JSON.stringify(quizzes));
   }
+  if (items.length || quizzes.length) await rememberDays(env, auth.id, items.map(i => i.l).concat(quizzes.map(q => q.t)));
   return { ok: true };
 }, true);
 
@@ -530,11 +542,14 @@ async function canPost(env, chat, userId) {
 
 const MESSAGE_SELECT = `SELECT m.id, m.sender_id AS senderId, p.display_name AS senderName, m.kind, m.body, m.file_id AS fileId,
   f.name AS fileName, f.mime AS fileMime, f.size AS fileSize, m.reply_to AS replyTo, m.created_at AS createdAt,
-  m.edited_at AS editedAt, m.deleted_at AS deletedAt, m.rev, m.client_id AS clientId,
+  m.edited_at AS editedAt, m.deleted_at AS deletedAt, m.rev, m.client_id AS clientId, m.meta, m.forwarded,
+  (SELECT json_group_array(json_object('u', v.user_id, 'c', v.choice)) FROM poll_votes v WHERE v.message_id = m.id) AS votes,
   (SELECT CASE WHEN r.deleted_at IS NULL THEN substr(CASE WHEN r.body <> '' THEN r.body ELSE r.kind END, 1, 80) ELSE '' END FROM messages r WHERE r.id = m.reply_to) AS replyText,
   (SELECT json_group_array(json_object('u', x.user_id, 'e', x.emoji)) FROM reactions x WHERE x.message_id = m.id) AS reactions
   FROM messages m JOIN user_profiles p ON p.user_id = m.sender_id LEFT JOIN files f ON f.id = m.file_id`;
-const messageView = m => ({ ...m, reactions: JSON.parse(m.reactions || "[]") });
+const messageView = m => ({ ...m, reactions: JSON.parse(m.reactions || "[]"), votes: JSON.parse(m.votes || "[]"), meta: m.meta ? JSON.parse(m.meta) : null });
+/* presence: at most one write per user per minute */
+const seenNow = (env, userId) => run(env, "UPDATE user_profiles SET last_seen = ?1 WHERE user_id = ?2 AND last_seen < ?1 - 60000", Date.now(), userId);
 
 async function ownMessage(env, id, userId) {
   const row = await one(env, "SELECT * FROM messages WHERE id = ?1", Number(id) || 0);
@@ -544,33 +559,47 @@ async function ownMessage(env, id, userId) {
 }
 const touch = (env, id) => run(env, `UPDATE messages SET rev = ${NEXT_REV} WHERE id = ?1`, id);
 
-route("GET", "/chat/list", async ({ env, auth }) => ({
-  me: auth.id,
-  chats: (await all(env,
-    `SELECT c.id, c.kind, c.title, m.role, p.user_id AS peerId, p.display_name AS peerName, p.avatar AS peerAvatar,
-       lm.id AS lastId, lm.kind AS lastKind, substr(lm.body, 1, 80) AS lastBody, lm.deleted_at AS lastDeleted,
-       lm.sender_id AS lastSender, COALESCE(lm.created_at, c.created_at) AS lastAt,
-       (SELECT COUNT(*) FROM messages u WHERE u.chat_id = c.id AND u.id > m.last_read_id AND u.sender_id <> ?1 AND u.deleted_at IS NULL) AS unread,
-       EXISTS (SELECT 1 FROM blocks b WHERE b.user_id = ?1 AND b.blocked_id = p.user_id) AS blocked
-     FROM chat_members m
-     JOIN chats c ON c.id = m.chat_id
-     LEFT JOIN chat_members om ON c.kind = 'dm' AND om.chat_id = c.id AND om.user_id <> ?1
-     LEFT JOIN user_profiles p ON p.user_id = om.user_id
-     LEFT JOIN messages lm ON lm.id = (SELECT MAX(id) FROM messages WHERE chat_id = c.id)
-     WHERE m.user_id = ?1 AND m.role <> 'banned'
-     ORDER BY lastAt DESC LIMIT 200`, auth.id))
-}), true);
+route("GET", "/chat/list", async ({ env, auth }) => {
+  await seenNow(env, auth.id);
+  return {
+    me: auth.id,
+    chats: await all(env,
+      `SELECT c.id, c.kind, c.title, m.role, m.pinned, m.muted, p.user_id AS peerId, p.display_name AS peerName, p.avatar AS peerAvatar, p.last_seen AS peerSeen,
+         lm.id AS lastId, lm.kind AS lastKind, substr(lm.body, 1, 80) AS lastBody, lm.deleted_at AS lastDeleted,
+         lm.sender_id AS lastSender, COALESCE(lm.created_at, c.created_at) AS lastAt,
+         (SELECT COUNT(*) FROM messages u WHERE u.chat_id = c.id AND u.id > m.last_read_id AND u.sender_id <> ?1 AND u.deleted_at IS NULL) AS unread,
+         EXISTS (SELECT 1 FROM blocks b WHERE b.user_id = ?1 AND b.blocked_id = p.user_id) AS blocked
+       FROM chat_members m
+       JOIN chats c ON c.id = m.chat_id
+       LEFT JOIN chat_members om ON c.kind = 'dm' AND om.chat_id = c.id AND om.user_id <> ?1
+       LEFT JOIN user_profiles p ON p.user_id = om.user_id
+       LEFT JOIN messages lm ON lm.id = (SELECT MAX(id) FROM messages WHERE chat_id = c.id)
+       WHERE m.user_id = ?1 AND m.role <> 'banned'
+       ORDER BY m.pinned DESC, lastAt DESC LIMIT 200`, auth.id)
+  };
+}, true);
 
+/* A new private chat needs the other person's consent setting: by default only people who share a group.
+   The site is for school students, so strangers must not be able to message them out of the box. */
 route("POST", "/chat/dm", async ({ env, auth, body }) => {
   const name = username(body.username);
   await throttle(env, "dm:" + auth.id, 30, HOUR);
-  const other = await one(env, "SELECT id FROM users WHERE username = ?1 AND status = 'active'", name);
+  const other = await one(env, "SELECT u.id, p.dm_policy FROM users u JOIN user_profiles p ON p.user_id = u.id WHERE u.username = ?1 AND u.status = 'active'", name);
   if (!other) fail(404, "user_not_found");
-  if (other.id === auth.id) fail(400, "self_chat");
-  if (await blockedBetween(env, auth.id, other.id)) fail(403, "blocked");
+  const self = other.id === auth.id; /* a chat with yourself is "saved messages" */
+  if (!self && await blockedBetween(env, auth.id, other.id)) fail(403, "blocked");
   const key = [auth.id, other.id].sort().join("|"), now = Date.now();
-  await run(env, "INSERT OR IGNORE INTO chats (id, kind, dm_key, created_at) VALUES (?1, 'dm', ?2, ?3)", randomId(), key, now);
-  const chat = await one(env, "SELECT id FROM chats WHERE dm_key = ?1", key);
+  let chat = await one(env, "SELECT id FROM chats WHERE dm_key = ?1", key);
+  if (!chat) {
+    if (!self && other.dm_policy !== "everyone") {
+      const shared = other.dm_policy === "shared" && await one(env,
+        `SELECT 1 AS x FROM chats c JOIN chat_members a ON a.chat_id = c.id AND a.user_id = ?1 AND a.role <> 'banned'
+         JOIN chat_members b ON b.chat_id = c.id AND b.user_id = ?2 AND b.role <> 'banned' WHERE c.kind = 'group' LIMIT 1`, auth.id, other.id);
+      if (!shared) fail(403, "dm_closed");
+    }
+    await run(env, "INSERT OR IGNORE INTO chats (id, kind, dm_key, created_at) VALUES (?1, 'dm', ?2, ?3)", randomId(), key, now);
+    chat = await one(env, "SELECT id FROM chats WHERE dm_key = ?1", key);
+  }
   await run(env, "INSERT OR IGNORE INTO chat_members (chat_id, user_id, role, joined_at) VALUES (?1, ?2, 'member', ?4), (?1, ?3, 'member', ?4)",
     chat.id, auth.id, other.id, now);
   return { chatId: chat.id };
@@ -607,10 +636,10 @@ route("GET", "/chat/:id/info", async ({ env, auth, params }) => {
   const manager = chat.role === "owner" || chat.role === "admin";
   /* a channel's subscriber list is visible to its managers only */
   const members = chat.kind === "channel" && !manager ? [] : await all(env,
-    `SELECT u.id, u.username, p.display_name AS displayName, p.avatar, m.role FROM chat_members m
+    `SELECT u.id, u.username, p.display_name AS displayName, p.avatar, p.bio, p.last_seen AS lastSeen, m.role FROM chat_members m
      JOIN users u ON u.id = m.user_id JOIN user_profiles p ON p.user_id = u.id
      WHERE m.chat_id = ?1 AND m.role <> 'banned' ORDER BY m.joined_at LIMIT 200`, chat.id);
-  return { id: chat.id, kind: chat.kind, title: chat.title, role: chat.role, inviteCode: manager ? chat.invite_code : null, members };
+  return { id: chat.id, kind: chat.kind, title: chat.title, about: chat.about, role: chat.role, inviteCode: manager ? chat.invite_code : null, members };
 }, true);
 
 route("POST", "/chat/:id/leave", async ({ env, auth, params }) => {
@@ -642,7 +671,59 @@ route("POST", "/chat/:id/sync", async ({ env, auth, params, body }) => {
   else if (before) rows = (await all(env, `${MESSAGE_SELECT} WHERE m.chat_id = ?1 AND m.id < ?2 ORDER BY m.id DESC LIMIT 60`, chat.id, before)).reverse();
   else rows = (await all(env, `${MESSAGE_SELECT} WHERE m.chat_id = ?1 ORDER BY m.id DESC LIMIT 60`, chat.id)).reverse();
   const read = await one(env, "SELECT MAX(last_read_id) AS id FROM chat_members WHERE chat_id = ?1 AND user_id <> ?2", chat.id, auth.id);
-  return { messages: rows.map(messageView), peerRead: read.id || 0 };
+  await seenNow(env, auth.id);
+  const now = Date.now();
+  const typing = chat.kind === "channel" ? [] : (await all(env,
+    "SELECT p.display_name AS name FROM chat_members m JOIN user_profiles p ON p.user_id = m.user_id WHERE m.chat_id = ?1 AND m.user_id <> ?2 AND m.typing_at > ?3 LIMIT 3",
+    chat.id, auth.id, now - 7000)).map(r => r.name);
+  const pin = chat.pinned_message ? await one(env, "SELECT id, kind, substr(body, 1, 80) AS body FROM messages WHERE id = ?1 AND deleted_at IS NULL", chat.pinned_message) : null;
+  const peer = chat.kind === "dm" ? await one(env, "SELECT p.last_seen AS seen FROM chat_members m JOIN user_profiles p ON p.user_id = m.user_id WHERE m.chat_id = ?1 AND m.user_id <> ?2", chat.id, auth.id) : null;
+  return { messages: rows.map(messageView), peerRead: read.id || 0, typing, pinned: pin, peerSeen: peer ? peer.seen : 0 };
+}, true);
+
+route("POST", "/chat/:id/search", async ({ env, auth, params, body }) => {
+  const chat = await member(env, params.id, auth.id);
+  const q = text(body.q, 40).replace(/[\\%_]/g, "\\$&");
+  await throttle(env, "search:" + auth.id, 30, MIN);
+  return { messages: (await all(env, `${MESSAGE_SELECT} WHERE m.chat_id = ?1 AND m.deleted_at IS NULL AND m.body LIKE ?2 ESCAPE '\\' ORDER BY m.id DESC LIMIT 30`, chat.id, `%${q}%`)).map(messageView) };
+}, true);
+
+route("POST", "/chat/:id/typing", async ({ env, auth, params }) => {
+  const chat = await member(env, params.id, auth.id);
+  await canPost(env, chat, auth.id);
+  await run(env, "UPDATE chat_members SET typing_at = ?1 WHERE chat_id = ?2 AND user_id = ?3 AND typing_at < ?1 - 3000", Date.now(), chat.id, auth.id);
+  return { ok: true };
+}, true);
+
+route("POST", "/chat/:id/prefs", async ({ env, auth, params, body }) => {
+  const chat = await member(env, params.id, auth.id);
+  const flag = v => (v === undefined ? null : v ? 1 : 0);
+  await run(env, "UPDATE chat_members SET pinned = COALESCE(?1, pinned), muted = COALESCE(?2, muted) WHERE chat_id = ?3 AND user_id = ?4",
+    flag(body.pinned), flag(body.muted), chat.id, auth.id);
+  return { ok: true };
+}, true);
+
+const canManage = chat => chat.role === "owner" || chat.role === "admin";
+
+route("POST", "/chat/:id/pin", async ({ env, auth, params, body }) => {
+  const chat = await member(env, params.id, auth.id);
+  if (chat.kind !== "dm" && !canManage(chat)) fail(403, "forbidden");
+  let id = null;
+  if (body.messageId) {
+    const target = await one(env, "SELECT id FROM messages WHERE id = ?1 AND chat_id = ?2 AND deleted_at IS NULL", Number(body.messageId) || 0, chat.id);
+    if (!target) fail(404, "not_found");
+    id = target.id;
+  }
+  await run(env, "UPDATE chats SET pinned_message = ?1 WHERE id = ?2", id, chat.id);
+  return { ok: true };
+}, true);
+
+route("POST", "/chat/:id/about", async ({ env, auth, params, body }) => {
+  const chat = await member(env, params.id, auth.id);
+  if (chat.kind === "dm" || !canManage(chat)) fail(403, "forbidden");
+  await run(env, "UPDATE chats SET title = ?1, about = ?2 WHERE id = ?3",
+    text(body.title, 40, "invalid_title"), body.about ? text(body.about, 200) : "", chat.id);
+  return { ok: true };
 }, true);
 
 route("POST", "/chat/:id/messages", async ({ env, auth, params, body }) => {
@@ -653,8 +734,13 @@ route("POST", "/chat/:id/messages", async ({ env, auth, params, body }) => {
   const done = await one(env, "SELECT id FROM messages WHERE sender_id = ?1 AND client_id = ?2", auth.id, clientId);
   if (done) return { id: done.id }; /* a retry after a dropped connection */
   await throttle(env, "msg:" + auth.id, 30, MIN);
-  let kind = "text", fileId = null, content = "";
-  if (body.fileId) {
+  let kind = "text", fileId = null, content = "", meta = null;
+  if (body.poll) {
+    if (chat.kind === "dm") fail(400, "invalid_input");
+    content = text(body.poll.question, 200);
+    meta = JSON.stringify({ options: list(body.poll.options, 6).map(o => text(o, 80)) });
+    if (JSON.parse(meta).options.length < 2) fail(400, "invalid_input");
+  } else if (body.fileId) {
     const file = await one(env,
       `SELECT id, mime, size, (SELECT COALESCE(SUM(size), 0) FROM file_chunks WHERE file_id = files.id) AS have,
          EXISTS (SELECT 1 FROM messages WHERE file_id = files.id) AS used
@@ -670,9 +756,10 @@ route("POST", "/chat/:id/messages", async ({ env, auth, params, body }) => {
     replyTo = target ? target.id : null;
   }
   const row = await one(env,
-    `INSERT INTO messages (chat_id, sender_id, kind, body, file_id, reply_to, client_id, created_at, rev)
-     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ${NEXT_REV}) RETURNING id`,
-    chat.id, auth.id, kind, content, fileId, replyTo, clientId, Date.now());
+    `INSERT INTO messages (chat_id, sender_id, kind, body, file_id, reply_to, client_id, created_at, meta, forwarded, rev)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ${NEXT_REV}) RETURNING id`,
+    chat.id, auth.id, kind, content, fileId, replyTo, clientId, Date.now(), meta, body.forwarded ? 1 : 0);
+  await run(env, "UPDATE chat_members SET typing_at = 0 WHERE chat_id = ?1 AND user_id = ?2 AND typing_at > 0", chat.id, auth.id);
   return { status: 201, id: row.id };
 }, true);
 
@@ -685,7 +772,7 @@ route("POST", "/chat/:id/read", async ({ env, auth, params, body }) => {
 
 route("PATCH", "/chat/messages/:id", async ({ env, auth, params, body }) => {
   const { row, chat } = await ownMessage(env, params.id, auth.id);
-  if (row.sender_id !== auth.id || row.deleted_at) fail(403, "forbidden");
+  if (row.sender_id !== auth.id || row.deleted_at || row.meta) fail(403, "forbidden"); /* a poll cannot change under its voters */
   await canPost(env, chat, auth.id);
   await run(env, `UPDATE messages SET body = ?1, edited_at = ?2, rev = ${NEXT_REV} WHERE id = ?3`, text(body.text, 4000), Date.now(), row.id);
   return { ok: true };
@@ -698,7 +785,8 @@ route("DELETE", "/chat/messages/:id", async ({ env, auth, params }) => {
   await db(env).batch([
     db(env).prepare(`UPDATE messages SET body = '', deleted_at = ?1, rev = ${NEXT_REV} WHERE id = ?2`).bind(Date.now(), row.id),
     db(env).prepare("DELETE FROM files WHERE id = ?1").bind(row.file_id),
-    db(env).prepare("DELETE FROM reactions WHERE message_id = ?1").bind(row.id)
+    db(env).prepare("DELETE FROM reactions WHERE message_id = ?1").bind(row.id),
+    db(env).prepare("DELETE FROM poll_votes WHERE message_id = ?1").bind(row.id)
   ]);
   return { ok: true };
 }, true);
@@ -712,6 +800,19 @@ route("POST", "/chat/messages/:id/reaction", async ({ env, auth, params, body })
     if (!EMOJI.has(body.emoji)) fail(400, "invalid_input");
     await run(env, "INSERT INTO reactions (message_id, user_id, emoji) VALUES (?1, ?2, ?3) ON CONFLICT(message_id, user_id) DO UPDATE SET emoji = excluded.emoji",
       row.id, auth.id, body.emoji);
+  }
+  await touch(env, row.id);
+  return { ok: true };
+}, true);
+
+route("POST", "/chat/messages/:id/vote", async ({ env, auth, params, body }) => {
+  const { row } = await ownMessage(env, params.id, auth.id);
+  if (row.deleted_at || !row.meta) fail(403, "forbidden");
+  await throttle(env, "vote:" + auth.id, 60, MIN);
+  if (body.choice === null) await run(env, "DELETE FROM poll_votes WHERE message_id = ?1 AND user_id = ?2", row.id, auth.id);
+  else {
+    const choice = int(body.choice, 0, JSON.parse(row.meta).options.length - 1);
+    await run(env, "INSERT INTO poll_votes (message_id, user_id, choice) VALUES (?1, ?2, ?3) ON CONFLICT(message_id, user_id) DO UPDATE SET choice = excluded.choice", row.id, auth.id, choice);
   }
   await touch(env, row.id);
   return { ok: true };
