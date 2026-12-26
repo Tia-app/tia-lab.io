@@ -213,6 +213,129 @@ test("missing secret fails closed", async () => {
   assert.equal(r.status, 500); assert.equal(r.body.error, "server_not_configured");
 });
 
+/* ---------- chat ---------- */
+const uid = () => crypto.randomUUID().replaceAll("-", "");
+async function pair() {
+  const e = env(), a = await register(e, "sara"), b = await register(e, "nima"), c = await register(e, "reza");
+  const chat = (await call(e, "POST", "/chat/dm", { token: a.token, body: { username: "nima" } })).body.chatId;
+  const say = (who, text, extra = {}, id = chat) => call(e, "POST", `/chat/${id}/messages`, { token: who.token, body: { clientId: uid(), text, ...extra } });
+  const read = (who, id = chat, body = {}) => call(e, "POST", `/chat/${id}/sync`, { token: who.token, body });
+  return { e, a, b, c, chat, say, read };
+}
+async function upload(e, who, chatId, mime, size) {
+  const made = await call(e, "POST", "/files", { token: who.token, body: { chatId, name: "x.bin", mime, size } });
+  if (made.status !== 201) return made;
+  for (let n = 0; n * made.body.chunkSize < size; n++) {
+    const res = await handle(new Request(`https://api.test/files/${made.body.fileId}/chunks/${n}`, {
+      method: "PUT", headers: { Origin: ORIGIN, Authorization: "Bearer " + who.token },
+      body: new Uint8Array(Math.min(made.body.chunkSize, size - n * made.body.chunkSize)).fill(n + 1)
+    }), e);
+    assert.equal(res.status, 200);
+  }
+  return made;
+}
+const download = (e, who, id, n = 0) => handle(new Request(`https://api.test/files/${id}/chunks/${n}`, { headers: { Origin: ORIGIN, Authorization: "Bearer " + who.token } }), e);
+
+test("chat: direct messages, unread, read receipts, retry without duplicates", async () => {
+  const { e, a, b, chat, say, read } = await pair();
+  const body = { clientId: uid(), text: "سلام" };
+  const first = await call(e, "POST", `/chat/${chat}/messages`, { token: a.token, body });
+  assert.equal((await call(e, "POST", `/chat/${chat}/messages`, { token: a.token, body })).body.id, first.body.id);
+  assert.equal((await call(e, "GET", "/chat/list", { token: b.token })).body.chats[0].unread, 1);
+  await call(e, "POST", `/chat/${chat}/read`, { token: b.token, body: { id: first.body.id } });
+  assert.equal((await read(a)).body.peerRead, first.body.id);
+  assert.equal((await read(b)).body.messages.length, 1);
+  assert.equal((await call(e, "POST", "/chat/dm", { token: b.token, body: { username: "sara" } })).body.chatId, chat);
+});
+test("chat: outsiders get nothing; only the sender edits or deletes", async () => {
+  const { e, a, b, c, chat, say, read } = await pair();
+  const id = (await say(a, "private")).body.id;
+  assert.equal((await read(c)).status, 404);
+  assert.equal((await say(c, "hi")).status, 404);
+  assert.equal((await call(e, "GET", `/chat/${chat}/info`, { token: c.token })).status, 404);
+  for (const [method, path, body] of [["PATCH", "", { text: "x" }], ["DELETE", ""], ["POST", "/reaction", { emoji: "❤️" }]]) {
+    assert.equal((await call(e, method, `/chat/messages/${id}${path}`, { token: c.token, body })).status, 404);
+  }
+  assert.equal((await call(e, "PATCH", `/chat/messages/${id}`, { token: b.token, body: { text: "x" } })).status, 403);
+  assert.equal((await call(e, "DELETE", `/chat/messages/${id}`, { token: b.token })).status, 403);
+});
+test("chat: edit, reply, reaction and delete reach the other side by rev", async () => {
+  const { e, a, b, chat, say, read } = await pair();
+  const id = (await say(a, "one")).body.id;
+  let rev = (await read(b)).body.messages[0].rev;
+  const next = async () => { const m = (await read(b, chat, { since: rev })).body.messages; rev = Math.max(rev, ...m.map(x => x.rev)); return m; };
+  await call(e, "PATCH", `/chat/messages/${id}`, { token: a.token, body: { text: "two" } });
+  assert.equal((await next())[0].body, "two");
+  await call(e, "POST", `/chat/messages/${id}/reaction`, { token: b.token, body: { emoji: "❤️" } });
+  assert.deepEqual((await next())[0].reactions, [{ u: b.user.id, e: "❤️" }]);
+  await say(b, "re", { replyTo: id });
+  assert.equal((await next())[0].replyText, "two");
+  await call(e, "DELETE", `/chat/messages/${id}`, { token: a.token });
+  const gone = (await next())[0];
+  assert.equal(gone.body, ""); assert.ok(gone.deletedAt); assert.equal(gone.reactions.length, 0);
+});
+test("chat: blocking stops messages in both directions", async () => {
+  const { e, a, b, say } = await pair();
+  await call(e, "POST", "/chat/block", { token: b.token, body: { userId: a.user.id } });
+  assert.equal((await say(a, "hi")).body.error, "blocked");
+  assert.equal((await say(b, "hi")).body.error, "blocked");
+  await call(e, "POST", "/chat/block", { token: b.token, body: { userId: a.user.id, blocked: false } });
+  assert.equal((await say(a, "hi")).status, 201);
+});
+test("chat: groups and channels enforce roles, invite codes and bans", async () => {
+  const { e, a, b, c, say } = await pair();
+  const make = async kind => {
+    const id = (await call(e, "POST", "/chat/groups", { token: a.token, body: { kind, title: "کلاس" } })).body.chatId;
+    const code = (await call(e, "GET", `/chat/${id}/info`, { token: a.token })).body.inviteCode;
+    await call(e, "POST", "/chat/join", { token: b.token, body: { code } });
+    return { id, code };
+  };
+  const channel = await make("channel");
+  assert.equal((await say(b, "x", {}, channel.id)).body.error, "read_only");
+  const info = (await call(e, "GET", `/chat/${channel.id}/info`, { token: b.token })).body;
+  assert.equal(info.inviteCode, null); assert.equal(info.members.length, 0);
+  const group = await make("group");
+  assert.equal((await say(b, "x", {}, group.id)).status, 201);
+  assert.equal((await call(e, "POST", `/chat/${group.id}/members`, { token: b.token, body: { userId: a.user.id, role: "banned" } })).status, 403);
+  await call(e, "POST", `/chat/${group.id}/members`, { token: a.token, body: { userId: b.user.id, role: "banned" } });
+  assert.equal((await say(b, "x", {}, group.id)).status, 404);
+  assert.equal((await call(e, "POST", "/chat/join", { token: b.token, body: { code: group.code } })).body.error, "banned");
+  assert.equal((await call(e, "POST", "/chat/join", { token: c.token, body: { code: "WRONGCODE1" } })).status, 404);
+});
+test("files: chunked upload, private to the chat, limited, removed with the message", async () => {
+  const { e, a, b, c, chat, say } = await pair();
+  const made = await upload(e, a, chat, "image/png", 450_000), id = made.body.fileId;
+  assert.equal((await download(e, c, id)).status, 404);
+  const sent = await say(a, "", { fileId: id });
+  assert.equal(sent.status, 201);
+  assert.equal((await say(a, "", { fileId: id })).body.error, "invalid_file");
+  const res = await download(e, b, id, 2);
+  assert.equal(res.headers.get("Content-Type"), "application/octet-stream");
+  assert.equal((await res.arrayBuffer()).byteLength, 50_000);
+  assert.equal((await upload(e, a, chat, "image/png", 3_000_000)).body.error, "file_too_large");
+  for (let i = 0; i < 9; i++) await upload(e, a, chat, "text/plain", 2_000_000);
+  assert.equal((await upload(e, a, chat, "text/plain", 2_000_000)).body.error, "quota_exceeded");
+  await call(e, "DELETE", `/chat/messages/${sent.body.id}`, { token: a.token });
+  assert.equal((await download(e, b, id)).status, 404);
+});
+test("stories: only people you have written to see them, never strangers or blocked users", async () => {
+  const { e, a, b, c, say } = await pair();
+  const file = (await upload(e, a, null, "image/png", 1000)).body.fileId;
+  await call(e, "POST", "/stories", { token: a.token, body: { fileId: file, text: "امروز" } });
+  const seenBy = async who => (await call(e, "GET", "/stories", { token: who.token })).body.items;
+  assert.equal((await seenBy(b)).length, 0, "no message from the author yet");
+  await say(a, "hi");
+  assert.equal((await seenBy(b)).length, 1);
+  assert.equal((await seenBy(c)).length, 0);
+  assert.equal((await download(e, b, file)).status, 200);
+  assert.equal((await download(e, c, file)).status, 404);
+  await call(e, "POST", `/stories/${(await seenBy(b))[0].id}/view`, { token: b.token });
+  assert.equal((await seenBy(a))[0].views, 1);
+  await call(e, "POST", "/chat/block", { token: a.token, body: { userId: b.user.id } });
+  assert.equal((await seenBy(b)).length, 0);
+  assert.equal((await download(e, b, file)).status, 404);
+});
+
 let failed = 0;
 for (const [name, fn] of tests) {
   try { await fn(); console.log("ok   " + name); }

@@ -223,7 +223,7 @@ async function sendEmailCode(env, userId, email, kind) {
 
 /* ---------- routes ---------- */
 const routes = [];
-const route = (method, path, handler, auth = false) => routes.push({ method, path, handler, auth });
+const route = (method, path, handler, auth = false, options = {}) => routes.push({ method, path, handler, auth, ...options });
 
 route("GET", "/health", async () => ({ ok: true, name: "tia-accounts" }));
 route("GET", "/auth/config", async ({ env }) => ({ emailEnabled: mailEnabled(env) }));
@@ -495,13 +495,345 @@ route("DELETE", "/user/sessions/:id", async ({ env, auth, params }) => {
   return { ok: true };
 }, true);
 
+/* ================= chat ================= */
+/* Not end-to-end encrypted. Files live in D1 as small chunks so every request stays cheap.
+   Clients poll; "rev" is a global change counter, so edits, deletes and reactions reach them too. */
+export const CHUNK = 200_000;
+const MAX_FILE = 2_000_000, USER_QUOTA = 20_000_000, STORY_TTL = DAY, MAX_GROUP = 200;
+const EMOJI = new Set(["❤️", "👍", "😂", "🔥", "⭐", "😮", "😢", "👏"]);
+const NEXT_REV = "(SELECT COALESCE(MAX(rev), 0) + 1 FROM messages)";
+
+function text(value, max, code = "invalid_input") {
+  const t = str(value, max, code).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, "").trim();
+  if (!t) fail(400, code);
+  return t;
+}
+const chatId = value => (typeof value === "string" && /^[A-Za-z0-9_-]{8,40}$/.test(value) ? value : fail(404, "not_found"));
+
+async function member(env, chat, userId) {
+  const row = await one(env,
+    "SELECT c.*, m.role, m.last_read_id FROM chats c JOIN chat_members m ON m.chat_id = c.id AND m.user_id = ?2 WHERE c.id = ?1",
+    chatId(chat), userId);
+  if (!row || row.role === "banned") fail(404, "not_found"); /* outsiders cannot tell whether a chat exists */
+  return row;
+}
+const blockedBetween = (env, a, b) => one(env,
+  "SELECT 1 AS x FROM blocks WHERE (user_id = ?1 AND blocked_id = ?2) OR (user_id = ?2 AND blocked_id = ?1)", a, b);
+
+async function canPost(env, chat, userId) {
+  if (chat.kind === "channel" && chat.role === "member") fail(403, "read_only");
+  if (chat.kind === "dm") {
+    const other = await one(env, "SELECT user_id FROM chat_members WHERE chat_id = ?1 AND user_id <> ?2", chat.id, userId);
+    if (other && await blockedBetween(env, userId, other.user_id)) fail(403, "blocked");
+  }
+}
+
+const MESSAGE_SELECT = `SELECT m.id, m.sender_id AS senderId, p.display_name AS senderName, m.kind, m.body, m.file_id AS fileId,
+  f.name AS fileName, f.mime AS fileMime, f.size AS fileSize, m.reply_to AS replyTo, m.created_at AS createdAt,
+  m.edited_at AS editedAt, m.deleted_at AS deletedAt, m.rev, m.client_id AS clientId,
+  (SELECT CASE WHEN r.deleted_at IS NULL THEN substr(CASE WHEN r.body <> '' THEN r.body ELSE r.kind END, 1, 80) ELSE '' END FROM messages r WHERE r.id = m.reply_to) AS replyText,
+  (SELECT json_group_array(json_object('u', x.user_id, 'e', x.emoji)) FROM reactions x WHERE x.message_id = m.id) AS reactions
+  FROM messages m JOIN user_profiles p ON p.user_id = m.sender_id LEFT JOIN files f ON f.id = m.file_id`;
+const messageView = m => ({ ...m, reactions: JSON.parse(m.reactions || "[]") });
+
+async function ownMessage(env, id, userId) {
+  const row = await one(env, "SELECT * FROM messages WHERE id = ?1", Number(id) || 0);
+  if (!row) fail(404, "not_found");
+  const chat = await member(env, row.chat_id, userId);
+  return { row, chat };
+}
+const touch = (env, id) => run(env, `UPDATE messages SET rev = ${NEXT_REV} WHERE id = ?1`, id);
+
+route("GET", "/chat/list", async ({ env, auth }) => ({
+  me: auth.id,
+  chats: (await all(env,
+    `SELECT c.id, c.kind, c.title, m.role, p.user_id AS peerId, p.display_name AS peerName, p.avatar AS peerAvatar,
+       lm.id AS lastId, lm.kind AS lastKind, substr(lm.body, 1, 80) AS lastBody, lm.deleted_at AS lastDeleted,
+       lm.sender_id AS lastSender, COALESCE(lm.created_at, c.created_at) AS lastAt,
+       (SELECT COUNT(*) FROM messages u WHERE u.chat_id = c.id AND u.id > m.last_read_id AND u.sender_id <> ?1 AND u.deleted_at IS NULL) AS unread,
+       EXISTS (SELECT 1 FROM blocks b WHERE b.user_id = ?1 AND b.blocked_id = p.user_id) AS blocked
+     FROM chat_members m
+     JOIN chats c ON c.id = m.chat_id
+     LEFT JOIN chat_members om ON c.kind = 'dm' AND om.chat_id = c.id AND om.user_id <> ?1
+     LEFT JOIN user_profiles p ON p.user_id = om.user_id
+     LEFT JOIN messages lm ON lm.id = (SELECT MAX(id) FROM messages WHERE chat_id = c.id)
+     WHERE m.user_id = ?1 AND m.role <> 'banned'
+     ORDER BY lastAt DESC LIMIT 200`, auth.id))
+}), true);
+
+route("POST", "/chat/dm", async ({ env, auth, body }) => {
+  const name = username(body.username);
+  await throttle(env, "dm:" + auth.id, 30, HOUR);
+  const other = await one(env, "SELECT id FROM users WHERE username = ?1 AND status = 'active'", name);
+  if (!other) fail(404, "user_not_found");
+  if (other.id === auth.id) fail(400, "self_chat");
+  if (await blockedBetween(env, auth.id, other.id)) fail(403, "blocked");
+  const key = [auth.id, other.id].sort().join("|"), now = Date.now();
+  await run(env, "INSERT OR IGNORE INTO chats (id, kind, dm_key, created_at) VALUES (?1, 'dm', ?2, ?3)", randomId(), key, now);
+  const chat = await one(env, "SELECT id FROM chats WHERE dm_key = ?1", key);
+  await run(env, "INSERT OR IGNORE INTO chat_members (chat_id, user_id, role, joined_at) VALUES (?1, ?2, 'member', ?4), (?1, ?3, 'member', ?4)",
+    chat.id, auth.id, other.id, now);
+  return { chatId: chat.id };
+}, true);
+
+route("POST", "/chat/groups", async ({ env, auth, body }) => {
+  const title = text(body.title, 40, "invalid_title");
+  if (body.kind !== "group" && body.kind !== "channel") fail(400, "invalid_input");
+  await throttle(env, "grp:" + auth.id, 5, HOUR);
+  const id = randomId(), now = Date.now();
+  await db(env).batch([
+    db(env).prepare("INSERT INTO chats (id, kind, title, invite_code, created_at) VALUES (?1, ?2, ?3, ?4, ?5)").bind(id, body.kind, title, randomCode(10), now),
+    db(env).prepare("INSERT INTO chat_members (chat_id, user_id, role, joined_at) VALUES (?1, ?2, 'owner', ?3)").bind(id, auth.id, now)
+  ]);
+  return { status: 201, chatId: id };
+}, true);
+
+route("POST", "/chat/join", async ({ env, auth, body }) => {
+  const code = str(body.code, 40, "bad_code").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  await throttle(env, "join:" + auth.id, 20, HOUR);
+  const chat = await one(env, "SELECT id, (SELECT COUNT(*) FROM chat_members WHERE chat_id = chats.id AND role <> 'banned') AS n FROM chats WHERE invite_code = ?1", code);
+  if (!chat) fail(404, "bad_code");
+  const old = await one(env, "SELECT role FROM chat_members WHERE chat_id = ?1 AND user_id = ?2", chat.id, auth.id);
+  if (old && old.role === "banned") fail(403, "banned");
+  if (!old) {
+    if (chat.n >= MAX_GROUP) fail(409, "group_full");
+    await run(env, "INSERT INTO chat_members (chat_id, user_id, role, joined_at) VALUES (?1, ?2, 'member', ?3)", chat.id, auth.id, Date.now());
+  }
+  return { chatId: chat.id };
+}, true);
+
+route("GET", "/chat/:id/info", async ({ env, auth, params }) => {
+  const chat = await member(env, params.id, auth.id);
+  const manager = chat.role === "owner" || chat.role === "admin";
+  /* a channel's subscriber list is visible to its managers only */
+  const members = chat.kind === "channel" && !manager ? [] : await all(env,
+    `SELECT u.id, u.username, p.display_name AS displayName, p.avatar, m.role FROM chat_members m
+     JOIN users u ON u.id = m.user_id JOIN user_profiles p ON p.user_id = u.id
+     WHERE m.chat_id = ?1 AND m.role <> 'banned' ORDER BY m.joined_at LIMIT 200`, chat.id);
+  return { id: chat.id, kind: chat.kind, title: chat.title, role: chat.role, inviteCode: manager ? chat.invite_code : null, members };
+}, true);
+
+route("POST", "/chat/:id/leave", async ({ env, auth, params }) => {
+  const chat = await member(env, params.id, auth.id);
+  if (chat.kind === "dm") fail(400, "invalid_input");
+  if (chat.role === "owner") await run(env, "DELETE FROM chats WHERE id = ?1", chat.id); /* the owner leaving closes it */
+  else await run(env, "DELETE FROM chat_members WHERE chat_id = ?1 AND user_id = ?2", chat.id, auth.id);
+  return { ok: true };
+}, true);
+
+route("POST", "/chat/:id/members", async ({ env, auth, params, body }) => {
+  const chat = await member(env, params.id, auth.id);
+  const target = await one(env, "SELECT role FROM chat_members WHERE chat_id = ?1 AND user_id = ?2", chat.id, str(body.userId, 40, "invalid_input"));
+  if (!target || chat.kind === "dm") fail(404, "not_found");
+  const rank = { banned: 0, member: 1, admin: 2, owner: 3 };
+  if (!["admin", "member", "banned"].includes(body.role)) fail(400, "invalid_input");
+  if (rank[chat.role] < 2 || rank[target.role] >= rank[chat.role] || (body.role === "admin" && chat.role !== "owner")) fail(403, "forbidden");
+  await run(env, "UPDATE chat_members SET role = ?1 WHERE chat_id = ?2 AND user_id = ?3", body.role, chat.id, body.userId);
+  return { ok: true };
+}, true);
+
+/* since=0: newest 60. since=rev: everything changed after it. before=id: older history. */
+/* POST so the URL stays the same while polling and the browser can reuse its CORS preflight */
+route("POST", "/chat/:id/sync", async ({ env, auth, params, body }) => {
+  const chat = await member(env, params.id, auth.id);
+  const since = Number(body.since) || 0, before = Number(body.before) || 0;
+  let rows;
+  if (since) rows = await all(env, `${MESSAGE_SELECT} WHERE m.chat_id = ?1 AND m.rev > ?2 ORDER BY m.rev LIMIT 100`, chat.id, since);
+  else if (before) rows = (await all(env, `${MESSAGE_SELECT} WHERE m.chat_id = ?1 AND m.id < ?2 ORDER BY m.id DESC LIMIT 60`, chat.id, before)).reverse();
+  else rows = (await all(env, `${MESSAGE_SELECT} WHERE m.chat_id = ?1 ORDER BY m.id DESC LIMIT 60`, chat.id)).reverse();
+  const read = await one(env, "SELECT MAX(last_read_id) AS id FROM chat_members WHERE chat_id = ?1 AND user_id <> ?2", chat.id, auth.id);
+  return { messages: rows.map(messageView), peerRead: read.id || 0 };
+}, true);
+
+route("POST", "/chat/:id/messages", async ({ env, auth, params, body }) => {
+  const chat = await member(env, params.id, auth.id);
+  await canPost(env, chat, auth.id);
+  const clientId = str(body.clientId, 40, "invalid_input");
+  if (!/^[A-Za-z0-9_-]{8,40}$/.test(clientId)) fail(400, "invalid_input");
+  const done = await one(env, "SELECT id FROM messages WHERE sender_id = ?1 AND client_id = ?2", auth.id, clientId);
+  if (done) return { id: done.id }; /* a retry after a dropped connection */
+  await throttle(env, "msg:" + auth.id, 30, MIN);
+  let kind = "text", fileId = null, content = "";
+  if (body.fileId) {
+    const file = await one(env,
+      `SELECT id, mime, size, (SELECT COALESCE(SUM(size), 0) FROM file_chunks WHERE file_id = files.id) AS have,
+         EXISTS (SELECT 1 FROM messages WHERE file_id = files.id) AS used
+       FROM files WHERE id = ?1 AND owner_id = ?2 AND chat_id = ?3`, str(body.fileId, 40, "invalid_input"), auth.id, chat.id);
+    if (!file || file.used || file.have !== file.size) fail(400, "invalid_file");
+    fileId = file.id;
+    kind = /^image\/(png|jpeg|webp|gif)$/.test(file.mime) ? "image" : /^audio\//.test(file.mime) ? "voice" : "file";
+    if (body.text) content = text(body.text, 1000);
+  } else content = text(body.text, 4000);
+  let replyTo = null;
+  if (body.replyTo) {
+    const target = await one(env, "SELECT id FROM messages WHERE id = ?1 AND chat_id = ?2", Number(body.replyTo) || 0, chat.id);
+    replyTo = target ? target.id : null;
+  }
+  const row = await one(env,
+    `INSERT INTO messages (chat_id, sender_id, kind, body, file_id, reply_to, client_id, created_at, rev)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ${NEXT_REV}) RETURNING id`,
+    chat.id, auth.id, kind, content, fileId, replyTo, clientId, Date.now());
+  return { status: 201, id: row.id };
+}, true);
+
+route("POST", "/chat/:id/read", async ({ env, auth, params, body }) => {
+  const chat = await member(env, params.id, auth.id);
+  await run(env, "UPDATE chat_members SET last_read_id = MAX(last_read_id, ?1) WHERE chat_id = ?2 AND user_id = ?3",
+    int(body.id, 0, Number.MAX_SAFE_INTEGER), chat.id, auth.id);
+  return { ok: true };
+}, true);
+
+route("PATCH", "/chat/messages/:id", async ({ env, auth, params, body }) => {
+  const { row, chat } = await ownMessage(env, params.id, auth.id);
+  if (row.sender_id !== auth.id || row.deleted_at) fail(403, "forbidden");
+  await canPost(env, chat, auth.id);
+  await run(env, `UPDATE messages SET body = ?1, edited_at = ?2, rev = ${NEXT_REV} WHERE id = ?3`, text(body.text, 4000), Date.now(), row.id);
+  return { ok: true };
+}, true);
+
+route("DELETE", "/chat/messages/:id", async ({ env, auth, params }) => {
+  const { row, chat } = await ownMessage(env, params.id, auth.id);
+  const manager = chat.kind !== "dm" && (chat.role === "owner" || chat.role === "admin");
+  if (row.sender_id !== auth.id && !manager) fail(403, "forbidden");
+  await db(env).batch([
+    db(env).prepare(`UPDATE messages SET body = '', deleted_at = ?1, rev = ${NEXT_REV} WHERE id = ?2`).bind(Date.now(), row.id),
+    db(env).prepare("DELETE FROM files WHERE id = ?1").bind(row.file_id),
+    db(env).prepare("DELETE FROM reactions WHERE message_id = ?1").bind(row.id)
+  ]);
+  return { ok: true };
+}, true);
+
+route("POST", "/chat/messages/:id/reaction", async ({ env, auth, params, body }) => {
+  const { row } = await ownMessage(env, params.id, auth.id);
+  if (row.deleted_at) fail(403, "forbidden");
+  await throttle(env, "react:" + auth.id, 60, MIN);
+  if (body.emoji === null) await run(env, "DELETE FROM reactions WHERE message_id = ?1 AND user_id = ?2", row.id, auth.id);
+  else {
+    if (!EMOJI.has(body.emoji)) fail(400, "invalid_input");
+    await run(env, "INSERT INTO reactions (message_id, user_id, emoji) VALUES (?1, ?2, ?3) ON CONFLICT(message_id, user_id) DO UPDATE SET emoji = excluded.emoji",
+      row.id, auth.id, body.emoji);
+  }
+  await touch(env, row.id);
+  return { ok: true };
+}, true);
+
+route("POST", "/chat/block", async ({ env, auth, body }) => {
+  const id = str(body.userId, 40, "invalid_input");
+  if (body.blocked === false) await run(env, "DELETE FROM blocks WHERE user_id = ?1 AND blocked_id = ?2", auth.id, id);
+  else if (id !== auth.id) await run(env, "INSERT OR IGNORE INTO blocks (user_id, blocked_id) SELECT ?1, id FROM users WHERE id = ?2", auth.id, id);
+  return { ok: true };
+}, true);
+
+route("POST", "/chat/report", async ({ env, auth, body }) => {
+  const { row } = await ownMessage(env, body.messageId, auth.id);
+  await throttle(env, "report:" + auth.id, 10, HOUR);
+  await run(env, "INSERT INTO reports (reporter_id, reported_id, message_id, message_copy, reason, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+    auth.id, row.sender_id, row.id, row.body || row.kind, text(body.reason, 300), Date.now());
+  return { ok: true };
+}, true);
+
+/* ---------- files ---------- */
+const VISIBLE_STORY = `s.expires_at > ?2 AND (s.user_id = ?1 OR (
+  EXISTS (SELECT 1 FROM chats c JOIN chat_members a ON a.chat_id = c.id AND a.user_id = ?1
+          JOIN chat_members b ON b.chat_id = c.id AND b.user_id = s.user_id WHERE c.kind = 'dm'
+          AND EXISTS (SELECT 1 FROM messages x WHERE x.chat_id = c.id AND x.sender_id = s.user_id))
+  AND NOT EXISTS (SELECT 1 FROM blocks k WHERE (k.user_id = ?1 AND k.blocked_id = s.user_id) OR (k.user_id = s.user_id AND k.blocked_id = ?1))))`;
+
+async function readableFile(env, id, userId) {
+  const file = await one(env, "SELECT * FROM files WHERE id = ?1", str(id, 40, "not_found"));
+  if (!file) fail(404, "not_found");
+  if (file.owner_id === userId) return file;
+  if (file.chat_id) await member(env, file.chat_id, userId);
+  else if (!await one(env, `SELECT 1 AS x FROM stories s WHERE s.file_id = ?3 AND ${VISIBLE_STORY}`, userId, Date.now(), file.id)) fail(404, "not_found");
+  return file;
+}
+
+route("POST", "/files", async ({ env, auth, body }) => {
+  const size = int(body.size, 1, MAX_FILE, "file_too_large");
+  const name = text(body.name, 120, "invalid_file").replace(/[\\/]/g, "_");
+  const mime = str(body.mime, 100, "invalid_file");
+  let chat = null;
+  if (body.chatId) { chat = await member(env, body.chatId, auth.id); await canPost(env, chat, auth.id); }
+  else if (!/^image\/(png|jpeg|webp)$/.test(mime)) fail(400, "invalid_file"); /* stories take pictures only */
+  await throttle(env, "file:" + auth.id, 30, HOUR);
+  const now = Date.now();
+  await run(env, "DELETE FROM files WHERE id IN (SELECT file_id FROM stories WHERE user_id = ?1 AND expires_at <= ?2)", auth.id, now);
+  const used = await one(env, "SELECT COALESCE(SUM(size), 0) AS n FROM files WHERE owner_id = ?1", auth.id);
+  if (used.n + size > USER_QUOTA) fail(413, "quota_exceeded");
+  const id = randomId();
+  await run(env, "INSERT INTO files (id, owner_id, chat_id, name, mime, size, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+    id, auth.id, chat && chat.id, name, mime, size, now);
+  return { status: 201, fileId: id, chunkSize: CHUNK };
+}, true);
+
+route("PUT", "/files/:id/chunks/:n", async ({ env, auth, params, bytes }) => {
+  const file = await one(env, "SELECT size FROM files WHERE id = ?1 AND owner_id = ?2", params.id, auth.id);
+  const n = Number(params.n);
+  if (!file || !Number.isInteger(n) || n < 0 || n * CHUNK >= file.size) fail(404, "not_found");
+  if (bytes.byteLength !== Math.min(CHUNK, file.size - n * CHUNK)) fail(400, "invalid_file");
+  /* chunks are written once, so a file cannot be changed after it was sent */
+  await run(env, "INSERT OR IGNORE INTO file_chunks (file_id, idx, size, data) VALUES (?1, ?2, ?3, ?4)", params.id, n, bytes.byteLength, bytes);
+  return { ok: true };
+}, true, { binary: true });
+
+route("GET", "/files/:id/chunks/:n", async ({ env, auth, params }) => {
+  await readableFile(env, params.id, auth.id);
+  const chunk = await one(env, "SELECT data FROM file_chunks WHERE file_id = ?1 AND idx = ?2", params.id, Number(params.n) || 0);
+  if (!chunk) fail(404, "not_found");
+  return { raw: new Uint8Array(chunk.data) };
+}, true);
+
+/* ---------- stories: visible to people who have written to you in a direct chat ---------- */
+route("GET", "/stories", async ({ env, auth }) => ({
+  items: await all(env,
+    `SELECT s.id, s.user_id AS userId, p.display_name AS name, p.avatar, s.file_id AS fileId, f.size AS fileSize, f.mime AS fileMime,
+       s.body, s.created_at AS createdAt,
+       EXISTS (SELECT 1 FROM story_views v WHERE v.story_id = s.id AND v.user_id = ?1) AS seen,
+       CASE WHEN s.user_id = ?1 THEN (SELECT COUNT(*) FROM story_views v WHERE v.story_id = s.id AND v.user_id <> ?1) END AS views
+     FROM stories s JOIN user_profiles p ON p.user_id = s.user_id LEFT JOIN files f ON f.id = s.file_id
+     WHERE ${VISIBLE_STORY} ORDER BY s.created_at LIMIT 200`, auth.id, Date.now())
+}), true);
+
+route("POST", "/stories", async ({ env, auth, body }) => {
+  await throttle(env, "story:" + auth.id, 10, HOUR);
+  let fileId = null;
+  if (body.fileId) {
+    const file = await one(env, "SELECT id, size, (SELECT COALESCE(SUM(size), 0) FROM file_chunks WHERE file_id = files.id) AS have FROM files WHERE id = ?1 AND owner_id = ?2 AND chat_id IS NULL",
+      str(body.fileId, 40, "invalid_file"), auth.id);
+    if (!file || file.have !== file.size) fail(400, "invalid_file");
+    fileId = file.id;
+  }
+  const content = body.text ? text(body.text, 300) : "";
+  if (!fileId && !content) fail(400, "invalid_input");
+  const now = Date.now();
+  await run(env, "INSERT INTO stories (id, user_id, file_id, body, created_at, expires_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+    randomId(), auth.id, fileId, content, now, now + STORY_TTL);
+  return { status: 201, ok: true };
+}, true);
+
+route("POST", "/stories/:id/view", async ({ env, auth, params }) => {
+  await run(env, `INSERT OR IGNORE INTO story_views (story_id, user_id) SELECT s.id, ?1 FROM stories s WHERE s.id = ?3 AND ${VISIBLE_STORY}`,
+    auth.id, Date.now(), params.id);
+  return { ok: true };
+}, true);
+
+route("DELETE", "/stories/:id", async ({ env, auth, params }) => {
+  const story = await one(env, "SELECT file_id FROM stories WHERE id = ?1 AND user_id = ?2", params.id, auth.id);
+  if (!story) fail(404, "not_found");
+  await db(env).batch([
+    db(env).prepare("DELETE FROM stories WHERE id = ?1").bind(params.id),
+    db(env).prepare("DELETE FROM files WHERE id = ?1").bind(story.file_id)
+  ]);
+  return { ok: true };
+}, true);
+
 /* ---------- entry ---------- */
 function corsHeaders(origin) {
   return origin ? {
     "Access-Control-Allow-Origin": origin,
-    "Access-Control-Allow-Methods": "GET,POST,PATCH,DELETE,OPTIONS",
+    "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type,Authorization",
-    "Access-Control-Max-Age": "600"
+    "Access-Control-Max-Age": "7200"
   } : {};
 }
 function reply(status, data, origin, extra = {}) {
@@ -539,8 +871,14 @@ export async function handle(req, env, ctx) {
     if (!found) fail(404, "not_found");
     const ip = req.headers.get("CF-Connecting-IP") || "local";
     const ipHash = (await hmac(env.PEPPER, "ip|" + ip)).slice(0, 22);
-    let body = {};
-    if (req.method === "POST" || req.method === "PATCH") {
+    let body = {}, bytes = null;
+    const auth = found.auth ? await requireAuth(env, req) : null;
+    if (found.binary) {
+      if (!origin) fail(403, "forbidden_origin");
+      if (+req.headers.get("Content-Length") > CHUNK) fail(413, "too_large");
+      bytes = await req.arrayBuffer();
+      if (bytes.byteLength > CHUNK) fail(413, "too_large");
+    } else if (req.method === "POST" || req.method === "PATCH") {
       if (!origin) fail(403, "forbidden_origin");
       if (+req.headers.get("Content-Length") > MAX_BODY) fail(413, "too_large");
       const raw = await req.text();
@@ -548,9 +886,14 @@ export async function handle(req, env, ctx) {
       try { body = raw ? JSON.parse(raw) : {}; } catch { fail(400, "invalid_input"); }
       if (!body || typeof body !== "object" || Array.isArray(body)) fail(400, "invalid_input");
     }
-    const auth = found.auth ? await requireAuth(env, req) : null;
     /* the raw IP is never stored: rate-limit keys and audit rows use its keyed hash */
-    const { status = 200, ...data } = await found.handler({ env, req, body, params, auth, ip: ipHash, ipHash, ctx: ctx || { waitUntil: p => p } });
+    const { status = 200, ...data } = await found.handler({ env, req, body, bytes, params, auth, ip: ipHash, ipHash, ctx: ctx || { waitUntil: p => p } });
+    if (data.raw) {
+      return new Response(data.raw, { headers: {
+        "Content-Type": "application/octet-stream", "Content-Disposition": "attachment", "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "private, no-store", "Vary": "Origin", ...corsHeaders(origin)
+      } });
+    }
     return reply(status, data, origin);
   } catch (e) {
     if (e instanceof ApiError) {

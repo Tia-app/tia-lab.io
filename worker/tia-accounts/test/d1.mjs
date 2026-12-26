@@ -8,7 +8,7 @@ export function createD1() {
   const dir = new URL("../migrations/", import.meta.url);
   for (const file of readdirSync(dir).sort()) sqlite.exec(readFileSync(new URL(file, dir), "utf8"));
   const statement = (sql, args = []) => ({
-    bind: (...a) => statement(sql, a),
+    bind: (...a) => statement(sql, a.map(v => v instanceof ArrayBuffer ? new Uint8Array(v) : v)), /* D1 takes ArrayBuffer for BLOBs */
     exec() {
       /* node:sqlite binds ?NNN by name, so map the positional list to numbered keys */
       const s = sqlite.prepare(sql), numbers = [...new Set([...sql.matchAll(/\?(\d+)/g)].map(m => +m[1]))];

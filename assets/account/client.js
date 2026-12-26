@@ -30,12 +30,14 @@
 
   async function request(path, { method = "GET", body, token } = {}) {
     const headers = {};
-    if (body) headers["Content-Type"] = "application/json";
+    const binary = body instanceof Blob || body instanceof ArrayBuffer;
+    if (body) headers["Content-Type"] = binary ? "application/octet-stream" : "application/json";
     if (token) headers.Authorization = "Bearer " + token;
     let res;
     try {
-      res = await fetch(api() + path, { method, headers, body: body ? JSON.stringify(body) : undefined, cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined });
+      res = await fetch(api() + path, { method, headers, body: !body ? undefined : binary ? body : JSON.stringify(body), cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout ? AbortSignal.timeout(binary ? 90000 : 20000) : undefined });
     } catch (_) { throw new AccountError("network", 0); }
+    if (res.ok && res.headers.get("Content-Type") === "application/octet-stream") return res.arrayBuffer();
     let data = null;
     try { data = await res.json(); } catch (_) { }
     if (!res.ok) throw new AccountError((data && data.error) || "internal_error", res.status, data);

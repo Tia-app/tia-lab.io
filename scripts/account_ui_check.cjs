@@ -37,10 +37,10 @@ async function main() {
     apiUrl = "http://127.0.0.1:" + api.address().port;
   }
 
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
   const errors = [];
   async function device(enabled = true, viewport = { width: 1366, height: 800 }) {
-    const context = await browser.newContext({ viewport, serviceWorkers: "block" });
+    const context = await browser.newContext({ viewport, serviceWorkers: "block", permissions: ["microphone"], acceptDownloads: true });
     if (enabled) await context.route("**/assets/account/config.js", r => r.fulfill({ contentType: "text/javascript", body: `window.TIA_ACCOUNT_CONFIG={apiUrl:${JSON.stringify(apiUrl)}};` }));
     await context.route(u => u.hostname !== "127.0.0.1", r => r.abort());
     const page = await context.newPage();
@@ -183,6 +183,64 @@ async function main() {
     await three.waitForSelector("text=رمز عوض شد");
     await login(three, "sara", "brand new phrase 7"); await three.waitForURL(/dashboard/);
     step("recovery with a one-time code");
+
+    /* 8. گفتگو: دو کاربر */
+    const phone = await device(true, { width: 360, height: 740 });
+    await register(phone, "mina"); await phone.waitForURL(/dashboard/);
+    await three.goto(SITE + "account/chat.html"); await three.waitForSelector("#new");
+    await three.click("#new"); await three.fill(".sheet input[dir=ltr]", "mina"); await three.click("text=شروع گفتگوی خصوصی");
+    await three.waitForSelector(".composer textarea");
+    await three.fill(".composer textarea", "سلام مینا <img src=x onerror=alert(1)>"); await three.click(".send");
+    await three.waitForSelector(".msg.mine");
+    await phone.goto(SITE + "account/chat.html"); await phone.click(".chats button.chat");
+    await phone.waitForSelector(".msg >> text=سلام مینا <img src=x onerror=alert(1)>");
+    assert.equal(await phone.locator(".log img").count(), 0, "message text is never parsed as HTML");
+    await phone.fill(".composer textarea", "سلام سارا"); await phone.click(".send");
+    await three.waitForSelector(".msg:not(.mine) >> text=سلام سارا", { timeout: 15000 });
+    await three.waitForSelector(".msg.mine >> text=✓✓");
+    step("chat: message, live delivery, read receipt, no HTML injection");
+
+    await three.click(".msg:not(.mine)", { button: "right" }); await three.click(".menu >> text=پاسخ");
+    await three.fill(".composer textarea", "پاسخ تو"); await three.click(".send");
+    await phone.waitForSelector(".msg .quote >> text=سلام سارا", { timeout: 15000 });
+    await phone.click(".msg:not(.mine) >> text=پاسخ تو", { button: "right" }); await phone.click(".menu .emojis >> text=🔥");
+    await three.waitForSelector(".reacts >> text=🔥", { timeout: 15000 });
+    await three.click(".msg.mine >> text=پاسخ تو", { button: "right" }); await three.click(".menu >> text=ویرایش");
+    await three.fill(".composer textarea", "پاسخ ویرایش‌شده"); await three.click(".send");
+    await phone.waitForSelector("text=پاسخ ویرایش‌شده", { timeout: 15000 });
+    await three.click(".msg.mine >> text=پاسخ ویرایش‌شده", { button: "right" }); await three.click(".menu >> text=حذف برای همه");
+    await phone.waitForSelector("text=این پیام حذف شد", { timeout: 15000 });
+    step("chat: reply, reaction, edit, delete");
+
+    const png = await three.evaluate(() => { const c = document.createElement("canvas"); c.width = c.height = 200; const x = c.getContext("2d"); x.fillStyle = "#7b5cff"; x.fillRect(0, 0, 200, 200); return c.toDataURL().split(",")[1]; });
+    await three.click("[aria-label=پیوست]");
+    let chooser = three.waitForEvent("filechooser"); await three.click("text=عکس"); await (await chooser).setFiles({ name: "a.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") });
+    await phone.waitForFunction(() => { const i = document.querySelector(".log img.pic"); return i && i.naturalWidth === 200; }, null, { timeout: 20000 });
+    await three.click("[aria-label=پیوست]");
+    const big = Buffer.alloc(450000, 7);
+    chooser = three.waitForEvent("filechooser"); await three.click("text=فایل (تا ۲ مگابایت)"); await (await chooser).setFiles({ name: "notes.bin", mimeType: "application/octet-stream", buffer: big });
+    await phone.waitForSelector(".fileb >> text=notes.bin", { timeout: 20000 });
+    const [download] = await Promise.all([phone.waitForEvent("download"), phone.click(".fileb >> text=notes.bin")]);
+    assert.ok(fs.readFileSync(await download.path()).equals(big));
+    await three.click("[aria-label='ضبط پیام صوتی']"); await three.waitForTimeout(1500); await three.click("[aria-label='پایان ضبط و ارسال']");
+    await phone.click(".fileb >> text=پیام صوتی", { timeout: 20000 }); await phone.waitForSelector(".log audio");
+    await noOverflow(phone, "chat room"); await shot(phone, "chat-mobile"); await shot(three, "chat-desktop");
+    step("chat: photo, 450 KB file (byte exact) and voice message");
+
+    await three.click("text=داستان تازه"); await three.fill(".sheet input[maxlength='300']", "داستان من"); await three.click(".sheet >> text=انتشار");
+    await three.waitForSelector("text=داستان شما");
+    await phone.goto(SITE + "account/chat.html"); await phone.click(".story >> nth=1");
+    await phone.waitForSelector(".viewer >> text=داستان من"); await shot(phone, "story-mobile"); await phone.click(".viewer >> text=بستن");
+    await noOverflow(phone, "chat list"); await shot(phone, "chats-mobile");
+    step("chat: story visible to the contact");
+
+    await three.click("#new"); await three.fill(".sheet input[maxlength='40']", "کلاس علوم"); await three.click("text=ساخت گروه");
+    await three.waitForSelector(".room-head >> text=کلاس علوم"); await three.click("[aria-label='اطلاعات گفتگو']");
+    const code = await three.textContent(".sheet code"); await three.click(".sheet button:text-is('بستن')");
+    await phone.click("#new"); await phone.fill(".sheet input[maxlength='20']", code); await phone.click("text=پیوستن با کد");
+    await phone.fill(".composer textarea", "سلام بچه‌ها"); await phone.click(".send");
+    await three.waitForSelector(".msg >> text=سلام بچه‌ها", { timeout: 15000 });
+    step("chat: group by invite code");
 
     assert.deepEqual(errors, []);
     step("no page errors or CSP violations");

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>گفتگوها | آزمایشگاه تیا</title>
+<meta name="theme-color" content="#0b0b14">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="stylesheet" href="../assets/vendor/vazirmatn.css?v=1">
+<link rel="stylesheet" href="../assets/account/chat.css">
+</head>
+<body>
+<div id="app" class="app">
+  <aside class="side" aria-label="فهرست گفتگوها">
+    <header class="side-head">
+      <a class="icon" href="../" aria-label="بازگشت به آزمایشگاه">→</a>
+      <h1>گفتگوها</h1>
+      <button class="icon" id="new" type="button" aria-label="گفتگوی تازه">✎</button>
+    </header>
+    <input id="filter" type="search" placeholder="جستجو در گفتگوها" aria-label="جستجو در گفتگوها">
+    <div id="stories" class="stories" aria-label="استوری‌ها"></div>
+    <ul id="chats" class="chats"></ul>
+  </aside>
+  <main id="room" class="room"><p class="empty">در حال بارگذاری…</p></main>
+</div>
+<div id="layer"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p>برای گفتگو باید جاوااسکریپت فعال باشد.</p></noscript>
+<script src="../assets/account/boot.js"></script>
+<script src="../assets/account/chat.js"></script>
+</body>
+</html>

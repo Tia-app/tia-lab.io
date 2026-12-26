@@ -37,7 +37,7 @@
     toggle.append(make("span", "acct-name", rec.user.displayName));
     const menu = make("div", "acct-menu");
     menu.hidden = true;
-    menu.append(link(url("dashboard"), "", "داشبورد من"), link(url("profile"), "", "پروفایل"), link(url("settings"), "", "تنظیمات حساب"), link(url("settings") + "#logout", "", "خروج"));
+    menu.append(link(url("chat"), "", "گفتگوها"), link(url("dashboard"), "", "داشبورد من"), link(url("profile"), "", "پروفایل"), link(url("settings"), "", "تنظیمات حساب"), link(url("settings") + "#logout", "", "خروج"));
     const set = open => { menu.hidden = !open; toggle.setAttribute("aria-expanded", String(open)); };
     toggle.onclick = e => { e.stopPropagation(); set(menu.hidden); };
     addEventListener("click", e => { if (!box.contains(e.target)) set(false); });
