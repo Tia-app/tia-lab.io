@@ -138,3 +138,17 @@ div.avatar{color:#fff}
   .quick{grid-template-columns:repeat(2,1fr)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- سه‌بعدی ---------- */
+.t3d{display:grid;place-items:center;position:relative;line-height:0;touch-action:pan-y;width:100%;height:100%}
+.t3d canvas{width:100%;height:100%;display:block;cursor:grab}
+.t3d>.sticker{width:80%;height:80%}
+.t3d.hero{height:230px;width:100%}
+.cover-art .t3d{height:100%}
+.t3d.orbit{height:min(440px,80vw);touch-action:none}
+.streak .t3d{width:84px;height:84px}
+.medal3d{display:block;position:relative;width:84px;height:84px;margin:auto}
+.medal3d>.ic{position:absolute;left:0;bottom:0;width:22px;height:22px;padding:3px;border-radius:50%;background:#1c1c2e;color:#c8b4ff}
+.medal3d .t3d>.sticker,.medal3d .t3d>svg{width:100%;height:100%}
+.badge-item,.stat,.lab,.idea{transition:transform .15s;transform-style:preserve-3d}
+.card{box-shadow:0 18px 36px -24px #000,inset 0 1px 0 #ffffff12}

@@ -21,7 +21,7 @@
   const date = t => new Date(t).toLocaleDateString("fa-IR", { year: "numeric", month: "long", day: "numeric" });
   const dateTime = t => new Date(t).toLocaleString("fa-IR", { dateStyle: "medium", timeStyle: "short" });
   const go = p => location.assign(p + ".html");
-  const Art = window.TiaArt;
+  const Art = window.TiaArt, D3 = window.Tia3D;
 
   /* امتیاز و سطح فقط از دادهٔ واقعی حساب محاسبه می‌شود */
   function scores(progress) {
@@ -82,7 +82,9 @@
       ["bookmark", "گنجینه‌دار", "۵ بخش را نشان کن", marks.length, 5], ["clock", "منظم", "۳ روز پشت سر هم", best, 3], ["bell", "خستگی‌ناپذیر", "۷ روز پشت سر هم", best, 7]
     ].map(([symbol, name, how, have, need]) => ({ symbol, name, how, have: Math.min(have, need), need, ok: have >= need }));
   }
-  const badgeGrid = list => h("div", { class: "badges" }, list.map(b => h("div", { class: "badge-item" + (b.ok ? " ok" : "") }, Art.medal(b.symbol, b.ok), h("b", null, b.name), h("small", null, b.ok ? "گرفته شد" : `${b.how} (${fa(b.have)} از ${fa(b.need)})`))));
+  const badgeGrid = list => h("div", { class: "badges" }, list.map((b, i) => D3.tilt(h("div", { class: "badge-item" + (b.ok ? " ok" : "") },
+    h("span", { class: "medal3d" }, D3.el("medal", { unlocked: b.ok, phase: i, fallback: Art.medal(b.symbol, b.ok) }), Art.icon(b.symbol)),
+    h("b", null, b.name), h("small", null, b.ok ? "گرفته شد" : `${b.how} (${fa(b.have)} از ${fa(b.need)})`)), 18)));
 
   /* کارت دستاورد به‌صورت تصویر؛ فقط نام نمایشی و عددها */
   function shareCard(user, s, days, earned) {
@@ -186,7 +188,7 @@
       h("label", { class: "check" }, agree, "کدها را جای امنی ذخیره کردم."), next);
   }
 
-  const welcome = () => h("aside", { class: "welcome" }, Art.hero(), h("h2", null, "دانشمند درونت را بیدار کن"),
+  const welcome = () => h("aside", { class: "welcome" }, D3.el("hero", { cls: "hero", fallback: Art.hero() }), h("h2", null, "دانشمند درونت را بیدار کن"),
     h("ul", null, [["chat", "گفتگوی گروهی با هم‌کلاسی‌ها"], ["poll", "پیشرفت، سطح و نشان‌های دستاورد"], ["share", "همگام بین گوشی و رایانه"], ["lock", "حریم خصوصی در اختیار خودت"]].map(([i, s]) => h("li", null, Art.icon(i), s))));
 
   /* بعد از ورود: پیش از هر همگام‌سازی، دربارهٔ دادهٔ قبلی این دستگاه بپرس */
@@ -286,7 +288,7 @@
         h("div", { class: "who" }, h("h1", null, "سلام " + user.displayName), user.bio ? h("p", { dir: "auto" }, user.bio) : null,
           h("p", { class: "muted" }, `@${user.username} · عضو از ${date(user.createdAt)}`),
           h("div", { class: "level" }, h("b", null, "سطح " + fa(s.level)), h("progress", { max: s.to - s.from, value: s.xp - s.from, "aria-label": "پیشرفت تا سطح بعد" }), h("small", null, `${fa(s.xp)} امتیاز · ${fa(s.to - s.xp)} تا سطح بعد`))),
-        h("div", { class: "streak", title: "روزهای پشت سر هم" }, Art.sticker("volcano"), h("b", null, fa(run.current)), h("small", null, "روز پیاپی")));
+        h("div", { class: "streak", title: "روزهای پشت سر هم" }, D3.el("volcano", { fallback: Art.sticker("volcano") }), h("b", null, fa(run.current)), h("small", null, "روز پیاپی")));
 
       const quick = h("div", { class: "quick" }, [["chat.html", "chat", "گفتگوها"], ["../quiz/", "poll", "آزمون"], ["../ai-chat/", "spark", "دستیار تیا"], ["../", "home", "آزمایشگاه‌ها"]]
         .map(([href, symbol, label]) => h("a", { href }, Art.icon(symbol), label)));
@@ -294,6 +296,8 @@
       show(heroCard, msg, quick,
         user.recoveryCodesLeft < 3 && user.role !== "admin" ? h("p", { class: "msg error" }, "کدهای بازیابی رو به پایان است؛ از تنظیمات کد تازه بساز.") : null,
         h("div", { class: "stats" }, stat("بخش دیده‌شده", fa(seen.length), "eye"), stat("بخش انجام‌شده", fa(s.done), "check"), stat("آزمون", fa(progress.quizzes.length), "poll"), stat("نشان", fa(marks.items.length), "bookmark")),
+        card("منظومهٔ آزمایشگاه‌ها", D3.el("labs", { cls: "orbit", label: "نمای سه‌بعدی پیشرفت در آزمایشگاه‌ها", labs: perLab.map(l => ({ label: l.name, value: l.total ? (l.seen + l.done) / (2 * l.total) : 0, href: `../${l.route}/` })) }),
+          h("p", { class: "muted" }, "با انگشت یا موس بچرخان؛ روی هر سیاره بزن تا وارد آن آزمایشگاه شوی. هرچه بیشتر پیشرفت کنی، سیاره‌اش بزرگ‌تر و درخشان‌تر می‌شود.")),
         h("div", { class: "cols" },
           card("پیشرفت آموزشی", h("div", { class: "gauges" }, gauge(s.done, total, fa(Math.round(100 * s.done / total)) + "٪", "انجام‌شده"), gauge(seen.length, total, fa(Math.round(100 * seen.length / total)) + "٪", "دیده‌شده")),
             h("p", null, `${fa(s.done)} از ${fa(total)} بخش انجام شده`),
@@ -311,6 +315,7 @@
         h("div", { class: "cols" },
           card("بخش‌های مشاهده‌شده", listing(seen.slice(0, 30).map(i => item(i.key, i.done ? "انجام شد" : "دیده شد")), "هنوز بخشی را ندیده‌ای.")),
           card("نشان‌شده‌ها", listing(marks.items.map(m => item(m.key, date(m.createdAt))).filter(Boolean), "بخشی را نشان نکرده‌ای."))));
+      main.querySelectorAll(".stat,.lab,.idea,.hero-card .avatar").forEach(n => D3.tilt(n, 14));
     },
 
     async profile(A, { user }) {
@@ -360,7 +365,7 @@
       const s = scores(progress), medals = badges(s, progress, marks.items, progress.days || []).filter(b => b.ok);
 
       show(h("h1", null, "پروفایل"),
-        h("section", { class: "card cover" }, h("div", { class: "cover-art" }, Art.hero()), preview, h("h2", null, user.displayName),
+        h("section", { class: "card cover" }, h("div", { class: "cover-art" }, D3.el("hero", { fallback: Art.hero() })), D3.tilt(preview, 24), h("h2", null, user.displayName),
           h("p", { class: "muted" }, `@${user.username} · عضو از ${date(user.createdAt)} · سطح ${fa(s.level)} · ${user.status === "active" ? "فعال" : "غیرفعال"}`),
           medals.length ? h("div", { class: "mini-medals" }, medals.map(b => h("span", { title: b.name }, Art.medal(b.symbol, true)))) : null),
         h("div", { class: "cols" },
@@ -395,6 +400,11 @@
         say(msg, "ذخیره شد.", "ok");
       }, h("p", { class: "muted" }, "گفتگوهایی که از قبل داری باز می‌مانند؛ برای بستنشان «مسدودکردن» را بزن."));
       privacy.elements.dm.value = user.dmPolicy || "shared";
+
+      const receipts = form("آخرین حضور و خوانده‌شدن", [check("آخرین حضور من پنهان باشد", "hideOnline", user.hideOnline), check("تیک خوانده‌شدن فرستاده نشود", "hideRead", user.hideRead)], "ذخیرهٔ این دو", async (el, msg) => {
+        await A.call("/user/profile", { method: "PATCH", body: { hideOnline: el.hideOnline.checked, hideRead: el.hideRead.checked } });
+        say(msg, "ذخیره شد.", "ok");
+      }, h("p", { class: "muted" }, "هرچه را پنهان کنی، مال دیگران را هم نمی‌بینی."));
 
       const password = form("تغییر رمز عبور", [passField("رمز فعلی", "old", "current-password"), passField("رمز تازه", "password", "new-password"), passField("تکرار رمز تازه", "again", "new-password")],
         "تغییر رمز", async (el, msg) => {
@@ -460,7 +470,7 @@
         h("div", { class: "row" }, h("button", { class: "primary", onclick: leave(false) }, "خروج از حساب"), h("button", { class: "danger", onclick: leave(true) }, "خروج از همهٔ دستگاه‌ها")), outMsg);
       logout.id = "logout";
 
-      show(h("h1", null, "تنظیمات حساب"), guest, privacy, theme, password, email, codesBox, card("مدیریت نشست‌ها", sessionList, sessionMsg), logout);
+      show(h("h1", null, "تنظیمات حساب"), guest, privacy, receipts, theme, password, email, codesBox, card("مدیریت نشست‌ها", sessionList, sessionMsg), logout);
       if (location.hash === "#logout") logout.scrollIntoView();
       await loadSessions();
     }
