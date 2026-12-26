@@ -305,7 +305,7 @@
   };
 
   function nav(signedIn) {
-    const items = signedIn ? [["dashboard", "داشبورد"], ["profile", "پروفایل"], ["settings", "تنظیمات"]] : [["login", "ورود"], ["register", "ثبت‌نام"], ["recovery", "بازیابی"]];
+    const items = signedIn ? [["chat", "گفتگوها"], ["dashboard", "داشبورد"], ["profile", "پروفایل"], ["settings", "تنظیمات"]] : [["login", "ورود"], ["register", "ثبت‌نام"], ["recovery", "بازیابی"]];
     document.getElementById("a-nav").replaceChildren(...items.map(([p, label]) => h("a", { href: p + ".html", "aria-current": p === page ? "page" : null }, label)));
   }
 
