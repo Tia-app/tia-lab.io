@@ -335,15 +335,16 @@
       const ring = torus(2.55, 0.012, mat(0x7b5cff, { transparent: true, opacity: 0.6 })); ring.rotation.x = Math.PI / 2;
       const root = group(core.root, ring), targets = [];
       const colors = [0x7b5cff, 0x22d3ee, 0xff7ac6, 0xffd34d, 0x3ddc97, 0x4f8dff, 0xf09a3a, 0xb56cff, 0x2fbf86, 0xef6b5a];
+      const names = [];
       const moons = labs.map((lab, i) => {
         const m = ball(0.16 + 0.2 * lab.value, mat(colors[i % 10], { emissive: colors[i % 10], emissiveIntensity: 0.12 + 0.7 * lab.value }));
         const name = new T.Sprite(new T.SpriteMaterial({ depthTest: false, transparent: true, map: canvasTexture(256, x => {
           x.font = "bold 44px Vazirmatn,Tahoma"; x.textAlign = "center"; x.direction = "rtl"; x.lineWidth = 8; x.strokeStyle = "#0b0b14"; x.strokeText(lab.label, 128, 140); x.fillStyle = "#fff"; x.fillText(lab.label, 128, 140);
         }) }));
-        name.scale.set(1.15, 1.15, 1); name.position.y = 0.42; m.add(name); m.userData.href = lab.href; name.userData.href = lab.href;
+        name.scale.set(1.15, 1.15, 1); name.position.y = 0.42; m.add(name); m.userData.href = lab.href; name.userData.href = lab.href; names.push(name);
         root.add(m); targets.push(m, name); return m;
       });
-      return { root, fixed: true, distance: 6.2, tilt: 0.42, targets, tick: t => {
+      return { root, fixed: true, distance: 6.2, width: 3.7, labels: names, tilt: 0.42, targets, tick: t => {
         core.tick(t);
         moons.forEach((m, i) => { const a = i / moons.length * Math.PI * 2 + t * 0.14; m.position.set(Math.cos(a) * 2.55, 0, Math.sin(a) * 2.55); });
       } };
@@ -363,6 +364,7 @@
     camera.aspect = w / h; camera.updateProjectionMatrix();
     /* صحنه‌های پهن روی صفحهٔ باریک از دورتر دیده می‌شوند تا بریده نشوند */
     if (model.width) camera.position.z = Math.max(model.distance, model.width / (0.344 * camera.aspect));
+    if (model.labels) { const k = 1.15 * Math.min(1.35, camera.position.z / model.distance); model.labels.forEach(n => n.scale.set(k, k, 1)); }
     model.tick(t + item.phase);
     item.spin.rotation.y = item.ry + (model.fixed ? 0 : Math.sin(t * 0.8 + item.phase) * 0.45);
     item.spin.rotation.x = item.rx + (model.tilt || 0);
@@ -438,11 +440,19 @@
     box.className = `t3d t3d-${name} ${cls}`;
     if (label) { box.setAttribute("role", "img"); box.setAttribute("aria-label", label); }
     if (fallback) box.append(fallback);
-    load().then(() => {
+    const build = () => load().then(() => {
       const canvas = document.createElement("canvas");
       start(canvas, name, opts);
       box.replaceChildren(canvas);
     }).catch(e => console.warn("3D", e && e.message));
+    if (!window.IntersectionObserver) build();
+    else {
+      const near = new IntersectionObserver(list => {
+        if (!list.some(e => e.isIntersecting)) return;
+        near.disconnect(); build();
+      }, { rootMargin: "120px" });
+      near.observe(box);
+    }
     return box;
   }
 

@@ -167,3 +167,12 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 /* بوم همیشه دقیقاً هم‌اندازهٔ کادر خودش */
 .t3d.lab{overflow:hidden}
 .t3d.lab>canvas,.t3d.lab>svg{position:absolute;inset:0;width:100%;height:100%}
+
+/* هدف‌های لمسی دست‌کم ۴۴ پیکسل */
+button,.btn{min-height:44px}
+.a-nav a{min-height:44px}
+.pass .eye{min-height:44px;width:44px;top:5px}
+.swatch{width:44px;height:44px;min-height:44px}
+input[type=checkbox]{width:22px;height:22px}
+label:has(>input[type=checkbox]){min-height:44px;display:flex;align-items:center;gap:8px}
+.a-main.auth p>a{display:inline-block;min-width:44px;padding:8px 6px}

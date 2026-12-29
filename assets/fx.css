@@ -53,3 +53,9 @@ body.light #stars{opacity:.12}
 .sci .lk{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.sci .lk button{border:1px solid var(--line);background:#ffffff0a;color:var(--text);border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer;font-family:inherit}.sci .lk button:hover{border-color:#8be26e}
 .sci img{background:#1a2338;border:2px solid #8f80ff55;transition:.4s}.sci img.real{width:84px;height:84px;border-radius:18px;border-color:#8be26e88;box-shadow:0 8px 24px #0006}
 .ppl img.real{z-index:2}
+/* هدف‌های لمسی دست‌کم ۴۴ پیکسل روی صفحهٔ لمسی */
+@media (pointer:coarse){
+.hamb,.acct-btn{min-width:44px!important;min-height:44px!important}
+.row>.chip,.mixrow,.quiz-promo-action .btn,.heading>.link{min-height:44px!important}
+.sfoot .fg a{display:flex;align-items:center;min-height:44px}
+}

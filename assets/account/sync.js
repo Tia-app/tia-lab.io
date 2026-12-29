@@ -97,13 +97,16 @@
       const before = current(), mine = payload(before, snap.done);
       await upload(mine);
       await addBookmarks(mine.favs.filter(k => !snap.favs.includes(k)));
+      /* دو خواندن هم‌زمان تا روی اینترنت کند زودتر تمام شود */
+      const progress = A.call("/user/progress");
+      progress.catch(() => {});
       let marks = (await A.call("/user/bookmarks")).items;
       const removed = marks.filter(m => { const l = toLocal(m.key); return l && snap.favs.includes(l) && !mine.favs.includes(l); });
       for (const m of removed) {
         try { await A.call("/user/bookmarks/" + m.id, { method: "DELETE" }); } catch (e) { if (e.status !== 404) throw e; }
       }
       marks = marks.filter(m => !removed.includes(m));
-      const server = await A.call("/user/progress");
+      const server = await progress;
       if (owner() !== uid) return false;
 
       const now = current(), d = read(now);

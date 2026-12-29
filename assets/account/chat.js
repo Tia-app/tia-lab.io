@@ -253,7 +253,7 @@
     list.replaceChildren(...[
       inArchive ? row("back", "بازگشت از بایگانی", `${fa(archived.length)} گفتگو`, () => { tab = "all"; renderList(); }) : null,
       q.length > 1 ? row("search", "جستجو در همهٔ پیام‌ها", q, () => searchAll(q)) : null,
-      tab === "all" && !q && archived.length ? row("archive", "بایگانی", `${fa(archived.length)} گفتگو`, () => { tab = "archive"; renderList(); }) : null,
+      !inArchive && !q && archived.length ? row("archive", "بایگانی", `${fa(archived.length)} گفتگو`, () => { tab = "archive"; renderList(); }) : null,
       assistant,
       ...shown.map(c => {
         const d = draft(c.id);
