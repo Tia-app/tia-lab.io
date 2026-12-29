@@ -68,7 +68,7 @@
   const safe = work => async (...args) => {
     try { return await work(...args); }
     catch (e) {
-      if (e.status === 401) return location.assign("login.html");
+      if (e.status === 401) return location.assign("login/");
       console.warn(e);
       toast(errorText(e));
     }
@@ -1086,7 +1086,7 @@
       btn([icon("palette"), "ظاهر"], appearance)];
     const about = data.about ? h("p", { class: "about", dir: "auto" }, data.about) : null;
     const invite = data.inviteCode ? h("div", { class: "invite" }, h("span", null, "کد دعوت: ", h("code", { dir: "ltr" }, data.inviteCode)),
-      h("div", { class: "row" }, btn([icon("copy"), "کپی کد"], () => copy(data.inviteCode)), btn([icon("share"), "کپی لینک دعوت"], () => copy(new URL("chat.html#join=" + data.inviteCode, location.href).href)))) : null;
+      h("div", { class: "row" }, btn([icon("copy"), "کپی کد"], () => copy(data.inviteCode)), btn([icon("share"), "کپی لینک دعوت"], () => copy(new URL("chat/#join=" + data.inviteCode, location.href).href)))) : null;
     let editor = null;
     if (data.kind !== "dm" && manager) {
       const [titleRow, title] = field("نام", { maxlength: 40, value: data.title });
@@ -1160,7 +1160,7 @@
     $("new").append(icon("plus")); $("look").append(icon("palette")); $("home").append(icon("back"));
     if (!(await window.TiaAccountBoot)) { room.replaceChildren(h("p", { class: "empty" }, "حساب کاربری هنوز راه‌اندازی نشده است.")); app.classList.add("open"); return; }
     A = window.TiaAccount;
-    if (!(await A.record())) return location.assign("login.html");
+    if (!(await A.record())) return location.assign("login/");
     await loadList();
     addEventListener("hashchange", route);
     route();
@@ -1186,7 +1186,7 @@
           if (ticks % 5 === 0) await loadList();
           if (ticks % 30 === 0) await loadStories();
         }
-      } catch (e) { if (e.status === 401) location.assign("login.html"); }
+      } catch (e) { if (e.status === 401) location.assign("login/"); }
       finally { busy = false; }
     }, 4000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden && open) refresh(open).catch(() => {}); });
