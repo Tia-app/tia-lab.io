@@ -188,7 +188,7 @@
       h("label", { class: "check" }, agree, "کدها را جای امنی ذخیره کردم."), next);
   }
 
-  const welcome = () => h("aside", { class: "welcome" }, D3.el("hero", { cls: "hero", fallback: Art.hero() }), h("h2", null, "دانشمند درونت را بیدار کن"),
+  const welcome = () => h("aside", { class: "welcome" }, D3.el("lab", { cls: "hero lab", fallback: Art.hero() }), h("h2", null, "دانشمند درونت را بیدار کن"),
     h("ul", null, [["chat", "گفتگوی گروهی با هم‌کلاسی‌ها"], ["poll", "پیشرفت، سطح و نشان‌های دستاورد"], ["share", "همگام بین گوشی و رایانه"], ["lock", "حریم خصوصی در اختیار خودت"]].map(([i, s]) => h("li", null, Art.icon(i), s))));
 
   /* بعد از ورود: پیش از هر همگام‌سازی، دربارهٔ دادهٔ قبلی این دستگاه بپرس */
@@ -283,6 +283,7 @@
         .concat(progress.quizzes.slice(0, 10).map(q => ({ t: q.takenAt, node: h("li", null, h("span", null, `${kinds[q.kind] || "آزمون"}: ${fa(q.correct)} از ${fa(q.total)}`), h("span", { class: "muted" }, dateTime(q.takenAt))) })))
         .sort((a, b) => b.t - a.t).slice(0, 10).map(x => x.node);
 
+      const stage = h("section", { class: "lab-stage" }, D3.el("lab", { cls: "lab", label: "آزمایشگاه سه‌بعدی تو", fallback: Art.hero() }));
       const heroCard = h("section", { class: "card hero-card" },
         avatarOf(user),
         h("div", { class: "who" }, h("h1", null, "سلام " + user.displayName), user.bio ? h("p", { dir: "auto" }, user.bio) : null,
@@ -293,7 +294,7 @@
       const quick = h("div", { class: "quick" }, [["chat.html", "chat", "گفتگوها"], ["../quiz/", "poll", "آزمون"], ["../ai-chat/", "spark", "دستیار تیا"], ["../", "home", "آزمایشگاه‌ها"]]
         .map(([href, symbol, label]) => h("a", { href }, Art.icon(symbol), label)));
 
-      show(heroCard, msg, quick,
+      show(stage, heroCard, msg, quick,
         user.recoveryCodesLeft < 3 && user.role !== "admin" ? h("p", { class: "msg error" }, "کدهای بازیابی رو به پایان است؛ از تنظیمات کد تازه بساز.") : null,
         h("div", { class: "stats" }, stat("بخش دیده‌شده", fa(seen.length), "eye"), stat("بخش انجام‌شده", fa(s.done), "check"), stat("آزمون", fa(progress.quizzes.length), "poll"), stat("نشان", fa(marks.items.length), "bookmark")),
         card("منظومهٔ آزمایشگاه‌ها", D3.el("labs", { cls: "orbit", label: "نمای سه‌بعدی پیشرفت در آزمایشگاه‌ها", labs: perLab.map(l => ({ label: l.name, value: l.total ? (l.seen + l.done) / (2 * l.total) : 0, href: `../${l.route}/` })) }),
@@ -326,12 +327,31 @@
         avatar = canvas.toDataURL("image/webp", 0.8);
         if (!avatar.startsWith("data:image/webp")) avatar = canvas.toDataURL("image/jpeg", 0.8);
         preview.replaceChildren(picture(avatar));
+        saveAvatar(avatar);
       };
-      const pick = h("input", { type: "file", accept: "image/png,image/jpeg,image/webp", onchange: async e => {
+      /* تصویر همان لحظه ذخیره می‌شود؛ فقط آخرین انتخاب */
+      const avatarMsg = message();
+      let wait = 0;
+      const saveAvatar = value => {
+        say(avatarMsg, "در حال ذخیرهٔ تصویر…");
+        clearTimeout(wait);
+        wait = setTimeout(async () => {
+          try {
+            const data = await A.call("/user/profile", { method: "PATCH", body: { avatar: value } });
+            user = data.user;
+            await A.updateCachedUser(data.user);
+            say(avatarMsg, "تصویر ذخیره شد ✓", "ok");
+          } catch (e) { say(avatarMsg, errorText(e)); }
+        }, 400);
+      };
+      const pick = h("input", { type: "file", accept: "image/*", onchange: async e => {
         const file = e.target.files[0];
         if (!file) return;
         try {
-          const bitmap = await createImageBitmap(file), side = Math.min(bitmap.width, bitmap.height);
+          let bitmap;
+          try { bitmap = await createImageBitmap(file); }
+          catch (_) { const img = new Image(); img.src = URL.createObjectURL(file); await img.decode(); bitmap = img; }
+          const side = Math.min(bitmap.width, bitmap.height);
           const canvas = h("canvas", { width: 128, height: 128 });
           canvas.getContext("2d").drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, 128, 128);
           setAvatar(canvas);
@@ -357,7 +377,7 @@
       const builder = card("آواتار علمی بساز",
         h("div", { class: "shapes" }, Art.stickers.map(s => h("button", { type: "button", class: "shape", "aria-label": "آواتار " + s.label, title: s.label, onclick: () => { shape = s.id; draw(); } }, Art.sticker(s.id)))),
         h("div", { class: "swatches" }, colors.map((_, i) => h("button", { type: "button", class: "swatch sw" + i, "aria-label": "رنگ " + fa(i + 1), onclick: () => { color = i; if (!shape) shape = "atom"; draw(); } }))),
-        h("p", { class: "muted" }, "بعد از انتخاب، «ذخیره» را بزن."));
+        h("p", { class: "muted" }, "تصویر همان لحظه ذخیره می‌شود."));
 
       const bio = h("textarea", { name: "bio", rows: 3, maxlength: 160, dir: "auto", placeholder: "مثلاً: عاشق ستاره‌شناسی‌ام" });
       bio.value = user.bio || "";
@@ -365,9 +385,9 @@
       const s = scores(progress), medals = badges(s, progress, marks.items, progress.days || []).filter(b => b.ok);
 
       show(h("h1", null, "پروفایل"),
-        h("section", { class: "card cover" }, h("div", { class: "cover-art" }, D3.el("hero", { fallback: Art.hero() })), D3.tilt(preview, 24), h("h2", null, user.displayName),
+        h("section", { class: "card cover" }, h("div", { class: "cover-art" }, D3.el("lab", { cls: "lab", fallback: Art.hero() })), D3.tilt(preview, 24), h("h2", null, user.displayName),
           h("p", { class: "muted" }, `@${user.username} · عضو از ${date(user.createdAt)} · سطح ${fa(s.level)} · ${user.status === "active" ? "فعال" : "غیرفعال"}`),
-          medals.length ? h("div", { class: "mini-medals" }, medals.map(b => h("span", { title: b.name }, Art.medal(b.symbol, true)))) : null),
+          medals.length ? h("div", { class: "mini-medals" }, medals.map(b => h("span", { title: b.name }, Art.medal(b.symbol, true)))) : null, avatarMsg),
         h("div", { class: "cols" },
           form("ویرایش", [field("نام نمایشی", "displayName", { value: user.displayName, maxlength: 40 }), h("label", null, "دربارهٔ من (هم‌گفتگوها می‌بینند)", bio),
             h("label", null, "تصویر دلخواه (مربع و کوچک می‌شود)", pick), user.avatar && check("حذف تصویر فعلی", "remove")], "ذخیره", async (el, msg) => {
@@ -495,14 +515,16 @@
     try {
       if (open) context.config = await A.request("/auth/config");
       else {
-        context.user = (await A.call("/auth/me")).user;
-        context.config = await A.request("/auth/config");
+        const [me, config] = await Promise.all([A.call("/auth/me"), A.request("/auth/config")]);
+        context.user = me.user;
+        context.config = config;
         await A.updateCachedUser(context.user);
       }
       await PAGES[page](A, context);
     } catch (e) {
       if (e.status === 401 && !open) { await A.forget(); return go("login"); }
       show(card("", h("p", { class: "msg error", role: "alert" }, errorText(e)), h("button", { onclick: () => location.reload() }, "تلاش دوباره")));
+      if (e.code === "network") addEventListener("online", () => location.reload(), { once: true });
     }
   }
   init();

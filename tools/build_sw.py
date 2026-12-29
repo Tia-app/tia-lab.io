@@ -35,10 +35,13 @@ self.addEventListener("fetch",e=>{
  const off=async()=>{let m=await find(r,{ignoreSearch:true});
   if(!m&&nav)m=await find(new URL("index.html",self.registration.scope).href)||await find(self.registration.scope);
   return m||new Response("بدون اینترنت",{status:503,headers:{"Content-Type":"text/plain; charset=utf-8"}})};
+ /* اینترنت کند یا فیلترشده: اگر نسخهٔ کش هست، بعد از ۲٫۵ ثانیه همان نشان داده می‌شود و شبکه در پس‌زمینه ادامه می‌دهد. */
+ const race=async()=>{const fresh=net();e.waitUntil(fresh.catch(()=>{}));const cached=await find(r);if(!cached)return fresh.catch(off);
+  return Promise.race([fresh.then(res=>res.status>=500?cached:res).catch(()=>cached),new Promise(done=>setTimeout(()=>done(cached),2500))])};
  /* فایل‌های نسخه‌دار با تغییر URL نسخهٔ تازه می‌گیرند؛ کش سریع برای آن‌ها امن است. */
  if(immutable){e.respondWith((async()=>{const m=await find(r);if(m)return m;return net().catch(off)})());return}
  /* صفحات و منابع بدون نسخه: ابتدا شبکه، سپس نسخهٔ کش‌شده در حالت آفلاین. */
- if(refresh){e.respondWith((async()=>{try{return await net()}catch(_){return off()}})());return}
+ if(refresh){e.respondWith(race());return}
  /* رسانه‌های ثابت: کش سریع، با پشتیبان شبکه و حالت آفلاین. */
  e.respondWith((async()=>{const m=await find(r);if(m)return m;return net().catch(off)})())});
 /* بستهٔ آفلاین هر آزمایشگاه: حافظهٔ جدا با نام pack-<lab> که با به‌روزرسانی سرویس‌ورکر پاک نمی‌شود. */

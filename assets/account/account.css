@@ -152,3 +152,18 @@ div.avatar{color:#fff}
 .medal3d .t3d>.sticker,.medal3d .t3d>svg{width:100%;height:100%}
 .badge-item,.stat,.lab,.idea{transition:transform .15s;transform-style:preserve-3d}
 .card{box-shadow:0 18px 36px -24px #000,inset 0 1px 0 #ffffff12}
+
+/* پرکردن خودکار مرورگر کادر را سفید می‌کرد */
+:root{color-scheme:dark}
+:root.light{color-scheme:light}
+input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus,input:-webkit-autofill:active{-webkit-box-shadow:0 0 0 1000px var(--panel2) inset!important;-webkit-text-fill-color:var(--text)!important;caret-color:var(--text);transition:background-color 100000s}
+/* صحنهٔ بزرگ آزمایشگاه */
+.welcome .t3d.hero.lab{width:100%;height:clamp(250px,44vw,400px)}
+.a-main.auth{grid-template-columns:minmax(0,1.25fr) minmax(0,440px);max-width:1180px}
+.cover-art{height:clamp(190px,34vw,320px)}
+.cover-art .t3d.lab{height:100%}
+.lab-stage{height:clamp(210px,40vw,380px);margin-bottom:16px;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 50% 20%,#3b1fb088,transparent 70%),linear-gradient(180deg,#0d1024,#1a1440)}
+@media (max-width:760px){.a-main.auth{grid-template-columns:minmax(0,1fr)}}
+/* بوم همیشه دقیقاً هم‌اندازهٔ کادر خودش */
+.t3d.lab{overflow:hidden}
+.t3d.lab>canvas,.t3d.lab>svg{position:absolute;inset:0;width:100%;height:100%}

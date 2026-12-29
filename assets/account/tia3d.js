@@ -3,8 +3,11 @@
 (() => {
   "use strict";
   const base = document.currentScript.src, MAX = 1024;
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let T, renderer, loading, raf = 0, last = 0;
+  /* اینترنت خیلی کند یا دستگاه ضعیف: اشیا یک بار کشیده می‌شوند و حرکت نمی‌کنند */
+  const net = navigator.connection || {};
+  const lite = !!net.saveData || /2g/.test(net.effectiveType || "") || (navigator.deviceMemory || 4) <= 1;
+  const still = lite || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let T, renderer, env, loading, raf = 0, last = 0;
   const items = new Set();
 
   function load() {
@@ -13,16 +16,37 @@
         try {
           T = window.THREE;
           renderer = new T.WebGLRenderer({ alpha: true, antialias: true });
-          renderer.setPixelRatio(1); renderer.setSize(MAX, MAX, false); renderer.setScissorTest(true);
+          renderer.setPixelRatio(1); renderer.setSize(MAX, MAX, false);
+          renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.25;
+          env = studio();
+          renderer.setScissorTest(true);
           renderer.setClearColor(0, 0);
           done();
         } catch (e) { fail(e); }
       };
       if (window.THREE) return ready();
-      const s = document.createElement("script");
-      s.src = new URL("../vendor/three.min.js", base).href; s.onload = ready; s.onerror = fail;
-      document.head.append(s);
+      /* کتابخانهٔ سه‌بعدی بعد از نمایش صفحه و در زمان بیکاری می‌آید تا ورود را کند نکند */
+      const fetchIt = () => {
+        const s = document.createElement("script");
+        s.src = new URL("../vendor/three.min.js", base).href; s.onload = ready; s.onerror = fail;
+        document.head.append(s);
+      };
+      const idle = () => window.requestIdleCallback ? requestIdleCallback(fetchIt, { timeout: 1500 }) : setTimeout(fetchIt, 200);
+      if (document.readyState === "complete") idle(); else addEventListener("load", idle, { once: true });
     }));
+  }
+
+  /* نورخانهٔ مجازی برای بازتاب واقعی روی شیشه و فلز */
+  function studio() {
+    const room = new T.Scene();
+    room.add(new T.Mesh(new T.BoxGeometry(20, 12, 20), new T.MeshBasicMaterial({ color: 0x1b1638, side: T.BackSide })));
+    for (const [color, x, y, z, w, h] of [[0xffffff, 0, 5.8, 0, 9, 9], [0x9c8cff, -9.8, 1, 0, 8, 5], [0x55e6ff, 9.8, 0, -2, 6, 4], [0xffc9a0, 2, 1, 9.8, 7, 3]]) {
+      const lamp = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color, side: T.DoubleSide }));
+      lamp.position.set(x, y, z); lamp.lookAt(0, 0, 0); room.add(lamp);
+    }
+    const maker = new T.PMREMGenerator(renderer), map = maker.fromScene(room, 0.03).texture;
+    maker.dispose();
+    return map;
   }
 
   /* ---------- سازنده‌ها ---------- */
@@ -202,6 +226,82 @@
       return { root, fixed: true, tick: t => { root.rotation.y = unlocked ? Math.sin(t * 1.3) * 0.6 : 0.3; gem.rotation.y = t * 2; } };
     },
 
+    /* آزمایشگاه کامل: میز، شیشه‌آلات، دستگاه‌ها و مدل‌های معلق */
+    lab() {
+      const root = group(), ticks = [], TOP = -1.35;
+      const glass = () => new T.MeshPhysicalMaterial({ color: 0xdcefff, transparent: true, opacity: 0.26, roughness: 0.04, metalness: 0, clearcoat: 1, side: T.DoubleSide, depthWrite: false });
+      const shade = canvasTexture(128, x => {
+        const g = x.createRadialGradient(64, 64, 4, 64, 64, 62);
+        g.addColorStop(0, "rgba(0,0,0,.6)"); g.addColorStop(1, "rgba(0,0,0,0)");
+        x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+      });
+      const wood = canvasTexture(512, (x, s) => {
+        x.fillStyle = "#5a3a2c"; x.fillRect(0, 0, s, s);
+        for (let i = 0; i < 90; i++) { x.strokeStyle = i % 3 ? "rgba(30,14,10,.35)" : "rgba(214,160,120,.22)"; x.lineWidth = 1 + i % 4; const y = (i * 37) % s; x.beginPath(); x.moveTo(0, y); x.bezierCurveTo(s * 0.3, y + 14 * Math.sin(i), s * 0.7, y - 14 * Math.cos(i), s, y + 3); x.stroke(); }
+      });
+      root.add(box(9.4, 0.22, 2.7, mat(0xffffff, { map: wood, roughness: 0.3, metalness: 0.05 }), 0, TOP - 0.11, 0), box(9.45, 0.07, 2.75, mat(0x7b5cff, { emissive: 0x2a1780, metalness: 0.7 }), 0, TOP - 0.26, 0));
+      const put = (node, x, z, scale, lift = 0, width = 1.2) => {
+        const holder = group(node); holder.scale.setScalar(scale); holder.position.set(x, TOP + lift, z); root.add(holder);
+        const s = mesh(new T.PlaneGeometry(width * scale * 1.5, width * scale * 1.5), new T.MeshBasicMaterial({ map: shade, transparent: true, depthWrite: false }), x, TOP + 0.005, z);
+        s.rotation.x = -Math.PI / 2; root.add(s);
+        return holder;
+      };
+      const model = (name, x, z, scale, lift, width) => { const m = MODELS[name](); put(m.root, x, z, scale, lift, width); ticks.push(m.tick); return m; };
+      const liquid = (m, color) => { const body = m.root.children[1].material; body.color.set(color); body.emissive.set(color).multiplyScalar(0.35); };
+
+      liquid(model("flask", -2.45, 0.55, 0.55, 0.61, 2), 0x22d3ee);
+      liquid(model("flask", -1.75, -0.5, 0.75, 0.83, 2), 0xff4f9a);
+      liquid(model("flask", 2.55, 0.75, 0.45, 0.5, 2), 0x3ddc97);
+      model("volcano", 3.55, -0.45, 0.62, 0.75, 2.4);
+      model("telescope", -3.75, -0.35, 0.72, 0.8, 1.8);
+      model("trophy", 4.05, 0.6, 0.45, 0.45, 1.2);
+      model("magnet", 1.85, -0.75, 0.42, 0.5, 2);
+
+      /* بشرها با مایع رنگی */
+      for (const [x, z, r, h, color] of [[-0.95, 0.75, 0.24, 0.55, 0xffd34d], [-0.45, 0.95, 0.17, 0.4, 0x7b5cff], [1.35, 0.85, 0.27, 0.62, 0x4f8dff]]) {
+        put(group(cyl(r, r * 0.95, h, glass(), 0, h / 2, 0), cyl(r * 0.92, r * 0.88, h * 0.55, mat(color, { roughness: 0.1, emissive: color, emissiveIntensity: 0.25 }), 0, h * 0.29, 0), mesh(new T.TorusGeometry(r, 0.018, 8, 32), glass(), 0, h, 0).rotateX(Math.PI / 2)), x, z, 1, 0, r * 2);
+      }
+      /* جا لوله‌ای */
+      const rack = group(box(1.5, 0.08, 0.4, mat(0x8b8ba7, { metalness: 0.9, roughness: 0.2 }), 0, 0.06, 0), box(1.5, 0.06, 0.4, mat(0x8b8ba7, { metalness: 0.9, roughness: 0.2 }), 0, 0.55, 0));
+      [0xff5c6c, 0xffa62b, 0xffd34d, 0x3ddc97, 0x22d3ee, 0xb56cff].forEach((color, i) => {
+        const x = -0.6 + i * 0.24, fill = 0.25 + (i * 7 % 5) * 0.09;
+        rack.add(cyl(0.085, 0.085, 0.9, glass(), x, 0.55, 0, 18), cyl(0.066, 0.066, fill, mat(color, { emissive: color, emissiveIntensity: 0.35, roughness: 0.1 }), x, 0.14 + fill / 2, 0, 18), ball(0.066, mat(color, { emissive: color, emissiveIntensity: 0.35 }), x, 0.14, 0));
+      });
+      put(rack, 0.35, 0.65, 1, 0, 1.2);
+      /* میکروسکوپ */
+      const steel = () => mat(0xd7d9ea, { metalness: 0.92, roughness: 0.18 }), dark = () => mat(0x1c1c30, { metalness: 0.6, roughness: 0.3 });
+      const arm = torus(0.55, 0.1, steel(), Math.PI); arm.rotation.z = Math.PI / 2; arm.position.set(-0.05, 0.85, 0);
+      const tube = group(cyl(0.13, 0.13, 0.7, steel()), cyl(0.16, 0.16, 0.16, dark(), 0, 0.4, 0), cyl(0.07, 0.04, 0.2, dark(), 0, -0.43, 0));
+      tube.position.set(0.17, 1.22, 0); tube.rotation.z = -0.35;
+      put(group(box(0.95, 0.14, 0.7, dark(), 0, 0.07, 0), arm, tube, box(0.55, 0.06, 0.5, dark(), 0.2, 0.62, 0), cyl(0.1, 0.1, 0.04, glow(0xfff2b0), 0.12, 0.17, 0), cyl(0.1, 0.1, 0.2, steel(), -0.32, 0.55, 0.22).rotateX(Math.PI / 2)), -0.35, -0.55, 1, 0, 1.2);
+      /* چراغ گاز با شعله */
+      const flame = mesh(new T.ConeGeometry(0.13, 0.5, 20), new T.MeshBasicMaterial({ color: 0x4f8dff, transparent: true, opacity: 0.85 }), 0, 0.82, 0);
+      const core = mesh(new T.ConeGeometry(0.06, 0.28, 16), new T.MeshBasicMaterial({ color: 0xcdf6ff }), 0, 0.72, 0);
+      put(group(cyl(0.22, 0.3, 0.1, steel(), 0, 0.05, 0), cyl(0.07, 0.07, 0.5, steel(), 0, 0.32, 0), flame, core), 0.85, -0.2, 1, 0, 0.7);
+      ticks.push(t => { flame.scale.set(1 + Math.sin(t * 13) * 0.08, 1 + Math.sin(t * 19) * 0.16, 1); core.scale.y = 1 + Math.sin(t * 23) * 0.1; });
+      /* کتاب‌ها */
+      const books = group();
+      [[0x7b5cff, 0.95], [0xef6b5a, 0.85], [0x2fbf86, 0.9], [0xf09a3a, 0.7]].forEach(([color, w], i) => {
+        const b = group(box(w, 0.15, 0.62, mat(color, { roughness: 0.6, metalness: 0 })), box(w - 0.06, 0.1, 0.63, mat(0xf4efe0, { roughness: 0.9, metalness: 0 }), 0.05, 0, 0));
+        b.position.y = 0.08 + i * 0.155; b.rotation.y = (i % 2 ? 0.14 : -0.1); books.add(b);
+      });
+      put(books, 2.55, -0.35, 1, 0, 1.1);
+
+      /* مدل‌های معلق بالای میز */
+      [["atom", -2.9, 1.25, -0.7, 0.52], ["planet", 2.9, 1.3, -0.9, 0.5], ["dna", -0.95, 0.95, -1.15, 0.72], ["rocket", 1.25, 1.35, -0.6, 0.48], ["molecule", 0.15, 1.6, -0.9, 0.42],
+        ["brain", -1.95, 1.75, -1.4, 0.34], ["bulb", 3.95, 1.45, -0.3, 0.34], ["heart", -4.05, 1.55, -0.8, 0.3]].forEach(([name, x, y, z, scale], i) => {
+        const m = MODELS[name](), holder = group(m.root); holder.scale.setScalar(scale); holder.position.set(x, y, z); root.add(holder);
+        ticks.push(t => { m.tick(t + i); holder.position.y = y + Math.sin(t * 0.9 + i * 1.7) * 0.12; if (name !== "rocket" && name !== "bulb") holder.rotation.y = Math.sin(t * 0.5 + i) * 0.7; });
+      });
+      const dust = new T.BufferGeometry(), at = [];
+      for (let i = 0; i < 320; i++) at.push((Math.sin(i * 91.7) * 43758 % 1) * 7, (Math.sin(i * 47.3) * 24634 % 1) * 3.4 + 0.6, -1.6 - (i % 9) * 0.45);
+      dust.setAttribute("position", new T.Float32BufferAttribute(at, 3));
+      const stars = new T.Points(dust, new T.PointsMaterial({ color: 0xc8b4ff, size: 0.05, transparent: true, opacity: 0.85 }));
+      root.add(stars);
+      const all = group(root); root.position.y = -0.15;
+      return { root: all, fixed: true, distance: 7, width: 4.5, tilt: 0.24, fps: 24, tick: t => { ticks.forEach(f => f(t)); root.rotation.y = Math.sin(t * 0.22) * 0.14; stars.rotation.z = Math.sin(t * 0.1) * 0.05; } };
+    },
+
     /* صحنهٔ خوشامد */
     hero() {
       const atom = MODELS.atom(), mol = MODELS.molecule(), planet = MODELS.planet(), flask = MODELS.flask();
@@ -261,6 +361,8 @@
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
     const { model, camera, scene } = item;
     camera.aspect = w / h; camera.updateProjectionMatrix();
+    /* صحنه‌های پهن روی صفحهٔ باریک از دورتر دیده می‌شوند تا بریده نشوند */
+    if (model.width) camera.position.z = Math.max(model.distance, model.width / (0.344 * camera.aspect));
     model.tick(t + item.phase);
     item.spin.rotation.y = item.ry + (model.fixed ? 0 : Math.sin(t * 0.8 + item.phase) * 0.45);
     item.spin.rotation.x = item.rx + (model.tilt || 0);
@@ -278,9 +380,13 @@
       for (const item of items) {
         if (!item.canvas.isConnected) { if (item.attached || now - item.born > 5000) dispose(item); continue; }
         item.attached = true;
-        if (!item.visible || (still && item.drawn) || (item.model.fps && now - item.at < 1000 / item.model.fps)) continue;
+        if (!item.visible || (still && item.drawn) || now - item.at < Math.max(item.model.fps ? 1000 / item.model.fps : 0, item.every || 0)) continue;
         item.at = now;
+        const before = performance.now();
         draw(item, now / 1000);
+        /* دستگاه ضعیف: صحنهٔ سنگین کمتر کشیده می‌شود تا صفحه و لمس گیر نکند */
+        const cost = performance.now() - before;
+        item.every = cost > 40 ? Math.min(2000, cost * 12) : 0;
       }
     }
     if (items.size && !(still && [...items].every(i => i.drawn))) raf = requestAnimationFrame(frame);
@@ -297,8 +403,9 @@
 
   function start(canvas, name, opts) {
     const model = MODELS[name](opts), scene = new T.Scene(), camera = new T.PerspectiveCamera(38, 1, 0.1, 50), spin = new T.Group();
-    spin.add(model.root); scene.add(spin, new T.HemisphereLight(0xffffff, 0x302060, 0.95));
-    const sun = new T.DirectionalLight(0xffffff, 0.85); sun.position.set(2, 3, 4); scene.add(sun);
+    spin.add(model.root); scene.add(spin, new T.HemisphereLight(0xffffff, 0x302060, 0.55));
+    scene.environment = env;
+    const sun = new T.DirectionalLight(0xffffff, 0.9); sun.position.set(2, 3, 4); scene.add(sun);
     const rim = new T.DirectionalLight(0x7b5cff, 0.7); rim.position.set(-3, -1, -2); scene.add(rim);
     camera.position.z = model.distance || 4.3;
     const item = { canvas, model, scene, camera, spin, ctx: canvas.getContext("2d"), rx: 0, ry: 0, phase: opts.phase || 0, visible: !watcher, born: performance.now(), at: 0 };
