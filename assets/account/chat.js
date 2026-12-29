@@ -185,9 +185,16 @@
     }
     return cancelled() ? null : made.fileId;
   }
-  async function shrink(file, max = 1280) {
+  /* اگر createImageBitmap نتواند (حافظهٔ کم یا قالب ناآشنا)، با img خوانده می‌شود */
+  async function decode(file) {
+    try { return await createImageBitmap(file); } catch (_) { }
+    const url = URL.createObjectURL(file);
+    try { const img = new Image(); img.src = url; await img.decode(); return img; }
+    finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
+  }
+  async function shrink(file, max = 1080) {
     if (file.type === "image/gif" || !file.type.startsWith("image/")) return file;
-    const bitmap = await createImageBitmap(file), k = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+    const bitmap = await decode(file), k = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
     const canvas = h("canvas", { width: Math.round(bitmap.width * k), height: Math.round(bitmap.height * k) });
     canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     const make = type => new Promise(r => canvas.toBlob(r, type, 0.82));
@@ -419,10 +426,9 @@
 
   /* ---------- یک گفتگو ---------- */
   function emptyRoom() {
-    room.replaceChildren(h("div", { class: "empty welcome" }, D3.el("hero", { fallback: Art.hero(), cls: "hero" }), h("h2", null, "گفتگوی علمی شروع کن"),
+    room.replaceChildren(h("div", { class: "empty welcome" }, D3.el("lab", { fallback: Art.hero(), cls: "hero lab" }), h("h2", null, "گفتگوی علمی شروع کن"),
       h("p", null, "سؤال بپرس، آزمایشت را نشان بده، با گروه کلاس تمرین کن."),
-      h("div", { class: "row" }, btn([icon("plus"), "گفتگوی تازه"], newChat, "btn primary"), btn([icon("palette"), "ظاهر"], appearance)),
-      h("small", null, icon("lock"), "پیام‌ها رمزنگاری سرتاسری ندارند؛ رمز، نشانی و شمارهٔ تلفن نفرست.")));
+      h("div", { class: "row" }, btn([icon("plus"), "گفتگوی تازه"], newChat, "btn primary"), btn([icon("palette"), "ظاهر"], appearance))));
   }
   function show(id) {
     stopRecording(true);
@@ -500,7 +506,12 @@
     });
     const pick = (accept, then) => {
       const input = h("input", { type: "file", accept });
-      input.addEventListener("change", () => input.files[0] && then(input.files[0]));
+      /* بدون حضور در صفحه، بعضی مرورگرهای اندروید رویداد انتخاب فایل را نمی‌فرستند */
+      input.hidden = true;
+      document.querySelectorAll("input.picker").forEach(n => n.remove());
+      input.className = "picker";
+      input.addEventListener("change", () => { if (input.files[0]) then(input.files[0]); input.remove(); });
+      document.body.append(input);
       input.click();
     };
     const tile = (name, label, work) => btn([h("i", null, icon(name)), label], () => { close(); work(); }, "tile");
@@ -1113,8 +1124,7 @@
         await call(`/chat/${o.id}/invite`, "POST", {}); await info(o);
       })) : null) : null;
     sheet(data.title || chatName(chat), D3.el(data.kind === "channel" ? "planet" : data.kind === "group" ? "molecule" : "atom", { cls: "banner" }), about, invite, h("div", { class: "row" }, extra), gallery, settings,
-      rows.length && data.kind !== "dm" ? h("h3", null, `اعضا (${fa(rows.length)})`) : null, rows, editor, danger,
-      h("small", null, "پیام‌ها رمزنگاری سرتاسری ندارند."));
+      rows.length && data.kind !== "dm" ? h("h3", null, `اعضا (${fa(rows.length)})`) : null, rows, editor, danger);
   }
 
   const exportChat = safe(async o => {

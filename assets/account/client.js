@@ -28,7 +28,18 @@
     constructor(code, status, data) { super(code); this.code = code; this.status = status; this.data = data || {}; }
   }
 
-  async function request(path, { method = "GET", body, token } = {}) {
+  /* خواندن‌ها روی اینترنت ضعیف تا سه بار تلاش می‌شوند؛ نوشتن‌ها تکرار نمی‌شوند */
+  async function request(path, options = {}) {
+    for (let attempt = 0; ; attempt++) {
+      try { return await once(path, options); }
+      catch (e) {
+        if (e.code !== "network" || (options.method || "GET") !== "GET" || attempt >= 2) throw e;
+        await new Promise(r => setTimeout(r, 800 * (attempt + 1)));
+      }
+    }
+  }
+
+  async function once(path, { method = "GET", body, token } = {}) {
     const headers = {};
     const binary = body instanceof Blob || body instanceof ArrayBuffer;
     if (body) headers["Content-Type"] = binary ? "application/octet-stream" : "application/json";

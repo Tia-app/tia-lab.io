@@ -325,3 +325,12 @@ video.live{width:180px;height:180px;border-radius:50%;object-fit:cover;border:4p
 .story-extra input{flex:1;min-width:0;background:#ffffff1a;border-color:#fff3;color:#fff}
 .story-extra .quick{font-size:24px;padding:0}
 .tabs .tab .ic{width:16px;height:16px}
+
+/* پرکردن خودکار مرورگر کادر را سفید می‌کرد */
+:root{color-scheme:dark}
+:root.light{color-scheme:light}
+input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus,input:-webkit-autofill:active{-webkit-box-shadow:0 0 0 1000px var(--card) inset!important;-webkit-text-fill-color:var(--text)!important;caret-color:var(--text);transition:background-color 100000s}
+.t3d.hero.lab{width:min(720px,100%);height:clamp(240px,46vw,390px)}
+/* بوم همیشه دقیقاً هم‌اندازهٔ کادر خودش */
+.t3d.lab{overflow:hidden}
+.t3d.lab>canvas,.t3d.lab>svg{position:absolute;inset:0;width:100%;height:100%}

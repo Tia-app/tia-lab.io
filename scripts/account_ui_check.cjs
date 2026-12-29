@@ -325,7 +325,7 @@ async function main() {
 
     await three.click(".chats >> text=جستجو در همهٔ پیام‌ها").catch(() => {});
     await three.fill("#filter", "بچه"); await three.click(".chats >> text=جستجو در همهٔ پیام‌ها"); await three.waitForSelector(".hit"); await three.click("[aria-label='بستن پنجره']"); await three.fill("#filter", "");
-    await three.goto(SITE + "account/chat.html"); await painted(three, ".t3d-hero canvas"); await painted(three, ".t3d-backdrop canvas"); await three.waitForTimeout(500); await shot(three, "home-3d");
+    await three.goto(SITE + "account/chat.html"); await painted(three, ".t3d-lab canvas"); await painted(three, ".t3d-backdrop canvas"); await three.waitForTimeout(500); await shot(three, "home-3d");
     step("chat: global search, 3D welcome scene and backdrop");
 
     /* 10. صفحه‌های حساب */
