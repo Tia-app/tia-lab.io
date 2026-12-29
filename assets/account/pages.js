@@ -276,7 +276,7 @@
       const known = new Set(seen.map(i => i.key));
       const ideas = perLab.map((l, li) => ({ l, li })).sort((a, b) => a.l.seen / a.l.total - b.l.seen / b.l.total).slice(0, 3).map(({ li }) => {
         const mi = routes.m[li].findIndex(m => !known.has(routes.l[li] + "/" + m));
-        return mi < 0 ? null : h("a", { class: "idea " + Art.tone(catalog[li][0]), href: `../${routes.l[li]}/${routes.m[li][mi]}/` }, h("small", null, catalog[li][0]), h("b", null, catalog[li][1][mi]));
+        return mi < 0 ? null : h("a", { class: "idea " + Art.tone(catalog[li][0]), href: `../../${routes.l[li]}/${routes.m[li][mi]}/` }, h("small", null, catalog[li][0]), h("b", null, catalog[li][1][mi]));
       });
 
       const activity = seen.slice(0, 10).map(i => ({ t: i.lastAt, node: item(i.key, dateTime(i.lastAt)) }))
