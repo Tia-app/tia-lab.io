@@ -68,7 +68,7 @@
   const safe = work => async (...args) => {
     try { return await work(...args); }
     catch (e) {
-      if (e.status === 401) return location.assign("login/");
+      if (e.status === 401) return location.assign("../login/");
       console.warn(e);
       toast(errorText(e));
     }
@@ -248,7 +248,7 @@
     const archived = chats.filter(c => c.archived), inArchive = tab === "archive";
     const shown = chats.filter(c => (inArchive ? c.archived : q || !c.archived) && test(c) && (!q || chatName(c).toLowerCase().includes(q)));
     const row = (face, title, sub, onclick) => h("li", null, h("button", { type: "button", class: "chat", onclick }, h("span", { class: "avatar av5", "aria-hidden": "true" }, icon(face)), h("span", { class: "mid" }, h("b", null, title), h("small", null, sub))));
-    const assistant = tab === "all" && !q && h("li", null, h("a", { class: "chat", href: "../ai-chat/" }, h("span", { class: "avatar ai", "aria-hidden": "true" }, icon("spark")),
+    const assistant = tab === "all" && !q && h("li", null, h("a", { class: "chat", href: "../../ai-chat/" }, h("span", { class: "avatar ai", "aria-hidden": "true" }, icon("spark")),
       h("span", { class: "mid" }, h("b", null, "دستیار تیا"), h("small", null, "هوش مصنوعی آزمایشگاه"))));
     list.replaceChildren(...[
       inArchive ? row("back", "بازگشت از بایگانی", `${fa(archived.length)} گفتگو`, () => { tab = "all"; renderList(); }) : null,
@@ -299,7 +299,7 @@
     document.title = (loud ? `(${fa(loud)}) ` : "") + "گفتگوها | آزمایشگاه تیا";
     if (unreadBefore !== null && loud > unreadBefore && document.hidden && window.Notification && Notification.permission === "granted") {
       /* متن پیام در اعلان نمی‌آید تا روی صفحهٔ قفل دیده نشود */
-      try { new Notification("آزمایشگاه تیا", { body: "پیام تازه داری.", icon: "../favicon-32.png", tag: "tia-chat" }); } catch (_) { }
+      try { new Notification("آزمایشگاه تیا", { body: "پیام تازه داری.", icon: "../../favicon-32.png", tag: "tia-chat" }); } catch (_) { }
     }
     unreadBefore = loud;
     if (open) {
@@ -1086,7 +1086,7 @@
       btn([icon("palette"), "ظاهر"], appearance)];
     const about = data.about ? h("p", { class: "about", dir: "auto" }, data.about) : null;
     const invite = data.inviteCode ? h("div", { class: "invite" }, h("span", null, "کد دعوت: ", h("code", { dir: "ltr" }, data.inviteCode)),
-      h("div", { class: "row" }, btn([icon("copy"), "کپی کد"], () => copy(data.inviteCode)), btn([icon("share"), "کپی لینک دعوت"], () => copy(new URL("chat/#join=" + data.inviteCode, location.href).href)))) : null;
+      h("div", { class: "row" }, btn([icon("copy"), "کپی کد"], () => copy(data.inviteCode)), btn([icon("share"), "کپی لینک دعوت"], () => copy(new URL("./#join=" + data.inviteCode, location.href).href)))) : null;
     let editor = null;
     if (data.kind !== "dm" && manager) {
       const [titleRow, title] = field("نام", { maxlength: 40, value: data.title });
@@ -1160,7 +1160,7 @@
     $("new").append(icon("plus")); $("look").append(icon("palette")); $("home").append(icon("back"));
     if (!(await window.TiaAccountBoot)) { room.replaceChildren(h("p", { class: "empty" }, "حساب کاربری هنوز راه‌اندازی نشده است.")); app.classList.add("open"); return; }
     A = window.TiaAccount;
-    if (!(await A.record())) return location.assign("login/");
+    if (!(await A.record())) return location.assign("../login/");
     await loadList();
     addEventListener("hashchange", route);
     route();
@@ -1186,7 +1186,7 @@
           if (ticks % 5 === 0) await loadList();
           if (ticks % 30 === 0) await loadStories();
         }
-      } catch (e) { if (e.status === 401) location.assign("login/"); }
+      } catch (e) { if (e.status === 401) location.assign("../login/"); }
       finally { busy = false; }
     }, 4000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden && open) refresh(open).catch(() => {}); });
