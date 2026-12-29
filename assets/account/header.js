@@ -2,7 +2,7 @@
 (() => {
   "use strict";
   const A = window.TiaAccount, bar = document.querySelector("header.top .topright");
-  const url = page => A.base + "account/" + page + ".html";
+  const url = page => A.base + "account/" + page + "/";
   const css = document.createElement("link");
   css.rel = "stylesheet"; css.href = A.base + "assets/account/header.css";
   document.head.appendChild(css);
