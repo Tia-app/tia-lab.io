@@ -20,7 +20,7 @@
   const fa = n => Number(n).toLocaleString("fa-IR", { useGrouping: false });
   const date = t => new Date(t).toLocaleDateString("fa-IR", { year: "numeric", month: "long", day: "numeric" });
   const dateTime = t => new Date(t).toLocaleString("fa-IR", { dateStyle: "medium", timeStyle: "short" });
-  const go = p => location.assign(p + "/");
+  const go = p => location.assign("../" + p + "/");
   const Art = window.TiaArt, D3 = window.Tia3D;
 
   /* امتیاز و سطح فقط از دادهٔ واقعی حساب محاسبه می‌شود */
@@ -215,7 +215,7 @@
           const data = await A.login({ username: userName(el), password: el.password.value, totp: el.totp.value || undefined, remember: el.remember.checked });
           await afterSignIn(A, data.user);
         } catch (e) { if (e.code === "totp_required") totp.hidden = false; throw e; }
-      }, h("p", null, h("a", { href: "register/" }, "ساخت حساب تازه"), " · ", h("a", { href: "recovery/" }, "رمز را فراموش کرده‌ام")));
+      }, h("p", null, h("a", { href: "../register/" }, "ساخت حساب تازه"), " · ", h("a", { href: "../recovery/" }, "رمز را فراموش کرده‌ام")));
       show(welcome(), h("div", null, h("h1", null, "ورود"), f));
     },
 
@@ -231,7 +231,7 @@
         if (stop(msg, !/^[a-z][a-z0-9_]{2,23}$/.test(username) ? MESSAGES.invalid_username : checkNewPassword(username, el.password.value, el.again.value))) return;
         const data = await A.register({ username, password: el.password.value, displayName: el.displayName.value.trim() || undefined, email: (el.email && el.email.value.trim()) || undefined, remember: el.remember.checked });
         show(h("h1", null, "حساب ساخته شد"), codesCard(data.recoveryCodes, () => afterSignIn(A, data.user).catch(() => go("dashboard"))));
-      }, h("p", null, "حساب داری؟ ", h("a", { href: "login/" }, "ورود")))));
+      }, h("p", null, "حساب داری؟ ", h("a", { href: "../login/" }, "ورود")))));
     },
 
     async recovery(A, { config }) {
@@ -246,7 +246,7 @@
         if (stop(msg, checkNewPassword(username, el.password.value, el.again.value))) return;
         await A.request("/auth/recovery/verify", { method: "POST", body: { username, code: el.code.value.trim(), passKey: await A.passKey(username, el.password.value) } });
         say(msg, "رمز عوض شد و همهٔ نشست‌ها بسته شدند. حالا وارد شو.", "ok");
-      }, h("p", null, h("a", { href: "login/" }, "بازگشت به ورود")));
+      }, h("p", null, h("a", { href: "../login/" }, "بازگشت به ورود")));
       show(h("h1", null, "بازیابی حساب"), send, reset);
     },
 
@@ -260,7 +260,7 @@
       const catalog = window.TIA_CATALOG, routes = window.ROUTES;
       const info = key => {
         const [lab, mod] = key.split("/"), li = routes.l.indexOf(lab), mi = li < 0 ? -1 : routes.m[li].indexOf(mod);
-        return mi < 0 ? null : { li, lab: catalog[li][0], name: catalog[li][1][mi], href: `../${lab}/${mod}/` };
+        return mi < 0 ? null : { li, lab: catalog[li][0], name: catalog[li][1][mi], href: `../../${lab}/${mod}/` };
       };
       const seen = progress.items.filter(i => info(i.key));
       const total = catalog.reduce((n, l) => n + l[1].length, 0), done = seen.filter(i => i.done).length;
@@ -291,13 +291,13 @@
           h("div", { class: "level" }, h("b", null, "سطح " + fa(s.level)), h("progress", { max: s.to - s.from, value: s.xp - s.from, "aria-label": "پیشرفت تا سطح بعد" }), h("small", null, `${fa(s.xp)} امتیاز · ${fa(s.to - s.xp)} تا سطح بعد`))),
         h("div", { class: "streak", title: "روزهای پشت سر هم" }, D3.el("volcano", { fallback: Art.sticker("volcano") }), h("b", null, fa(run.current)), h("small", null, "روز پیاپی")));
 
-      const quick = h("div", { class: "quick" }, [["chat/", "chat", "گفتگوها"], ["../quiz/", "poll", "آزمون"], ["../ai-chat/", "spark", "دستیار تیا"], ["../", "home", "آزمایشگاه‌ها"]]
+      const quick = h("div", { class: "quick" }, [["../chat/", "chat", "گفتگوها"], ["../../quiz/", "poll", "آزمون"], ["../../ai-chat/", "spark", "دستیار تیا"], ["../../", "home", "آزمایشگاه‌ها"]]
         .map(([href, symbol, label]) => h("a", { href }, Art.icon(symbol), label)));
 
       show(stage, heroCard, msg, quick,
         user.recoveryCodesLeft < 3 && user.role !== "admin" ? h("p", { class: "msg error" }, "کدهای بازیابی رو به پایان است؛ از تنظیمات کد تازه بساز.") : null,
         h("div", { class: "stats" }, stat("بخش دیده‌شده", fa(seen.length), "eye"), stat("بخش انجام‌شده", fa(s.done), "check"), stat("آزمون", fa(progress.quizzes.length), "poll"), stat("نشان", fa(marks.items.length), "bookmark")),
-        card("منظومهٔ آزمایشگاه‌ها", D3.el("labs", { cls: "orbit", label: "نمای سه‌بعدی پیشرفت در آزمایشگاه‌ها", labs: perLab.map(l => ({ label: l.name, value: l.total ? (l.seen + l.done) / (2 * l.total) : 0, href: `../${l.route}/` })) }),
+        card("منظومهٔ آزمایشگاه‌ها", D3.el("labs", { cls: "orbit", label: "نمای سه‌بعدی پیشرفت در آزمایشگاه‌ها", labs: perLab.map(l => ({ label: l.name, value: l.total ? (l.seen + l.done) / (2 * l.total) : 0, href: `../../${l.route}/` })) }),
           h("p", { class: "muted" }, "با انگشت یا موس بچرخان؛ روی هر سیاره بزن تا وارد آن آزمایشگاه شوی. هرچه بیشتر پیشرفت کنی، سیاره‌اش بزرگ‌تر و درخشان‌تر می‌شود.")),
         h("div", { class: "cols" },
           card("پیشرفت آموزشی", h("div", { class: "gauges" }, gauge(s.done, total, fa(Math.round(100 * s.done / total)) + "٪", "انجام‌شده"), gauge(seen.length, total, fa(Math.round(100 * seen.length / total)) + "٪", "دیده‌شده")),
@@ -311,7 +311,7 @@
           card("نتیجهٔ آزمون‌ها", progress.quizzes.length ? quizChart(progress.quizzes) : h("p", { class: "muted" }, "هنوز آزمونی ثبت نشده است."),
             listing(progress.quizzes.slice(0, 8).map(q => h("li", null, h("span", null, `${kinds[q.kind] || "آزمون"}: ${fa(q.correct)} از ${fa(q.total)}`), h("span", { class: "muted" }, dateTime(q.takenAt)))), "")),
           card("فعالیت‌های اخیر", listing(activity, "هنوز فعالیتی ثبت نشده است."))),
-        card("آزمایشگاه‌ها", h("div", { class: "labs" }, perLab.map(l => h("a", { class: "lab", href: `../${l.route}/` }, h("span", { class: "dot " + Art.tone(l.name) }), h("b", null, l.name),
+        card("آزمایشگاه‌ها", h("div", { class: "labs" }, perLab.map(l => h("a", { class: "lab", href: `../../${l.route}/` }, h("span", { class: "dot " + Art.tone(l.name) }), h("b", null, l.name),
           h("progress", { max: l.total, value: l.done, "aria-label": l.name }), h("small", null, `${fa(l.seen)} دیده‌شده · ${fa(l.done)} انجام‌شده از ${fa(l.total)}`))))),
         h("div", { class: "cols" },
           card("بخش‌های مشاهده‌شده", listing(seen.slice(0, 30).map(i => item(i.key, i.done ? "انجام شد" : "دیده شد")), "هنوز بخشی را ندیده‌ای.")),
@@ -483,7 +483,7 @@
       const leave = everywhere => e => busy(e.target, outMsg, async () => {
         if (wipe.checked && !confirm("تخته‌ها، گزارش مأموریت‌ها و گفت‌وگوهای هوش مصنوعی فقط روی همین دستگاه‌اند و پاک می‌شوند. ادامه می‌دهی؟")) return;
         await A.data.signOut({ everywhere, wipe: wipe.checked });
-        location.assign("../");
+        location.assign("../../");
       });
       const logout = card("خروج",
         h("label", { class: "check" }, wipe, "دادهٔ حساب من از این دستگاه پاک شود (برای رایانهٔ مشترک)"),
@@ -498,13 +498,13 @@
 
   function nav(signedIn) {
     const items = signedIn ? [["chat", "گفتگوها"], ["dashboard", "داشبورد"], ["profile", "پروفایل"], ["settings", "تنظیمات"]] : [["login", "ورود"], ["register", "ثبت‌نام"], ["recovery", "بازیابی"]];
-    document.getElementById("a-nav").replaceChildren(...items.map(([p, label]) => h("a", { href: p + "/", "aria-current": p === page ? "page" : null }, Art.icon({ chat: "chat", dashboard: "home", profile: "user", settings: "gear", login: "user", register: "plus", recovery: "lock" }[p]), label)));
+    document.getElementById("a-nav").replaceChildren(...items.map(([p, label]) => h("a", { href: "../" + p + "/", "aria-current": p === page ? "page" : null }, Art.icon({ chat: "chat", dashboard: "home", profile: "user", settings: "gear", login: "user", register: "plus", recovery: "lock" }[p]), label)));
   }
 
   async function init() {
     const open = ["login", "register", "recovery"].includes(page);
     if (open) main.classList.add(page === "recovery" ? "narrow" : "auth");
-    if (!(await window.TiaAccountBoot)) return show(card("حساب کاربری", h("p", null, "حساب کاربری هنوز راه‌اندازی نشده است."), h("a", { href: "../" }, "بازگشت به آزمایشگاه")));
+    if (!(await window.TiaAccountBoot)) return show(card("حساب کاربری", h("p", null, "حساب کاربری هنوز راه‌اندازی نشده است."), h("a", { href: "../../" }, "بازگشت به آزمایشگاه")));
     const A = window.TiaAccount;
     if (!window.isSecureContext || !window.indexedDB) return show(card("", h("p", null, "این مرورگر برای ورود امن پشتیبانی لازم را ندارد.")));
     const signedIn = !!(await A.record());
