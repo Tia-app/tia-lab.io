@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { handle, totpCode, totpSecret } from "../src/index.js";
+import { handle, scheduled, totpCode, totpSecret } from "../src/index.js";
 import { createD1 } from "./d1.mjs";
 
 const ORIGIN = "https://tia-app.github.io";
@@ -360,6 +360,129 @@ test("chat: groups and channels enforce roles, invite codes and bans", async () 
   assert.equal((await call(e, "POST", "/chat/join", { token: b.token, body: { code: group.code } })).body.error, "banned");
   assert.equal((await call(e, "POST", "/chat/join", { token: c.token, body: { code: "WRONGCODE1" } })).status, 404);
 });
+const group = async (e, owner, others, kind = "group") => {
+  const id = (await call(e, "POST", "/chat/groups", { token: owner.token, body: { kind, title: "کلاس" } })).body.chatId;
+  const code = (await call(e, "GET", `/chat/${id}/info`, { token: owner.token })).body.inviteCode;
+  for (const who of others) await call(e, "POST", "/chat/join", { token: who.token, body: { code } });
+  return { id, code };
+};
+
+test("polls: anonymous voters are hidden, quiz answer only after voting, multiple answers", async () => {
+  const { e, a, b, say, read } = await pair(), { id } = await group(e, a, [b]);
+  const q = (await say(a, undefined, { poll: { question: "۲+۲؟", options: ["۳", "۴"], quiz: 1, explain: "چهار", anon: true } }, id)).body.id;
+  let seen = (await read(b, id)).body.messages.find(m => m.id === q);
+  assert.equal(seen.meta.quiz, undefined);
+  assert.equal(seen.meta.explain, undefined);
+  assert.equal((await call(e, "POST", `/chat/messages/${q}/vote`, { token: b.token, body: { choice: 0 } })).status, 200);
+  seen = (await read(b, id)).body.messages.find(m => m.id === q);
+  assert.equal(seen.meta.quiz, 1);
+  assert.equal((await call(e, "POST", `/chat/messages/${q}/vote`, { token: b.token, body: { choice: 1 } })).body.error, "quiz_done");
+  assert.equal((await read(a, id)).body.messages.find(m => m.id === q).votes[0].u, "");
+  const many = (await say(a, undefined, { poll: { question: "؟", options: ["x", "y", "z"], multi: true } }, id)).body.id;
+  await call(e, "POST", `/chat/messages/${many}/vote`, { token: b.token, body: { choices: [0, 2] } });
+  assert.equal((await read(b, id)).body.messages.find(m => m.id === many).votes[0].c, 5);
+});
+
+test("dice are rolled by the server", async () => {
+  const { say, read, a } = await pair();
+  const id = (await say(a, undefined, { dice: 6, value: 6 })).body.id;
+  const m = (await read(a)).body.messages.find(x => x.id === id);
+  assert.ok(m.meta.dice >= 1 && m.meta.dice <= 6);
+  assert.equal((await say(a, undefined, { dice: 100 })).status, 400);
+});
+
+test("forward copies the file and cannot reach foreign chats or messages", async () => {
+  const { e, a, b, c, chat, say, read } = await pair(), { id } = await group(e, a, [b]);
+  const file = await upload(e, a, chat, "image/png", 250000);
+  const m = (await say(a, undefined, { fileId: file.body.fileId })).body.id;
+  const fwd = (who, ids) => call(e, "POST", `/chat/messages/${m}/forward`, { token: who.token, body: { chatIds: ids } });
+  assert.equal((await fwd(c, [id])).status, 404);
+  assert.equal((await fwd(b, [id])).body.sent, 1);
+  const copy = (await read(b, id)).body.messages.at(-1);
+  assert.equal(copy.fwdName, a.user.displayName);
+  assert.notEqual(copy.fileId, file.body.fileId);
+  await call(e, "DELETE", `/chat/messages/${m}`, { token: a.token });
+  assert.equal((await download(e, a, copy.fileId, 1)).status, 200);
+  const own = (await say(c, "x", {}, id)).status;
+  assert.equal(own, 404);
+});
+
+test("scheduled messages wait, then deliver once, and only if the sender may still post", async () => {
+  const { e, a, b, read } = await pair(), { id } = await group(e, a, [b]);
+  const at = Date.now() + 3600_000;
+  const add = who => call(e, "POST", `/chat/${id}/schedule`, { token: who.token, body: { text: "بعداً " + who.user.username, at } });
+  assert.equal((await add(a)).status, 201);
+  assert.equal((await add(b)).status, 201);
+  assert.equal((await call(e, "GET", `/chat/${id}/scheduled`, { token: b.token })).body.items.length, 1);
+  assert.equal((await read(a, id)).body.messages.length, 0);
+  await call(e, "POST", `/chat/${id}/members`, { token: a.token, body: { userId: b.user.id, role: "banned" } });
+  e.DB.sqlite.exec("UPDATE scheduled SET send_at = 1");
+  await read(a, id); await read(a, id);
+  const list = (await read(a, id)).body.messages;
+  assert.deepEqual(list.map(m => m.body), ["بعداً sara"]);
+});
+
+test("cron trigger delivers and expires with nobody online; slow mode cannot be bypassed", async () => {
+  const { e, a, b, chat } = await pair(), { id } = await group(e, a, [b]);
+  const at = Date.now() + 3600_000;
+  await call(e, "POST", `/chat/${chat}/schedule`, { token: a.token, body: { text: "سر وقت", at } });
+  e.DB.sqlite.exec("UPDATE scheduled SET send_at = 1");
+  await scheduled({}, e);
+  assert.equal(e.DB.sqlite.prepare("SELECT body FROM messages").get().body, "سر وقت");
+  e.DB.sqlite.exec("UPDATE messages SET expires_at = 1");
+  await scheduled({}, e);
+  assert.equal(e.DB.sqlite.prepare("SELECT body FROM messages").get().body, "");
+  await call(e, "POST", `/chat/${id}/settings`, { token: a.token, body: { slow: 30 } });
+  assert.equal((await call(e, "POST", `/chat/${id}/schedule`, { token: b.token, body: { text: "x", at } })).body.error, "slow_no_schedule");
+});
+
+test("auto-delete removes content and files; clear history affects only one side", async () => {
+  const { e, a, b, chat, say, read } = await pair();
+  await say(a, "قدیمی");
+  await call(e, "POST", `/chat/${chat}/clear`, { token: b.token });
+  assert.equal((await read(b)).body.messages.length, 0);
+  assert.equal((await read(a)).body.messages.length, 1);
+  assert.equal((await call(e, "POST", `/chat/${chat}/settings`, { token: b.token, body: { ttl: 3600 } })).status, 200);
+  const file = await upload(e, a, chat, "image/png", 100);
+  await say(a, "راز", { fileId: file.body.fileId });
+  e.DB.sqlite.exec("UPDATE messages SET expires_at = 1 WHERE expires_at IS NOT NULL");
+  const gone = (await read(b)).body.messages.at(-1);
+  assert.equal(gone.body, ""); assert.equal(gone.meta.expired, 1);
+  assert.equal((await download(e, b, file.body.fileId)).status, 404);
+});
+
+test("slow mode, media lock, invite reset and member limits on settings", async () => {
+  const { e, a, b, c, say } = await pair(), { id, code } = await group(e, a, [b]);
+  const set = (who, body) => call(e, "POST", `/chat/${id}/settings`, { token: who.token, body });
+  assert.equal((await set(b, { slow: 30 })).status, 403);
+  assert.equal((await set(a, { slow: 30, noMedia: true })).status, 200);
+  assert.equal((await say(b, "۱", {}, id)).status, 201);
+  assert.equal((await say(b, "۲", {}, id)).body.error, "slow_mode");
+  assert.equal((await say(a, "۳", {}, id)).status, 201);
+  const file = await upload(e, b, id, "image/png", 10);
+  e.DB.sqlite.exec("UPDATE chats SET slow = 0");
+  assert.equal((await say(b, undefined, { fileId: file.body.fileId }, id)).body.error, "no_media");
+  assert.equal((await call(e, "POST", `/chat/${id}/invite`, { token: a.token })).status, 200);
+  assert.equal((await call(e, "POST", "/chat/join", { token: c.token, body: { code } })).body.error, "bad_code");
+});
+
+test("hidden last seen and read receipts are reciprocal; seen list, mentions, global search", async () => {
+  const { e, a, b, c, chat, say, read } = await pair();
+  const m = (await say(a, "سلام @nima کهکشان")).body.id;
+  const list = async who => (await call(e, "GET", "/chat/list", { token: who.token })).body.chats;
+  assert.equal((await list(b))[0].mentions, 1);
+  await call(e, "POST", `/chat/${chat}/read`, { token: b.token, body: { id: m } });
+  const seen = async () => (await call(e, "GET", `/chat/messages/${m}/seen`, { token: a.token })).body;
+  assert.equal((await seen()).readers.length, 1);
+  await call(e, "PATCH", "/user/profile", { token: b.token, body: { hideRead: true, hideOnline: true } });
+  assert.equal((await seen()).readers.length, 0);
+  assert.equal((await read(a)).body.peerRead, 0);
+  assert.equal((await list(a))[0].peerSeen, 0);
+  const find = async who => (await call(e, "POST", "/chat/search", { token: who.token, body: { q: "کهکشان" } })).body.messages.length;
+  assert.equal(await find(b), 1);
+  assert.equal(await find(c), 0);
+});
+
 test("files: chunked upload, private to the chat, limited, removed with the message", async () => {
   const { e, a, b, c, chat, say } = await pair();
   const made = await upload(e, a, chat, "image/png", 450_000), id = made.body.fileId;

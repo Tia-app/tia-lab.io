@@ -20,7 +20,12 @@
     megaphone: "M4 10v4h4l9 5V5l-9 5zM8 14l1 6h3", bookmark: "M6 4h12v17l-6-4-6 4z", lock: "M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3", eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",
     share: "M6 12a2.500 2.500 0 1 0 0 .01M18 5.500a2.500 2.500 0 1 0 0 .01M18 18.500a2.500 2.500 0 1 0 0 .01M8.200 11l7.600-4.500M8.200 13.500l7.600 4",
     home: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", chat: "M4 5h16v11H9l-5 4z", user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-5 4-7 8-7s8 2 8 7", gear: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.900 4.900L7 7M17 17l2.100 2.100M2 12h3M19 12h3M4.900 19.100L7 17M17 7l2.100-2.100",
-    spark: "M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"
+    spark: "M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z",
+    video: "M3 6h12v12H3zM15 10l6-4v12l-6-4", camera: "M4 7h4l2-3h4l2 3h4v13H4zM12 10a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z",
+    dice: "M5 5h14v14H5zM9 9h.01M15 15h.01M15 9h.01M9 15h.01", coin: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v8M9.500 10h5",
+    calendar: "M4 6h16v14H4zM4 10h16M8 3v5M16 3v5", folder: "M3 6h6l2 3h10v11H3z", archive: "M3 5h18v4H3zM5 9v11h14V9M10 13h4",
+    broom: "M19 3l-7 9M8 11l6 5-3 5-8-3zM7 15l-1 3", select: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6",
+    timer: "M12 6a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 10v4l3 2M9 2h6", refresh: "M20 12a8 8 0 1 1-3-6.200M18 2v5h-5"
   };
   const icon = (name, cls = "") => make(`<path d="${ICONS[name]}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`, "0 0 24 24", "ic " + cls);
 

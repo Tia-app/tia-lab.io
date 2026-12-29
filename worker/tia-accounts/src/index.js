@@ -136,13 +136,13 @@ async function checkPassword(env, user, key) {
 
 async function userView(env, userId) {
   const r = await one(env,
-    `SELECT u.id, u.username, u.role, u.status, u.created_at, p.display_name, p.avatar, p.email, p.email_verified_at, p.settings, p.bio, p.dm_policy,
+    `SELECT u.id, u.username, u.role, u.status, u.created_at, p.display_name, p.avatar, p.email, p.email_verified_at, p.settings, p.bio, p.dm_policy, p.hide_online, p.hide_read,
        (SELECT COUNT(*) FROM user_recovery r WHERE r.user_id = u.id AND r.kind = 'code' AND r.used_at IS NULL) AS codes_left
      FROM users u JOIN user_profiles p ON p.user_id = u.id WHERE u.id = ?1`, userId);
   return {
     id: r.id, username: r.username, role: r.role, status: r.status, createdAt: r.created_at,
     displayName: r.display_name, avatar: r.avatar, email: r.email, emailVerified: !!r.email_verified_at,
-    settings: JSON.parse(r.settings), bio: r.bio, dmPolicy: r.dm_policy, recoveryCodesLeft: r.codes_left
+    settings: JSON.parse(r.settings), bio: r.bio, dmPolicy: r.dm_policy, hideOnline: !!r.hide_online, hideRead: !!r.hide_read, recoveryCodesLeft: r.codes_left
   };
 }
 
@@ -369,6 +369,8 @@ route("PATCH", "/user/profile", async ({ env, auth, body }) => {
     if (!["shared", "everyone", "nobody"].includes(body.dmPolicy)) fail(400, "invalid_input");
     add("dm_policy", body.dmPolicy);
   }
+  if (body.hideOnline !== undefined) add("hide_online", body.hideOnline ? 1 : 0);
+  if (body.hideRead !== undefined) add("hide_read", body.hideRead ? 1 : 0);
   if (body.settings !== undefined) {
     const s = body.settings || {};
     add("settings", JSON.stringify({ theme: s.theme === "light" ? "light" : "dark" }));
@@ -512,7 +514,8 @@ route("DELETE", "/user/sessions/:id", async ({ env, auth, params }) => {
    Clients poll; "rev" is a global change counter, so edits, deletes and reactions reach them too. */
 export const CHUNK = 200_000;
 const MAX_FILE = 2_000_000, USER_QUOTA = 20_000_000, STORY_TTL = DAY, MAX_GROUP = 200;
-const EMOJI = new Set(["❤️", "👍", "😂", "🔥", "⭐", "😮", "😢", "👏"]);
+const EMOJI = new Set(["❤️", "👍", "👎", "😂", "🔥", "⭐", "😮", "😢", "👏", "🎉", "🤩", "🤔", "💯", "🙏", "🚀", "🧠", "🏆", "👀"]);
+const TTLS = [0, 3600, DAY / 1000, 7 * DAY / 1000], SLOWS = [0, 10, 30, 60, 300], MAX_SCHEDULED = 20;
 const NEXT_REV = "(SELECT COALESCE(MAX(rev), 0) + 1 FROM messages)";
 
 function text(value, max, code = "invalid_input") {
@@ -524,7 +527,7 @@ const chatId = value => (typeof value === "string" && /^[A-Za-z0-9_-]{8,40}$/.te
 
 async function member(env, chat, userId) {
   const row = await one(env,
-    "SELECT c.*, m.role, m.last_read_id FROM chats c JOIN chat_members m ON m.chat_id = c.id AND m.user_id = ?2 WHERE c.id = ?1",
+    "SELECT c.*, m.role, m.last_read_id, m.cleared_id FROM chats c JOIN chat_members m ON m.chat_id = c.id AND m.user_id = ?2 WHERE c.id = ?1",
     chatId(chat), userId);
   if (!row || row.role === "banned") fail(404, "not_found"); /* outsiders cannot tell whether a chat exists */
   return row;
@@ -542,12 +545,23 @@ async function canPost(env, chat, userId) {
 
 const MESSAGE_SELECT = `SELECT m.id, m.sender_id AS senderId, p.display_name AS senderName, m.kind, m.body, m.file_id AS fileId,
   f.name AS fileName, f.mime AS fileMime, f.size AS fileSize, m.reply_to AS replyTo, m.created_at AS createdAt,
-  m.edited_at AS editedAt, m.deleted_at AS deletedAt, m.rev, m.client_id AS clientId, m.meta, m.forwarded,
+  m.edited_at AS editedAt, m.deleted_at AS deletedAt, m.rev, m.client_id AS clientId, m.meta, m.forwarded, m.fwd_name AS fwdName, m.expires_at AS expiresAt,
+  (SELECT COUNT(*) FROM chats c JOIN chat_members w ON w.chat_id = c.id WHERE c.id = m.chat_id AND c.kind = 'channel' AND w.last_read_id >= m.id) AS views,
   (SELECT json_group_array(json_object('u', v.user_id, 'c', v.choice)) FROM poll_votes v WHERE v.message_id = m.id) AS votes,
   (SELECT CASE WHEN r.deleted_at IS NULL THEN substr(CASE WHEN r.body <> '' THEN r.body ELSE r.kind END, 1, 80) ELSE '' END FROM messages r WHERE r.id = m.reply_to) AS replyText,
   (SELECT json_group_array(json_object('u', x.user_id, 'e', x.emoji)) FROM reactions x WHERE x.message_id = m.id) AS reactions
   FROM messages m JOIN user_profiles p ON p.user_id = m.sender_id LEFT JOIN files f ON f.id = m.file_id`;
-const messageView = m => ({ ...m, reactions: JSON.parse(m.reactions || "[]"), votes: JSON.parse(m.votes || "[]"), meta: m.meta ? JSON.parse(m.meta) : null });
+/* what one reader may see: anonymous polls carry no voter ids, and a quiz answer appears only after voting */
+function messageView(m, viewer) {
+  let votes = JSON.parse(m.votes || "[]");
+  const meta = m.meta ? JSON.parse(m.meta) : null;
+  if (meta && meta.options) {
+    if (meta.quiz !== undefined && m.senderId !== viewer && !votes.some(v => v.u === viewer)) { delete meta.quiz; delete meta.explain; meta.isQuiz = true; }
+    else if (meta.quiz !== undefined) meta.isQuiz = true;
+    if (meta.anon) votes = votes.map(v => ({ u: v.u === viewer ? v.u : "", c: v.c }));
+  }
+  return { ...m, meta, votes, reactions: JSON.parse(m.reactions || "[]") };
+}
 /* presence: at most one write per user per minute */
 const seenNow = (env, userId) => run(env, "UPDATE user_profiles SET last_seen = ?1 WHERE user_id = ?2 AND last_seen < ?1 - 60000", Date.now(), userId);
 
@@ -559,21 +573,75 @@ async function ownMessage(env, id, userId) {
 }
 const touch = (env, id) => run(env, `UPDATE messages SET rev = ${NEXT_REV} WHERE id = ?1`, id);
 
+/* auto-delete: expired messages lose their content the next time anyone touches the chat (or by the cron trigger) */
+async function purgeExpired(env, where, arg) {
+  const now = Date.now(), dead = `${where} AND expires_at IS NOT NULL AND expires_at <= ?2`;
+  if (!await one(env, `SELECT 1 AS x FROM messages WHERE ${dead} LIMIT 1`, arg, now)) return;
+  const ids = `(SELECT id FROM messages WHERE ${dead})`;
+  await db(env).batch([
+    db(env).prepare(`DELETE FROM files WHERE id IN (SELECT file_id FROM messages WHERE ${dead})`).bind(arg, now),
+    db(env).prepare(`DELETE FROM reactions WHERE message_id IN ${ids}`).bind(arg, now),
+    db(env).prepare(`DELETE FROM poll_votes WHERE message_id IN ${ids}`).bind(arg, now),
+    db(env).prepare(`UPDATE messages SET body = '', meta = '{"expired":1}', deleted_at = ?2, expires_at = NULL, rev = ${NEXT_REV} WHERE ${dead}`).bind(arg, now)
+  ]);
+}
+const MINE = "chat_id IN (SELECT chat_id FROM chat_members WHERE user_id = ?1 AND role <> 'banned')";
+
+async function slowMode(env, chat, userId) {
+  if (chat.kind !== "group" || chat.role !== "member" || !chat.slow) return;
+  const last = await one(env, "SELECT MAX(created_at) AS at FROM messages WHERE chat_id = ?1 AND sender_id = ?2", chat.id, userId);
+  const wait = last.at ? last.at + chat.slow * 1000 - Date.now() : 0;
+  if (wait > 0) fail(429, "slow_mode", { retryAfter: Math.ceil(wait / 1000) });
+}
+const mediaAllowed = chat => { if (chat.kind === "group" && chat.role === "member" && chat.no_media) fail(403, "no_media"); };
+
+async function insertMessage(env, chat, senderId, m) {
+  const now = Date.now();
+  return one(env,
+    `INSERT INTO messages (chat_id, sender_id, kind, body, file_id, reply_to, client_id, created_at, meta, forwarded, fwd_name, expires_at, rev)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ${NEXT_REV}) RETURNING id`,
+    chat.id, senderId, m.kind || "text", m.body, m.fileId || null, m.replyTo || null, m.clientId, now, m.meta || null, m.forwarded ? 1 : 0, m.fwdName || null,
+    chat.ttl ? now + chat.ttl * 1000 : null);
+}
+
+/* Scheduled messages go out when due: on the next list/sync of anyone in the chat, or by the optional cron trigger.
+   The sender's right to post is checked again at that moment. */
+async function deliverDue(env, userId) {
+  const due = await all(env,
+    `SELECT s.*, c.kind, c.ttl, m.role FROM scheduled s JOIN chats c ON c.id = s.chat_id
+     LEFT JOIN chat_members m ON m.chat_id = s.chat_id AND m.user_id = s.sender_id
+     WHERE s.send_at <= ?2 AND (?1 IS NULL OR s.chat_id IN (SELECT chat_id FROM chat_members WHERE user_id = ?1))
+     ORDER BY s.send_at LIMIT 5`, userId, Date.now());
+  for (const s of due) {
+    const claimed = await one(env, "DELETE FROM scheduled WHERE id = ?1 RETURNING id", s.id);
+    if (!claimed || !s.role || s.role === "banned") continue;
+    const chat = { id: s.chat_id, kind: s.kind, ttl: s.ttl, role: s.role };
+    try { await canPost(env, chat, s.sender_id); } catch (e) { if (e instanceof ApiError) continue; throw e; }
+    await insertMessage(env, chat, s.sender_id, { body: s.body, replyTo: s.reply_to, clientId: "sched_" + s.id });
+  }
+}
+
 route("GET", "/chat/list", async ({ env, auth }) => {
   await seenNow(env, auth.id);
+  await deliverDue(env, auth.id);
+  await purgeExpired(env, MINE, auth.id);
   return {
     me: auth.id,
     chats: await all(env,
-      `SELECT c.id, c.kind, c.title, m.role, m.pinned, m.muted, p.user_id AS peerId, p.display_name AS peerName, p.avatar AS peerAvatar, p.last_seen AS peerSeen,
+      `SELECT c.id, c.kind, c.title, c.photo, m.role, m.pinned, m.muted, m.archived, p.user_id AS peerId, p.display_name AS peerName, p.avatar AS peerAvatar,
+         CASE WHEN p.hide_online = 1 OR me.hide_online = 1 THEN 0 ELSE p.last_seen END AS peerSeen,
          lm.id AS lastId, lm.kind AS lastKind, substr(lm.body, 1, 80) AS lastBody, lm.deleted_at AS lastDeleted,
          lm.sender_id AS lastSender, COALESCE(lm.created_at, c.created_at) AS lastAt,
-         (SELECT COUNT(*) FROM messages u WHERE u.chat_id = c.id AND u.id > m.last_read_id AND u.sender_id <> ?1 AND u.deleted_at IS NULL) AS unread,
+         (SELECT COUNT(*) FROM messages u WHERE u.chat_id = c.id AND u.id > MAX(m.last_read_id, m.cleared_id) AND u.sender_id <> ?1 AND u.deleted_at IS NULL) AS unread,
+         (SELECT COUNT(*) FROM messages u WHERE u.chat_id = c.id AND u.id > MAX(m.last_read_id, m.cleared_id) AND u.sender_id <> ?1
+            AND instr(lower(u.body), '@' || (SELECT username FROM users WHERE id = ?1)) > 0) AS mentions,
          EXISTS (SELECT 1 FROM blocks b WHERE b.user_id = ?1 AND b.blocked_id = p.user_id) AS blocked
        FROM chat_members m
        JOIN chats c ON c.id = m.chat_id
+       JOIN user_profiles me ON me.user_id = m.user_id
        LEFT JOIN chat_members om ON c.kind = 'dm' AND om.chat_id = c.id AND om.user_id <> ?1
        LEFT JOIN user_profiles p ON p.user_id = om.user_id
-       LEFT JOIN messages lm ON lm.id = (SELECT MAX(id) FROM messages WHERE chat_id = c.id)
+       LEFT JOIN messages lm ON lm.id = (SELECT MAX(id) FROM messages WHERE chat_id = c.id AND id > m.cleared_id)
        WHERE m.user_id = ?1 AND m.role <> 'banned'
        ORDER BY m.pinned DESC, lastAt DESC LIMIT 200`, auth.id)
   };
@@ -636,10 +704,12 @@ route("GET", "/chat/:id/info", async ({ env, auth, params }) => {
   const manager = chat.role === "owner" || chat.role === "admin";
   /* a channel's subscriber list is visible to its managers only */
   const members = chat.kind === "channel" && !manager ? [] : await all(env,
-    `SELECT u.id, u.username, p.display_name AS displayName, p.avatar, p.bio, p.last_seen AS lastSeen, m.role FROM chat_members m
-     JOIN users u ON u.id = m.user_id JOIN user_profiles p ON p.user_id = u.id
-     WHERE m.chat_id = ?1 AND m.role <> 'banned' ORDER BY m.joined_at LIMIT 200`, chat.id);
-  return { id: chat.id, kind: chat.kind, title: chat.title, about: chat.about, role: chat.role, inviteCode: manager ? chat.invite_code : null, members };
+    `SELECT u.id, u.username, p.display_name AS displayName, p.avatar, p.bio, m.role,
+       CASE WHEN p.hide_online = 1 OR (SELECT hide_online FROM user_profiles WHERE user_id = ?2) = 1 THEN 0 ELSE p.last_seen END AS lastSeen
+     FROM chat_members m JOIN users u ON u.id = m.user_id JOIN user_profiles p ON p.user_id = u.id
+     WHERE m.chat_id = ?1 AND m.role <> 'banned' ORDER BY m.joined_at LIMIT 200`, chat.id, auth.id);
+  return { id: chat.id, kind: chat.kind, title: chat.title, about: chat.about, role: chat.role, inviteCode: manager ? chat.invite_code : null,
+    photo: chat.photo, ttl: chat.ttl, slow: chat.slow, noMedia: !!chat.no_media, members };
 }, true);
 
 route("POST", "/chat/:id/leave", async ({ env, auth, params }) => {
@@ -665,27 +735,43 @@ route("POST", "/chat/:id/members", async ({ env, auth, params, body }) => {
 /* POST so the URL stays the same while polling and the browser can reuse its CORS preflight */
 route("POST", "/chat/:id/sync", async ({ env, auth, params, body }) => {
   const chat = await member(env, params.id, auth.id);
-  const since = Number(body.since) || 0, before = Number(body.before) || 0;
+  await deliverDue(env, auth.id);
+  await purgeExpired(env, "chat_id = ?1", chat.id);
+  const since = Number(body.since) || 0, before = Number(body.before) || 0, floor = chat.cleared_id;
   let rows;
-  if (since) rows = await all(env, `${MESSAGE_SELECT} WHERE m.chat_id = ?1 AND m.rev > ?2 ORDER BY m.rev LIMIT 100`, chat.id, since);
-  else if (before) rows = (await all(env, `${MESSAGE_SELECT} WHERE m.chat_id = ?1 AND m.id < ?2 ORDER BY m.id DESC LIMIT 60`, chat.id, before)).reverse();
-  else rows = (await all(env, `${MESSAGE_SELECT} WHERE m.chat_id = ?1 ORDER BY m.id DESC LIMIT 60`, chat.id)).reverse();
-  const read = await one(env, "SELECT MAX(last_read_id) AS id FROM chat_members WHERE chat_id = ?1 AND user_id <> ?2", chat.id, auth.id);
+  if (since) rows = await all(env, `${MESSAGE_SELECT} WHERE m.chat_id = ?1 AND m.rev > ?2 AND m.id > ?3 ORDER BY m.rev LIMIT 100`, chat.id, since, floor);
+  else if (before) rows = (await all(env, `${MESSAGE_SELECT} WHERE m.chat_id = ?1 AND m.id < ?2 AND m.id > ?3 ORDER BY m.id DESC LIMIT 60`, chat.id, before, floor)).reverse();
+  else rows = (await all(env, `${MESSAGE_SELECT} WHERE m.chat_id = ?1 AND m.id > ?2 ORDER BY m.id DESC LIMIT 60`, chat.id, floor)).reverse();
+  /* read receipts and last seen are reciprocal: whoever hides theirs does not see others' */
+  const mine = await one(env, "SELECT hide_online, hide_read FROM user_profiles WHERE user_id = ?1", auth.id);
+  const read = mine.hide_read ? { id: 0 } : await one(env,
+    "SELECT MAX(m.last_read_id) AS id FROM chat_members m JOIN user_profiles p ON p.user_id = m.user_id WHERE m.chat_id = ?1 AND m.user_id <> ?2 AND p.hide_read = 0", chat.id, auth.id);
   await seenNow(env, auth.id);
   const now = Date.now();
   const typing = chat.kind === "channel" ? [] : (await all(env,
     "SELECT p.display_name AS name FROM chat_members m JOIN user_profiles p ON p.user_id = m.user_id WHERE m.chat_id = ?1 AND m.user_id <> ?2 AND m.typing_at > ?3 LIMIT 3",
     chat.id, auth.id, now - 7000)).map(r => r.name);
   const pin = chat.pinned_message ? await one(env, "SELECT id, kind, substr(body, 1, 80) AS body FROM messages WHERE id = ?1 AND deleted_at IS NULL", chat.pinned_message) : null;
-  const peer = chat.kind === "dm" ? await one(env, "SELECT p.last_seen AS seen FROM chat_members m JOIN user_profiles p ON p.user_id = m.user_id WHERE m.chat_id = ?1 AND m.user_id <> ?2", chat.id, auth.id) : null;
-  return { messages: rows.map(messageView), peerRead: read.id || 0, typing, pinned: pin, peerSeen: peer ? peer.seen : 0 };
+  const peer = chat.kind === "dm" ? await one(env, "SELECT CASE WHEN p.hide_online = 1 OR ?3 = 1 THEN 0 ELSE p.last_seen END AS seen FROM chat_members m JOIN user_profiles p ON p.user_id = m.user_id WHERE m.chat_id = ?1 AND m.user_id <> ?2", chat.id, auth.id, mine.hide_online) : null;
+  return { messages: rows.map(r => messageView(r, auth.id)), peerRead: read.id || 0, typing, pinned: pin, peerSeen: peer ? peer.seen : 0 };
 }, true);
 
 route("POST", "/chat/:id/search", async ({ env, auth, params, body }) => {
   const chat = await member(env, params.id, auth.id);
   const q = text(body.q, 40).replace(/[\\%_]/g, "\\$&");
   await throttle(env, "search:" + auth.id, 30, MIN);
-  return { messages: (await all(env, `${MESSAGE_SELECT} WHERE m.chat_id = ?1 AND m.deleted_at IS NULL AND m.body LIKE ?2 ESCAPE '\\' ORDER BY m.id DESC LIMIT 30`, chat.id, `%${q}%`)).map(messageView) };
+  await purgeExpired(env, "chat_id = ?1", chat.id);
+  return { messages: (await all(env, `${MESSAGE_SELECT} WHERE m.chat_id = ?1 AND m.id > ?3 AND m.deleted_at IS NULL AND m.body LIKE ?2 ESCAPE '\\' ORDER BY m.id DESC LIMIT 30`, chat.id, `%${q}%`, chat.cleared_id)).map(r => messageView(r, auth.id)) };
+}, true);
+
+route("POST", "/chat/search", async ({ env, auth, body }) => {
+  const q = text(body.q, 40).replace(/[\\%_]/g, "\\$&");
+  await throttle(env, "search:" + auth.id, 30, MIN);
+  await purgeExpired(env, MINE, auth.id);
+  return { messages: await all(env,
+    `SELECT x.id, x.chat_id AS chatId, p.display_name AS senderName, substr(x.body, 1, 120) AS body, x.created_at AS createdAt
+     FROM chat_members m JOIN messages x ON x.chat_id = m.chat_id AND x.id > m.cleared_id JOIN user_profiles p ON p.user_id = x.sender_id
+     WHERE m.user_id = ?1 AND m.role <> 'banned' AND x.deleted_at IS NULL AND x.body LIKE ?2 ESCAPE '\\' ORDER BY x.id DESC LIMIT 30`, auth.id, `%${q}%`) };
 }, true);
 
 route("POST", "/chat/:id/typing", async ({ env, auth, params }) => {
@@ -698,8 +784,8 @@ route("POST", "/chat/:id/typing", async ({ env, auth, params }) => {
 route("POST", "/chat/:id/prefs", async ({ env, auth, params, body }) => {
   const chat = await member(env, params.id, auth.id);
   const flag = v => (v === undefined ? null : v ? 1 : 0);
-  await run(env, "UPDATE chat_members SET pinned = COALESCE(?1, pinned), muted = COALESCE(?2, muted) WHERE chat_id = ?3 AND user_id = ?4",
-    flag(body.pinned), flag(body.muted), chat.id, auth.id);
+  await run(env, "UPDATE chat_members SET pinned = COALESCE(?1, pinned), muted = COALESCE(?2, muted), archived = COALESCE(?5, archived) WHERE chat_id = ?3 AND user_id = ?4",
+    flag(body.pinned), flag(body.muted), chat.id, auth.id, flag(body.archived));
   return { ok: true };
 }, true);
 
@@ -726,6 +812,29 @@ route("POST", "/chat/:id/about", async ({ env, auth, params, body }) => {
   return { ok: true };
 }, true);
 
+function pollMeta(poll) {
+  const options = list(poll.options, 8).map(o => text(o, 80));
+  if (options.length < 2) fail(400, "invalid_input");
+  const meta = { options };
+  if (poll.anon) meta.anon = 1;
+  if (poll.quiz !== undefined && poll.quiz !== null) {
+    meta.quiz = int(poll.quiz, 0, options.length - 1);
+    if (poll.explain) meta.explain = text(poll.explain, 200);
+  } else if (poll.multi) meta.multi = 1;
+  return meta;
+}
+function diceRoll(sides) {
+  if (sides !== 6 && sides !== 2) fail(400, "invalid_input");
+  let byte;
+  do { byte = crypto.getRandomValues(new Uint8Array(1))[0]; } while (byte >= 252);
+  return { dice: (byte % sides) + 1, sides };
+}
+async function replyTarget(env, chat, value) {
+  if (!value) return null;
+  const target = await one(env, "SELECT id FROM messages WHERE id = ?1 AND chat_id = ?2", Number(value) || 0, chat.id);
+  return target ? target.id : null;
+}
+
 route("POST", "/chat/:id/messages", async ({ env, auth, params, body }) => {
   const chat = await member(env, params.id, auth.id);
   await canPost(env, chat, auth.id);
@@ -733,14 +842,18 @@ route("POST", "/chat/:id/messages", async ({ env, auth, params, body }) => {
   if (!/^[A-Za-z0-9_-]{8,40}$/.test(clientId)) fail(400, "invalid_input");
   const done = await one(env, "SELECT id FROM messages WHERE sender_id = ?1 AND client_id = ?2", auth.id, clientId);
   if (done) return { id: done.id }; /* a retry after a dropped connection */
+  await slowMode(env, chat, auth.id);
   await throttle(env, "msg:" + auth.id, 30, MIN);
   let kind = "text", fileId = null, content = "", meta = null;
   if (body.poll) {
     if (chat.kind === "dm") fail(400, "invalid_input");
     content = text(body.poll.question, 200);
-    meta = JSON.stringify({ options: list(body.poll.options, 6).map(o => text(o, 80)) });
-    if (JSON.parse(meta).options.length < 2) fail(400, "invalid_input");
+    meta = pollMeta(body.poll);
+  } else if (body.dice) {
+    meta = diceRoll(body.dice); /* rolled here, so nobody can choose the result */
+    content = meta.sides === 6 ? "🎲" : "🪙";
   } else if (body.fileId) {
+    mediaAllowed(chat);
     const file = await one(env,
       `SELECT id, mime, size, (SELECT COALESCE(SUM(size), 0) FROM file_chunks WHERE file_id = files.id) AS have,
          EXISTS (SELECT 1 FROM messages WHERE file_id = files.id) AS used
@@ -748,19 +861,120 @@ route("POST", "/chat/:id/messages", async ({ env, auth, params, body }) => {
     if (!file || file.used || file.have !== file.size) fail(400, "invalid_file");
     fileId = file.id;
     kind = /^image\/(png|jpeg|webp|gif)$/.test(file.mime) ? "image" : /^audio\//.test(file.mime) ? "voice" : "file";
+    if (body.round && /^video\//.test(file.mime)) meta = { round: 1 };
     if (body.text) content = text(body.text, 1000);
   } else content = text(body.text, 4000);
-  let replyTo = null;
-  if (body.replyTo) {
-    const target = await one(env, "SELECT id FROM messages WHERE id = ?1 AND chat_id = ?2", Number(body.replyTo) || 0, chat.id);
-    replyTo = target ? target.id : null;
-  }
-  const row = await one(env,
-    `INSERT INTO messages (chat_id, sender_id, kind, body, file_id, reply_to, client_id, created_at, meta, forwarded, rev)
-     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ${NEXT_REV}) RETURNING id`,
-    chat.id, auth.id, kind, content, fileId, replyTo, clientId, Date.now(), meta, body.forwarded ? 1 : 0);
+  const row = await insertMessage(env, chat, auth.id, { kind, body: content, fileId, clientId, meta: meta && JSON.stringify(meta),
+    replyTo: await replyTarget(env, chat, body.replyTo), forwarded: body.forwarded });
   await run(env, "UPDATE chat_members SET typing_at = 0 WHERE chat_id = ?1 AND user_id = ?2 AND typing_at > 0", chat.id, auth.id);
   return { status: 201, id: row.id };
+}, true);
+
+/* forwarding copies the file inside the database, so the new chat never depends on the old one */
+route("POST", "/chat/messages/:id/forward", async ({ env, auth, params, body }) => {
+  const { row, chat: from } = await ownMessage(env, params.id, auth.id);
+  await purgeExpired(env, "chat_id = ?1", from.id);
+  const source = await one(env, "SELECT m.*, p.display_name AS name FROM messages m JOIN user_profiles p ON p.user_id = m.sender_id WHERE m.id = ?1 AND m.deleted_at IS NULL AND m.id > ?2", row.id, from.cleared_id);
+  if (!source) fail(404, "not_found");
+  const targets = [...new Set(list(body.chatIds, 5))];
+  if (!targets.length) fail(400, "invalid_input");
+  const meta = source.meta && JSON.parse(source.meta);
+  let sent = 0;
+  for (const id of targets) {
+    const chat = await member(env, id, auth.id);
+    await canPost(env, chat, auth.id);
+    await slowMode(env, chat, auth.id);
+    if (meta && meta.options && chat.kind === "dm") fail(400, "invalid_input");
+    await throttle(env, "msg:" + auth.id, 30, MIN);
+    let fileId = null;
+    if (source.file_id) {
+      mediaAllowed(chat);
+      const used = await one(env, "SELECT COALESCE(SUM(size), 0) AS n, (SELECT size FROM files WHERE id = ?2) AS size FROM files WHERE owner_id = ?1", auth.id, source.file_id);
+      if (used.n + used.size > USER_QUOTA) fail(413, "quota_exceeded");
+      fileId = randomId();
+      await db(env).batch([
+        db(env).prepare("INSERT INTO files (id, owner_id, chat_id, name, mime, size, created_at) SELECT ?1, ?2, ?3, name, mime, size, ?4 FROM files WHERE id = ?5").bind(fileId, auth.id, chat.id, Date.now(), source.file_id),
+        db(env).prepare("INSERT INTO file_chunks (file_id, idx, size, data) SELECT ?1, idx, size, data FROM file_chunks WHERE file_id = ?2").bind(fileId, source.file_id)
+      ]);
+    }
+    const own = source.sender_id === auth.id && !source.forwarded;
+    await insertMessage(env, chat, auth.id, { kind: source.kind, body: source.body, fileId, meta: source.meta, clientId: randomId(),
+      forwarded: !own, fwdName: own || body.hideName ? null : source.fwd_name || source.name });
+    sent++;
+  }
+  return { status: 201, sent };
+}, true);
+
+route("GET", "/chat/messages/:id/seen", async ({ env, auth, params }) => {
+  const { row, chat } = await ownMessage(env, params.id, auth.id);
+  if (row.sender_id !== auth.id || chat.kind === "channel") fail(403, "forbidden");
+  const mine = await one(env, "SELECT hide_read FROM user_profiles WHERE user_id = ?1", auth.id);
+  if (mine.hide_read) return { hidden: true, readers: [] };
+  return { readers: await all(env,
+    `SELECT p.display_name AS displayName, p.avatar FROM chat_members m JOIN user_profiles p ON p.user_id = m.user_id
+     WHERE m.chat_id = ?1 AND m.user_id <> ?2 AND m.role <> 'banned' AND m.last_read_id >= ?3 AND p.hide_read = 0 LIMIT 200`, chat.id, auth.id, row.id) };
+}, true);
+
+route("POST", "/chat/:id/schedule", async ({ env, auth, params, body }) => {
+  const chat = await member(env, params.id, auth.id);
+  await canPost(env, chat, auth.id);
+  /* otherwise queued messages would walk around slow mode */
+  if (chat.kind === "group" && chat.role === "member" && chat.slow) fail(403, "slow_no_schedule");
+  await throttle(env, "sched:" + auth.id, 30, HOUR);
+  const now = Date.now(), at = int(body.at, now + 30_000, now + 60 * DAY, "invalid_time");
+  const content = text(body.text, 4000);
+  const n = await one(env, "SELECT COUNT(*) AS n FROM scheduled WHERE sender_id = ?1", auth.id);
+  if (n.n >= MAX_SCHEDULED) fail(409, "schedule_full");
+  const id = randomId();
+  await run(env, "INSERT INTO scheduled (id, chat_id, sender_id, body, reply_to, send_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+    id, chat.id, auth.id, content, await replyTarget(env, chat, body.replyTo), at);
+  return { status: 201, id };
+}, true);
+
+route("GET", "/chat/:id/scheduled", async ({ env, auth, params }) => {
+  const chat = await member(env, params.id, auth.id);
+  return { items: await all(env, "SELECT id, body, send_at AS sendAt FROM scheduled WHERE chat_id = ?1 AND sender_id = ?2 ORDER BY send_at", chat.id, auth.id) };
+}, true);
+
+route("DELETE", "/chat/scheduled/:id", async ({ env, auth, params }) => {
+  const row = await one(env, "DELETE FROM scheduled WHERE id = ?1 AND sender_id = ?2 RETURNING id", params.id, auth.id);
+  if (!row) fail(404, "not_found");
+  return { ok: true };
+}, true);
+
+/* clears the history for this person only; others keep their copy */
+route("POST", "/chat/:id/clear", async ({ env, auth, params }) => {
+  const chat = await member(env, params.id, auth.id);
+  await run(env, "UPDATE chat_members SET cleared_id = (SELECT COALESCE(MAX(id), 0) FROM messages WHERE chat_id = ?1) WHERE chat_id = ?1 AND user_id = ?2", chat.id, auth.id);
+  return { ok: true };
+}, true);
+
+route("POST", "/chat/:id/settings", async ({ env, auth, params, body }) => {
+  const chat = await member(env, params.id, auth.id);
+  if (chat.kind !== "dm" && !canManage(chat)) fail(403, "forbidden");
+  const sets = [], args = [];
+  const add = (column, value) => { args.push(value); sets.push(`${column} = ?${args.length}`); };
+  if (body.ttl !== undefined) { if (!TTLS.includes(body.ttl)) fail(400, "invalid_input"); add("ttl", body.ttl); }
+  if (chat.kind !== "dm") {
+    if (body.slow !== undefined) { if (!SLOWS.includes(body.slow)) fail(400, "invalid_input"); add("slow", body.slow); }
+    if (body.noMedia !== undefined) add("no_media", body.noMedia ? 1 : 0);
+    if (body.photo !== undefined) {
+      if (body.photo !== null && !(typeof body.photo === "string" && body.photo.length <= MAX_AVATAR && /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/.test(body.photo))) fail(400, "invalid_avatar");
+      add("photo", body.photo);
+    }
+  }
+  if (!sets.length) fail(400, "invalid_input");
+  args.push(chat.id);
+  await run(env, `UPDATE chats SET ${sets.join(", ")} WHERE id = ?${args.length}`, ...args);
+  return { ok: true };
+}, true);
+
+route("POST", "/chat/:id/invite", async ({ env, auth, params }) => {
+  const chat = await member(env, params.id, auth.id);
+  if (chat.kind === "dm" || !canManage(chat)) fail(403, "forbidden");
+  const code = randomCode(10); /* the old code and links stop working */
+  await run(env, "UPDATE chats SET invite_code = ?1 WHERE id = ?2", code, chat.id);
+  return { inviteCode: code };
 }, true);
 
 route("POST", "/chat/:id/read", async ({ env, auth, params, body }) => {
@@ -807,11 +1021,16 @@ route("POST", "/chat/messages/:id/reaction", async ({ env, auth, params, body })
 
 route("POST", "/chat/messages/:id/vote", async ({ env, auth, params, body }) => {
   const { row } = await ownMessage(env, params.id, auth.id);
-  if (row.deleted_at || !row.meta) fail(403, "forbidden");
+  const meta = row.meta && JSON.parse(row.meta);
+  if (row.deleted_at || !meta || !meta.options) fail(403, "forbidden");
   await throttle(env, "vote:" + auth.id, 60, MIN);
-  if (body.choice === null) await run(env, "DELETE FROM poll_votes WHERE message_id = ?1 AND user_id = ?2", row.id, auth.id);
+  if (meta.quiz !== undefined && await one(env, "SELECT 1 AS x FROM poll_votes WHERE message_id = ?1 AND user_id = ?2", row.id, auth.id)) fail(403, "quiz_done");
+  const clear = body.choice === null || (meta.multi && Array.isArray(body.choices) && !body.choices.length);
+  if (clear) await run(env, "DELETE FROM poll_votes WHERE message_id = ?1 AND user_id = ?2", row.id, auth.id);
   else {
-    const choice = int(body.choice, 0, JSON.parse(row.meta).options.length - 1);
+    const last = meta.options.length - 1;
+    /* a multiple-answer poll stores one bit per chosen option */
+    const choice = meta.multi ? list(body.choices, meta.options.length).reduce((bits, c) => bits | 1 << int(c, 0, last), 0) : int(body.choice, 0, last);
     await run(env, "INSERT INTO poll_votes (message_id, user_id, choice) VALUES (?1, ?2, ?3) ON CONFLICT(message_id, user_id) DO UPDATE SET choice = excluded.choice", row.id, auth.id, choice);
   }
   await touch(env, row.id);
@@ -918,6 +1137,11 @@ route("POST", "/stories/:id/view", async ({ env, auth, params }) => {
   return { ok: true };
 }, true);
 
+route("GET", "/stories/:id/views", async ({ env, auth, params }) => {
+  if (!await one(env, "SELECT 1 AS x FROM stories WHERE id = ?1 AND user_id = ?2", params.id, auth.id)) fail(404, "not_found");
+  return { viewers: await all(env, "SELECT p.display_name AS displayName, p.avatar FROM story_views v JOIN user_profiles p ON p.user_id = v.user_id WHERE v.story_id = ?1 AND v.user_id <> ?2 LIMIT 200", params.id, auth.id) };
+}, true);
+
 route("DELETE", "/stories/:id", async ({ env, auth, params }) => {
   const story = await one(env, "SELECT file_id FROM stories WHERE id = ?1 AND user_id = ?2", params.id, auth.id);
   if (!story) fail(404, "not_found");
@@ -1006,4 +1230,10 @@ export async function handle(req, env, ctx) {
   }
 }
 
-export default { fetch: handle };
+/* optional Cron Trigger: sends due scheduled messages and removes expired ones even when nobody is online */
+export async function scheduled(_event, env) {
+  await deliverDue(env, null);
+  await purgeExpired(env, "?1 IS NULL", null);
+}
+
+export default { fetch: handle, scheduled };
