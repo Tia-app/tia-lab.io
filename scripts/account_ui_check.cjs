@@ -57,7 +57,7 @@ async function main() {
     assert.ok(sw <= w + 2, `${label}: horizontal overflow ${sw} > ${w}`);
   };
   async function register(page, name) {
-    await page.goto(SITE + "account/register.html");
+    await page.goto(SITE + "account/register/");
     await page.fill("[name=username]", name);
     await page.fill("[name=password]", "correct horse 42");
     await page.fill("[name=again]", "correct horse 42");
@@ -69,7 +69,7 @@ async function main() {
     return codes;
   }
   async function login(page, name, password = "correct horse 42") {
-    await page.goto(SITE + "account/login.html");
+    await page.goto(SITE + "account/login/");
     await page.fill("[name=username]", name);
     await page.fill("[name=password]", password);
     await page.click("button[type=submit]");
@@ -80,7 +80,7 @@ async function main() {
     const off = await device(false);
     await off.goto(SITE); await off.waitForTimeout(1500);
     assert.equal(await off.locator(".acct").count(), 0);
-    await off.goto(SITE + "account/login.html");
+    await off.goto(SITE + "account/login/");
     await off.waitForSelector("text=هنوز راه‌اندازی نشده");
     step("disabled by default: no account UI");
 
@@ -92,7 +92,7 @@ async function main() {
     await one.click("#favBtn");
     const favs = await stored(one, "tia_favs");
     assert.ok(JSON.parse(favs).length === 1);
-    await one.goto(SITE + "account/register.html");
+    await one.goto(SITE + "account/register/");
     await one.fill("[name=username]", "sara"); await one.fill("[name=password]", "short"); await one.fill("[name=again]", "short");
     await one.click("button[type=submit]");
     await one.waitForSelector("text=دست‌کم ۱۰ نویسه باشد");
@@ -122,7 +122,7 @@ async function main() {
     await noOverflow(two, "dashboard"); await shot(two, "dashboard-mobile");
     assert.deepEqual(JSON.parse(await stored(two, "tia_favs")), JSON.parse(favs));
     for (const p of ["profile", "settings"]) {
-      await two.goto(SITE + `account/${p}.html`); await two.waitForSelector(p === "settings" ? ".list li" : ".avatar");
+      await two.goto(SITE + `account/${p}/`); await two.waitForSelector(p === "settings" ? ".list li" : ".avatar");
       await noOverflow(two, p); await shot(two, p + "-mobile");
     }
     await two.goto(SITE); await two.waitForSelector(".acct-user"); await noOverflow(two, "home mobile"); await shot(two, "home-mobile");
@@ -130,8 +130,8 @@ async function main() {
 
     /* نشان حذف‌شده روی یک دستگاه، روی دیگری هم حذف می‌شود */
     await two.goto(SITE + "physics/ohm-law/"); await two.click("#favBtn");
-    await two.goto(SITE + "account/dashboard.html"); await two.waitForSelector("text=بخشی را نشان نکرده‌ای");
-    await one.goto(SITE + "account/dashboard.html"); await one.waitForSelector("text=بخشی را نشان نکرده‌ای");
+    await two.goto(SITE + "account/dashboard/"); await two.waitForSelector("text=بخشی را نشان نکرده‌ای");
+    await one.goto(SITE + "account/dashboard/"); await one.waitForSelector("text=بخشی را نشان نکرده‌ای");
     assert.deepEqual(JSON.parse(await stored(one, "tia_favs")), []);
     step("bookmark removal syncs across devices");
 
@@ -144,22 +144,22 @@ async function main() {
         tx.oncomplete = () => { open.result.close(); done(); };
       };
     }));
-    await one.goto(SITE + "account/profile.html");
+    await one.goto(SITE + "account/profile/");
     await one.fill("[name=displayName]", "سارا"); await one.click("button[type=submit]");
     await one.waitForSelector("text=ذخیره شد.");
     step("expired access token is renewed with the device key; profile saved");
 
     /* 5. بستن نشست دستگاه دیگر */
-    await one.goto(SITE + "account/settings.html"); await one.waitForSelector(".list li >> text=بستن");
+    await one.goto(SITE + "account/settings/"); await one.waitForSelector(".list li >> text=بستن");
     await one.click(".list li >> text=بستن");
     await one.waitForFunction(() => !document.querySelector(".list li button"));
-    await two.goto(SITE + "account/dashboard.html"); await two.waitForURL(/login/);
+    await two.goto(SITE + "account/dashboard/"); await two.waitForURL(/login/);
     await two.goto(SITE); await two.waitForSelector(".acct >> text=ورود");
     step("revoking a session signs that device out");
 
     /* 6. خروج و کاربر دوم روی همان دستگاه */
     await one.goto(SITE + "physics/coulomb-law/"); await one.click("#favBtn");
-    await one.goto(SITE + "account/settings.html"); await one.waitForSelector("#logout");
+    await one.goto(SITE + "account/settings/"); await one.waitForSelector("#logout");
     await one.click("text=خروج از حساب");
     await one.waitForURL(SITE);
     await one.waitForSelector(".acct >> text=ورود");
@@ -167,7 +167,7 @@ async function main() {
     await register(one, "nima");
     await one.waitForURL(/dashboard/); await one.waitForSelector("text=بخشی را نشان نکرده‌ای");
     assert.equal(await one.locator(".list a[href='../physics/coulomb-law/']").count(), 0);
-    await one.goto(SITE + "account/settings.html"); await one.waitForSelector("#logout");
+    await one.goto(SITE + "account/settings/"); await one.waitForSelector("#logout");
     await one.check("#logout input[type=checkbox]"); await one.click("text=خروج از همهٔ دستگاه‌ها"); await one.waitForURL(SITE);
     await login(one, "sara"); await one.waitForURL(/dashboard/);
     await one.waitForSelector(".list a[href='../physics/coulomb-law/']");
@@ -175,7 +175,7 @@ async function main() {
 
     /* 7. بازیابی */
     const three = await device();
-    await three.goto(SITE + "account/recovery.html");
+    await three.goto(SITE + "account/recovery/");
     await three.waitForSelector("[name=code]");
     await three.fill("[name=username]", "sara"); await three.fill("[name=code]", codes[0]);
     await three.fill("[name=password]", "brand new phrase 7"); await three.fill("[name=again]", "brand new phrase 7");
@@ -187,17 +187,17 @@ async function main() {
     /* 8. گفتگو: دو کاربر */
     const phone = await device(true, { width: 360, height: 740 });
     await register(phone, "mina"); await phone.waitForURL(/dashboard/);
-    await three.goto(SITE + "account/chat.html"); await three.waitForSelector("#new");
+    await three.goto(SITE + "account/chat/"); await three.waitForSelector("#new");
     await three.click("#new"); await three.fill(".sheet input[dir=ltr]", "mina"); await three.click("text=شروع گفتگوی خصوصی");
     await three.waitForSelector("text=فقط از هم‌گروهی‌هایش");
     step("chat: strangers cannot message by default");
-    await phone.goto(SITE + "account/settings.html"); await phone.waitForSelector("[name=dm]");
+    await phone.goto(SITE + "account/settings/"); await phone.waitForSelector("[name=dm]");
     await phone.selectOption("[name=dm]", "everyone"); await phone.click("text=ذخیرهٔ حریم خصوصی"); await phone.waitForSelector("text=ذخیره شد.");
     await three.click("text=شروع گفتگوی خصوصی");
     await three.waitForSelector(".composer textarea");
     await three.fill(".composer textarea", "سلام مینا <img src=x onerror=alert(1)>"); await three.click(".send");
     await three.waitForSelector(".msg.mine");
-    await phone.goto(SITE + "account/chat.html"); await phone.click(".chats button.chat");
+    await phone.goto(SITE + "account/chat/"); await phone.click(".chats button.chat");
     await phone.waitForSelector(".msg >> text=سلام مینا <img src=x onerror=alert(1)>");
     assert.equal(await phone.locator(".log img").count(), 0, "message text is never parsed as HTML");
     await phone.fill(".composer textarea", "سلام سارا"); await phone.click(".send");
@@ -235,7 +235,7 @@ async function main() {
 
     await three.click("text=داستان تازه"); await three.fill(".sheet input[maxlength='280']", "داستان من"); await three.click(".sheet >> text=انتشار");
     await three.waitForSelector("text=داستان شما");
-    await phone.goto(SITE + "account/chat.html"); await phone.click(".story >> nth=1");
+    await phone.goto(SITE + "account/chat/"); await phone.click(".story >> nth=1");
     await phone.waitForSelector(".viewer >> text=داستان من"); await shot(phone, "story-mobile"); await phone.click(".viewer [aria-label=بستن]");
     await noOverflow(phone, "chat list"); await shot(phone, "chats-mobile");
     step("chat: story visible to the contact");
@@ -325,25 +325,25 @@ async function main() {
 
     await three.click(".chats >> text=جستجو در همهٔ پیام‌ها").catch(() => {});
     await three.fill("#filter", "بچه"); await three.click(".chats >> text=جستجو در همهٔ پیام‌ها"); await three.waitForSelector(".hit"); await three.click("[aria-label='بستن پنجره']"); await three.fill("#filter", "");
-    await three.goto(SITE + "account/chat.html"); await painted(three, ".t3d-lab canvas"); await painted(three, ".t3d-backdrop canvas"); await three.waitForTimeout(500); await shot(three, "home-3d");
+    await three.goto(SITE + "account/chat/"); await painted(three, ".t3d-lab canvas"); await painted(three, ".t3d-backdrop canvas"); await three.waitForTimeout(500); await shot(three, "home-3d");
     step("chat: global search, 3D welcome scene and backdrop");
 
     /* 10. صفحه‌های حساب */
-    await three.goto(SITE + "account/dashboard.html"); await three.waitForSelector(".radar");
+    await three.goto(SITE + "account/dashboard/"); await three.waitForSelector(".radar");
     await three.locator(".t3d-labs").scrollIntoViewIfNeeded(); await painted(three, ".t3d-labs canvas"); await three.waitForTimeout(400); await shot(three, "orbit-desktop");
     await three.locator(".medal3d").first().scrollIntoViewIfNeeded(); await painted(three, ".medal3d canvas"); await three.waitForTimeout(400); await shot(three, "medals-desktop"); await three.waitForTimeout(600);
     await three.evaluate(() => scrollTo(0, 0));
     if (SHOTS) await three.screenshot({ path: path.join(SHOTS, "dashboard-full.png"), fullPage: true });
-    await three.goto(SITE + "account/profile.html"); await three.click("[aria-label='آواتار اتم']"); await three.waitForSelector(".preview img");
+    await three.goto(SITE + "account/profile/"); await three.click("[aria-label='آواتار اتم']"); await three.waitForSelector(".preview img");
     await three.click("button[type=submit]"); await three.waitForSelector("text=ذخیره شد.");
     if (SHOTS) await three.screenshot({ path: path.join(SHOTS, "profile-full.png"), fullPage: true });
-    await phone.goto(SITE + "account/dashboard.html"); await phone.waitForSelector(".radar"); await noOverflow(phone, "dashboard phone");
+    await phone.goto(SITE + "account/dashboard/"); await phone.waitForSelector(".radar"); await noOverflow(phone, "dashboard phone");
     if (SHOTS) await phone.screenshot({ path: path.join(SHOTS, "dashboard-phone-full.png"), fullPage: true });
-    const fresh = await device(); await fresh.goto(SITE + "account/register.html"); await fresh.waitForSelector(".welcome .hero"); await shot(fresh, "register-desktop");
+    const fresh = await device(); await fresh.goto(SITE + "account/register/"); await fresh.waitForSelector(".welcome .hero"); await shot(fresh, "register-desktop");
     step("account pages: dashboard charts, science avatar, welcome");
     await three.evaluate(() => localStorage.setItem("tia_theme", "light"));
-    await three.goto(SITE + "account/chat.html"); await three.click(".chats >> text=بایگانی"); await three.click(".chats button.chat >> text=کلاس علوم"); await three.waitForSelector(".poll >> nth=0"); await three.waitForTimeout(600); await shot(three, "light-chat");
-    await three.goto(SITE + "account/dashboard.html"); await three.waitForSelector(".radar"); await shot(three, "light-dashboard");
+    await three.goto(SITE + "account/chat/"); await three.click(".chats >> text=بایگانی"); await three.click(".chats button.chat >> text=کلاس علوم"); await three.waitForSelector(".poll >> nth=0"); await three.waitForTimeout(600); await shot(three, "light-chat");
+    await three.goto(SITE + "account/dashboard/"); await three.waitForSelector(".radar"); await shot(three, "light-dashboard");
 
     assert.deepEqual(errors, []);
     step("no page errors or CSP violations");
