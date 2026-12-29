@@ -41,7 +41,7 @@ async function main() {
   const errors = [];
   async function device(enabled = true, viewport = { width: 1366, height: 800 }) {
     const context = await browser.newContext({ viewport, serviceWorkers: "block", permissions: ["microphone"], acceptDownloads: true });
-    if (enabled) await context.route("**/assets/account/config.js", r => r.fulfill({ contentType: "text/javascript", body: `window.TIA_ACCOUNT_CONFIG={apiUrl:${JSON.stringify(apiUrl)}};` }));
+    await context.route("**/assets/account/config.js", r => r.fulfill({ contentType: "text/javascript", body: `window.TIA_ACCOUNT_CONFIG={apiUrl:${JSON.stringify(enabled ? apiUrl : "")}};` }));
     await context.route(u => u.hostname !== "127.0.0.1", r => r.abort());
     const page = await context.newPage();
     page.on("pageerror", e => errors.push(page.url() + " " + e.message));
