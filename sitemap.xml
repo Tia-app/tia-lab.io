@@ -226,4 +226,11 @@
 <url><loc>https://tia-app.github.io/tia-lab.io/sim/wave2d/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
 <url><loc>https://tia-app.github.io/tia-lab.io/sim/schrodinger/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
 <url><loc>https://tia-app.github.io/tia-lab.io/sim/</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
+<url><loc>https://tia-app.github.io/tia-lab.io/account/chat/</loc><lastmod>2026-12-29</lastmod><priority>0.4</priority></url>
+<url><loc>https://tia-app.github.io/tia-lab.io/account/dashboard/</loc><lastmod>2026-12-29</lastmod><priority>0.7</priority></url>
+<url><loc>https://tia-app.github.io/tia-lab.io/account/login/</loc><lastmod>2026-12-29</lastmod><priority>0.4</priority></url>
+<url><loc>https://tia-app.github.io/tia-lab.io/account/profile/</loc><lastmod>2026-12-29</lastmod><priority>0.4</priority></url>
+<url><loc>https://tia-app.github.io/tia-lab.io/account/recovery/</loc><lastmod>2026-12-29</lastmod><priority>0.4</priority></url>
+<url><loc>https://tia-app.github.io/tia-lab.io/account/register/</loc><lastmod>2026-12-29</lastmod><priority>0.4</priority></url>
+<url><loc>https://tia-app.github.io/tia-lab.io/account/settings/</loc><lastmod>2026-12-29</lastmod><priority>0.4</priority></url>
 </urlset>

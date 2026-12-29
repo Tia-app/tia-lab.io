@@ -101,7 +101,7 @@ async function main() {
     assert.equal(await stored(one, "tia_favs"), favs, "nothing removed before consent");
     await one.click("text=بله، به حساب من منتقل کن");
     await one.waitForURL(/dashboard/); await one.waitForSelector("text=نشان‌شده‌ها");
-    await one.waitForSelector(".list a[href='../physics/ohm-law/']");
+    await one.waitForSelector(".list a[href='../../physics/ohm-law/']");
     await shot(one, "dashboard-desktop");
     assert.equal(await stored(one, "tia_favs"), favs);
     const dump = await one.evaluate(() => JSON.stringify(localStorage));
@@ -118,7 +118,7 @@ async function main() {
     await two.waitForSelector("text=نام کاربری یا رمز عبور درست نیست");
     await login(two, "sara");
     await two.waitForURL(/dashboard/);
-    await two.waitForSelector(".list a[href='../physics/ohm-law/']");
+    await two.waitForSelector(".list a[href='../../physics/ohm-law/']");
     await noOverflow(two, "dashboard"); await shot(two, "dashboard-mobile");
     assert.deepEqual(JSON.parse(await stored(two, "tia_favs")), JSON.parse(favs));
     for (const p of ["profile", "settings"]) {
@@ -166,11 +166,11 @@ async function main() {
     assert.ok(!(await stored(one, "tia_favs") || "").includes("2-"), "guest must not see the account's bookmarks");
     await register(one, "nima");
     await one.waitForURL(/dashboard/); await one.waitForSelector("text=بخشی را نشان نکرده‌ای");
-    assert.equal(await one.locator(".list a[href='../physics/coulomb-law/']").count(), 0);
+    assert.equal(await one.locator(".list a[href='../../physics/coulomb-law/']").count(), 0);
     await one.goto(SITE + "account/settings/"); await one.waitForSelector("#logout");
     await one.check("#logout input[type=checkbox]"); await one.click("text=خروج از همهٔ دستگاه‌ها"); await one.waitForURL(SITE);
     await login(one, "sara"); await one.waitForURL(/dashboard/);
-    await one.waitForSelector(".list a[href='../physics/coulomb-law/']");
+    await one.waitForSelector(".list a[href='../../physics/coulomb-law/']");
     step("two users on one browser never mix; logout, logout-all and wipe work");
 
     /* 7. بازیابی */
