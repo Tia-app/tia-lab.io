@@ -20,7 +20,7 @@
   const fa = n => Number(n).toLocaleString("fa-IR", { useGrouping: false });
   const date = t => new Date(t).toLocaleDateString("fa-IR", { year: "numeric", month: "long", day: "numeric" });
   const dateTime = t => new Date(t).toLocaleString("fa-IR", { dateStyle: "medium", timeStyle: "short" });
-  const go = p => location.assign(p + ".html");
+  const go = p => location.assign(p + "/");
   const Art = window.TiaArt, D3 = window.Tia3D;
 
   /* امتیاز و سطح فقط از دادهٔ واقعی حساب محاسبه می‌شود */
@@ -215,7 +215,7 @@
           const data = await A.login({ username: userName(el), password: el.password.value, totp: el.totp.value || undefined, remember: el.remember.checked });
           await afterSignIn(A, data.user);
         } catch (e) { if (e.code === "totp_required") totp.hidden = false; throw e; }
-      }, h("p", null, h("a", { href: "register.html" }, "ساخت حساب تازه"), " · ", h("a", { href: "recovery.html" }, "رمز را فراموش کرده‌ام")));
+      }, h("p", null, h("a", { href: "register/" }, "ساخت حساب تازه"), " · ", h("a", { href: "recovery/" }, "رمز را فراموش کرده‌ام")));
       show(welcome(), h("div", null, h("h1", null, "ورود"), f));
     },
 
@@ -231,7 +231,7 @@
         if (stop(msg, !/^[a-z][a-z0-9_]{2,23}$/.test(username) ? MESSAGES.invalid_username : checkNewPassword(username, el.password.value, el.again.value))) return;
         const data = await A.register({ username, password: el.password.value, displayName: el.displayName.value.trim() || undefined, email: (el.email && el.email.value.trim()) || undefined, remember: el.remember.checked });
         show(h("h1", null, "حساب ساخته شد"), codesCard(data.recoveryCodes, () => afterSignIn(A, data.user).catch(() => go("dashboard"))));
-      }, h("p", null, "حساب داری؟ ", h("a", { href: "login.html" }, "ورود")))));
+      }, h("p", null, "حساب داری؟ ", h("a", { href: "login/" }, "ورود")))));
     },
 
     async recovery(A, { config }) {
@@ -246,7 +246,7 @@
         if (stop(msg, checkNewPassword(username, el.password.value, el.again.value))) return;
         await A.request("/auth/recovery/verify", { method: "POST", body: { username, code: el.code.value.trim(), passKey: await A.passKey(username, el.password.value) } });
         say(msg, "رمز عوض شد و همهٔ نشست‌ها بسته شدند. حالا وارد شو.", "ok");
-      }, h("p", null, h("a", { href: "login.html" }, "بازگشت به ورود")));
+      }, h("p", null, h("a", { href: "login/" }, "بازگشت به ورود")));
       show(h("h1", null, "بازیابی حساب"), send, reset);
     },
 
@@ -291,7 +291,7 @@
           h("div", { class: "level" }, h("b", null, "سطح " + fa(s.level)), h("progress", { max: s.to - s.from, value: s.xp - s.from, "aria-label": "پیشرفت تا سطح بعد" }), h("small", null, `${fa(s.xp)} امتیاز · ${fa(s.to - s.xp)} تا سطح بعد`))),
         h("div", { class: "streak", title: "روزهای پشت سر هم" }, D3.el("volcano", { fallback: Art.sticker("volcano") }), h("b", null, fa(run.current)), h("small", null, "روز پیاپی")));
 
-      const quick = h("div", { class: "quick" }, [["chat.html", "chat", "گفتگوها"], ["../quiz/", "poll", "آزمون"], ["../ai-chat/", "spark", "دستیار تیا"], ["../", "home", "آزمایشگاه‌ها"]]
+      const quick = h("div", { class: "quick" }, [["chat/", "chat", "گفتگوها"], ["../quiz/", "poll", "آزمون"], ["../ai-chat/", "spark", "دستیار تیا"], ["../", "home", "آزمایشگاه‌ها"]]
         .map(([href, symbol, label]) => h("a", { href }, Art.icon(symbol), label)));
 
       show(stage, heroCard, msg, quick,
@@ -498,7 +498,7 @@
 
   function nav(signedIn) {
     const items = signedIn ? [["chat", "گفتگوها"], ["dashboard", "داشبورد"], ["profile", "پروفایل"], ["settings", "تنظیمات"]] : [["login", "ورود"], ["register", "ثبت‌نام"], ["recovery", "بازیابی"]];
-    document.getElementById("a-nav").replaceChildren(...items.map(([p, label]) => h("a", { href: p + ".html", "aria-current": p === page ? "page" : null }, Art.icon({ chat: "chat", dashboard: "home", profile: "user", settings: "gear", login: "user", register: "plus", recovery: "lock" }[p]), label)));
+    document.getElementById("a-nav").replaceChildren(...items.map(([p, label]) => h("a", { href: p + "/", "aria-current": p === page ? "page" : null }, Art.icon({ chat: "chat", dashboard: "home", profile: "user", settings: "gear", login: "user", register: "plus", recovery: "lock" }[p]), label)));
   }
 
   async function init() {
