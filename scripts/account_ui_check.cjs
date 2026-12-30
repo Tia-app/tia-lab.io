@@ -351,10 +351,13 @@ async function main() {
 
     /* مدیر: ورود با کد یک‌بارمصرف، دیدن گزارش، مسدودکردن و بستن */
     if (database) {
+      /* برگه‌های سه‌بعدیِ باز، ماشین کند CI را خفه می‌کنند */
+      for (const context of browser.contexts()) await context.close();
       const boss = await device();
       await register(boss, "boss"); await boss.waitForURL(/dashboard/);
       const bad = await device();
       await register(bad, "troll"); await bad.waitForURL(/dashboard/);
+      await boss.context().close(); await bad.context().close();
       database.exec("UPDATE users SET role = 'admin', totp_nonce = 'n1' WHERE username = 'boss'; DELETE FROM user_sessions WHERE user_id = (SELECT id FROM users WHERE username = 'boss')");
       database.exec("INSERT INTO reports (reporter_id, reported_id, message_id, message_copy, reason, created_at) SELECT (SELECT id FROM users WHERE username = 'boss'), id, 1, '<b>bad</b>', 'spam', 1 FROM users WHERE username = 'troll'");
       const admin = await device();
@@ -362,7 +365,11 @@ async function main() {
       await admin.waitForSelector("[name=totp]", { state: "visible" });
       await admin.fill("[name=totp]", await totpFor("n1")); await admin.click("button[type=submit]");
       await admin.waitForURL(/dashboard/); await admin.waitForSelector("text=<b>bad</b>");
-      await admin.click("text=مسدودکردن حساب"); await admin.waitForSelector("text=فعال‌کردن حساب");
+      await admin.click("text=مسدودکردن حساب");
+      await admin.waitForSelector("text=فعال‌کردن حساب", { timeout: 90000 }).catch(async e => {
+        console.log("messages:", await admin.locator(".msg").allTextContents(), "status:", database.prepare("SELECT status FROM users WHERE username = 'troll'").get());
+        throw e;
+      });
       assert.equal(database.prepare("SELECT status FROM users WHERE username = 'troll'").get().status, "disabled");
       await admin.click("text=بستن گزارش"); await admin.waitForSelector("text=گزارشی در انتظار رسیدگی نیست.");
       await shot(admin, "admin-reports");
