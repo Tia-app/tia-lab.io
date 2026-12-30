@@ -375,17 +375,21 @@
     item.drawn = true;
     return true;
   }
+  let drewAt = 0, hold = 0;
   function frame(now) {
     raf = 0;
+    /* اگر کارت گرافیک عقب بماند (زمان draw آن را نشان نمی‌دهد)، حرکت دو ثانیه می‌ایستد تا لمس و کلیک روان بماند */
+    if (drewAt) { if (now - drewAt > 150) hold = now + 2000; drewAt = 0; }
     if (now - last >= 32 && !document.hidden) {
       last = now;
       for (const item of items) {
         if (!item.canvas.isConnected) { if (item.attached || now - item.born > 5000) dispose(item); continue; }
         item.attached = true;
-        if (!item.visible || (still && item.drawn) || now - item.at < Math.max(item.model.fps ? 1000 / item.model.fps : 0, item.every || 0)) continue;
+        if (!item.visible || (item.drawn && (still || now < hold)) || now - item.at < Math.max(item.model.fps ? 1000 / item.model.fps : 0, item.every || 0)) continue;
         item.at = now;
         const before = performance.now();
         draw(item, now / 1000);
+        drewAt = now;
         /* دستگاه ضعیف: صحنهٔ سنگین کمتر کشیده می‌شود تا صفحه و لمس گیر نکند */
         const cost = performance.now() - before;
         item.every = cost > 40 ? Math.min(2000, cost * 12) : 0;

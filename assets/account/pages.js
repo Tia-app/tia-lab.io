@@ -23,6 +23,30 @@
   const go = p => location.assign("../" + p + "/");
   const Art = window.TiaArt, D3 = window.Tia3D;
 
+  /* فقط برای مدیر: دیدن و رسیدگی به گزارش‌های گفتگو. سرور هم نقش را بررسی می‌کند. */
+  function reportsCard() {
+    const note = h("p", { class: "msg", role: "status" }), box = h("div", null, h("p", { class: "muted" }, "در حال دریافت گزارش‌ها…"));
+    const fail = e => { note.textContent = errorText(e); note.className = "msg error"; };
+    const action = (label, run, cls) => h("button", { type: "button", class: cls, onclick: async e => {
+      e.currentTarget.disabled = true; note.textContent = "";
+      try { await run(); await load(); } catch (err) { fail(err); await load().catch(fail); }
+    } }, label);
+    async function load() {
+      const { reports } = await window.TiaAccount.call("/admin/reports");
+      box.replaceChildren(reports.length ? h("ul", { class: "list" }, reports.map(r => h("li", null,
+        h("div", null, h("b", { dir: "auto" }, r.message), h("p", { class: "muted" }, `فرستنده: ${r.reported || "حذف‌شده"} · گزارش‌دهنده: ${r.reporter || "حذف‌شده"} · ${dateTime(r.createdAt)}`), r.reason ? h("p", { dir: "auto" }, r.reason) : null),
+        h("div", { class: "row" },
+          r.reportedId ? action(r.reportedStatus === "disabled" ? "فعال‌کردن حساب" : "مسدودکردن حساب", async () => {
+            const disabled = r.reportedStatus !== "disabled";
+            if (disabled && !confirm(`حساب ${r.reported} مسدود شود؟`)) return;
+            await window.TiaAccount.call(`/admin/users/${r.reportedId}/status`, { method: "POST", body: { disabled } });
+          }, "danger") : null,
+          action("بستن گزارش", () => window.TiaAccount.call("/admin/reports/" + r.id, { method: "DELETE" })))))) : h("p", { class: "muted" }, "گزارشی در انتظار رسیدگی نیست."));
+    }
+    load().catch(e => { box.replaceChildren(); fail(e); });
+    return card("گزارش‌های گفتگو (مدیر)", note, box);
+  }
+
   /* امتیاز و سطح فقط از دادهٔ واقعی حساب محاسبه می‌شود */
   function scores(progress) {
     const seen = progress.items.length, done = progress.items.filter(i => i.done).length;
@@ -295,6 +319,7 @@
         .map(([href, symbol, label]) => h("a", { href }, Art.icon(symbol), label)));
 
       show(stage, heroCard, msg, quick,
+        user.role === "admin" ? reportsCard() : null,
         user.recoveryCodesLeft < 3 && user.role !== "admin" ? h("p", { class: "msg error" }, "کدهای بازیابی رو به پایان است؛ از تنظیمات کد تازه بساز.") : null,
         h("div", { class: "stats" }, stat("بخش دیده‌شده", fa(seen.length), "eye"), stat("بخش انجام‌شده", fa(s.done), "check"), stat("آزمون", fa(progress.quizzes.length), "poll"), stat("نشان", fa(marks.items.length), "bookmark")),
         card("منظومهٔ آزمایشگاه‌ها", D3.el("labs", { cls: "orbit", label: "نمای سه‌بعدی پیشرفت در آزمایشگاه‌ها", labs: perLab.map(l => ({ label: l.name, value: l.total ? (l.seen + l.done) / (2 * l.total) : 0, href: `../../${l.route}/` })) }),

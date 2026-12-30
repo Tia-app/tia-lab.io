@@ -1052,6 +1052,39 @@ route("POST", "/chat/report", async ({ env, auth, body }) => {
   return { ok: true };
 }, true);
 
+/* ---------- admin: reports ---------- */
+const adminOnly = auth => { if (auth.role !== "admin") fail(403, "forbidden"); };
+
+route("GET", "/admin/reports", async ({ env, auth }) => {
+  adminOnly(auth);
+  const reports = await all(env,
+    `SELECT r.id, r.message_copy AS message, r.reason, r.created_at AS createdAt,
+       a.username AS reporter, b.id AS reportedId, b.username AS reported, b.status AS reportedStatus
+     FROM reports r LEFT JOIN users a ON a.id = r.reporter_id LEFT JOIN users b ON b.id = r.reported_id
+     ORDER BY r.id DESC LIMIT 100`);
+  return { reports };
+}, true);
+
+route("DELETE", "/admin/reports/:id", async ({ env, auth, params, ipHash }) => {
+  adminOnly(auth);
+  const done = await run(env, "DELETE FROM reports WHERE id = ?1", int(Number(params.id), 1, Number.MAX_SAFE_INTEGER));
+  if (!done.meta.changes) fail(404, "not_found");
+  await audit(env, auth.id, "admin_report_closed", ipHash);
+  return { ok: true };
+}, true);
+
+/* only disables or re-enables ordinary accounts; roles can never be changed here */
+route("POST", "/admin/users/:id/status", async ({ env, auth, params, body, ipHash }) => {
+  adminOnly(auth);
+  if (typeof body.disabled !== "boolean") fail(400, "invalid_input");
+  const id = str(params.id, 40, "invalid_input");
+  const done = await run(env, "UPDATE users SET status = ?1, updated_at = ?2 WHERE id = ?3 AND role != 'admin'", body.disabled ? "disabled" : "active", Date.now(), id);
+  if (!done.meta.changes) fail(404, "not_found");
+  if (body.disabled) await run(env, "DELETE FROM user_sessions WHERE user_id = ?1", id);
+  await audit(env, auth.id, (body.disabled ? "admin_disabled:" : "admin_enabled:") + id, ipHash);
+  return { ok: true };
+}, true);
+
 /* ---------- files ---------- */
 const VISIBLE_STORY = `s.expires_at > ?2 AND (s.user_id = ?1 OR (
   EXISTS (SELECT 1 FROM chats c JOIN chat_members a ON a.chat_id = c.id AND a.user_id = ?1
