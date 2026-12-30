@@ -192,6 +192,24 @@ test("password change needs the old password and ends other sessions", async () 
   assert.equal((await call(e, "GET", "/auth/me", { token: a.token })).status, 200);
   assert.equal((await call(e, "GET", "/auth/me", { token: other })).status, 401);
 });
+test("only an admin can read reports and disable ordinary accounts", async () => {
+  const e = env(), boss = await register(e, "boss"), user = await register(e, "sara"), bad = await register(e, "nima");
+  e.DB.sqlite.prepare("INSERT INTO reports (reporter_id, reported_id, message_id, message_copy, reason, created_at) VALUES (?, ?, 1, 'text', 'spam', 1)").run(user.user.id, bad.user.id);
+  assert.equal((await call(e, "GET", "/admin/reports", { token: user.token })).status, 403);
+  assert.equal((await call(e, "POST", `/admin/users/${bad.user.id}/status`, { token: user.token, body: { disabled: true } })).status, 403);
+  e.DB.sqlite.exec("UPDATE users SET role = 'admin', totp_nonce = 'n1' WHERE username = 'boss'");
+  const list = await call(e, "GET", "/admin/reports", { token: boss.token });
+  assert.equal(list.body.reports[0].reported, "nima");
+  assert.equal((await call(e, "POST", `/admin/users/${boss.user.id}/status`, { token: boss.token, body: { disabled: true } })).status, 404, "admins are protected");
+  assert.equal((await call(e, "POST", `/admin/users/${bad.user.id}/status`, { token: boss.token, body: { disabled: true } })).status, 200);
+  assert.equal((await login(e, "nima")).body.error, "account_disabled");
+  assert.equal((await call(e, "GET", "/user/progress", { token: bad.token })).status, 401);
+  assert.equal((await call(e, "POST", `/admin/users/${bad.user.id}/status`, { token: boss.token, body: { disabled: false } })).status, 200);
+  assert.equal((await login(e, "nima")).status, 200);
+  assert.equal((await call(e, "DELETE", `/admin/reports/${list.body.reports[0].id}`, { token: boss.token })).status, 200);
+  assert.equal((await call(e, "GET", "/admin/reports", { token: boss.token })).body.reports.length, 0);
+});
+
 test("admin needs TOTP, cannot use public recovery, and is audited", async () => {
   const e = env(); await register(e, "boss");
   e.DB.sqlite.exec("UPDATE users SET role = 'admin', totp_nonce = 'n1' WHERE username = 'boss'");

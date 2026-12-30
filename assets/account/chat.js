@@ -63,7 +63,7 @@
   const toast = text => { $("toast").textContent = text; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $("toast").textContent = ""; }, 4000); };
   const copy = text => navigator.clipboard.writeText(text).then(() => toast("کپی شد."), () => toast("کپی نشد."));
 
-  let A, me, chats = [], stories = [], open = null, lastActive = Date.now(), tab = "all";
+  let A, me, chats = [], stories = [], open = null, lastActive = Date.now(), lastNews = 0, tab = "all";
   const call = (path, method = "GET", body) => A.call(path, { method, body });
   const safe = work => async (...args) => {
     try { return await work(...args); }
@@ -253,7 +253,7 @@
     list.replaceChildren(...[
       inArchive ? row("back", "بازگشت از بایگانی", `${fa(archived.length)} گفتگو`, () => { tab = "all"; renderList(); }) : null,
       q.length > 1 ? row("search", "جستجو در همهٔ پیام‌ها", q, () => searchAll(q)) : null,
-      tab === "all" && !q && archived.length ? row("archive", "بایگانی", `${fa(archived.length)} گفتگو`, () => { tab = "archive"; renderList(); }) : null,
+      !inArchive && !q && archived.length ? row("archive", "بایگانی", `${fa(archived.length)} گفتگو`, () => { tab = "archive"; renderList(); }) : null,
       assistant,
       ...shown.map(c => {
         const d = draft(c.id);
@@ -1020,6 +1020,7 @@
       o.loaded = true; o.peerRead = data.peerRead; o.peerSeen = data.peerSeen; o.typing = data.typing;
       o.paintHead();
       if ((o.pinned && o.pinned.id) !== (data.pinned && data.pinned.id) || (data.pinned && o.pinned.body !== data.pinned.body)) { o.pinned = data.pinned; paintPin(o); }
+      if (!first && (data.messages.length || (data.typing && data.typing.length))) lastNews = Date.now();
       let arrived = 0;
       for (const m of data.messages) {
         o.rev = Math.max(o.rev, m.rev);
@@ -1170,21 +1171,22 @@
     loadStories().catch(() => {});
 
     for (const type of ["pointerdown", "keydown", "pointermove"]) addEventListener(type, () => { lastActive = Date.now(); }, { passive: true });
-    let ticks = 0, busy = false;
-    /* سهمیهٔ رایگان محدود است: در برگهٔ پنهان فقط اگر اعلان روشن باشد (هر دقیقه)، و در بی‌کاری کمتر */
+    let ticks = 0, busy = false, listAt = Date.now(), storiesAt = Date.now();
+    /* سهمیهٔ رایگان محدود است: گفتگوی داغ هر ۴ ثانیه، و هرچه آرام‌تر شود فاصله بیشتر (تا یک دقیقه).
+       در برگهٔ پنهان فقط اگر اعلان روشن باشد (هر دقیقه). */
     setInterval(async () => {
       ticks++;
       if (busy) return;
-      const hidden = document.hidden;
+      const hidden = document.hidden, quiet = Date.now() - Math.max(lastActive, lastNews);
       if (hidden && !(window.Notification && Notification.permission === "granted" && ticks % 15 === 0)) return;
-      if (!hidden && Date.now() - lastActive > 120000 && ticks % 5) return;
+      if (!hidden && ticks % (quiet < 30000 ? 1 : quiet < 120000 ? 2 : quiet < 600000 ? 5 : 15)) return;
       busy = true;
       try {
         if (hidden) await loadList();
         else {
           if (open) await refresh(open);
-          if (ticks % 5 === 0) await loadList();
-          if (ticks % 30 === 0) await loadStories();
+          if (Date.now() - listAt >= 20000) { listAt = Date.now(); await loadList(); }
+          if (Date.now() - storiesAt >= 120000) { storiesAt = Date.now(); await loadStories(); }
         }
       } catch (e) { if (e.status === 401) location.assign("../login/"); }
       finally { busy = false; }

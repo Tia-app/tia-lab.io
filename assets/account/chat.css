@@ -334,3 +334,9 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 /* بوم همیشه دقیقاً هم‌اندازهٔ کادر خودش */
 .t3d.lab{overflow:hidden}
 .t3d.lab>canvas,.t3d.lab>svg{position:absolute;inset:0;width:100%;height:100%}
+
+/* هدف‌های لمسی دست‌کم ۴۴ پیکسل */
+.icon{width:44px;height:44px}
+.tab{min-height:44px;min-width:44px;justify-content:center}
+/* تضاد کافی متن حباب خودی در پوستهٔ روشن */
+:root.light .msg.mine{background:var(--p-deep)}

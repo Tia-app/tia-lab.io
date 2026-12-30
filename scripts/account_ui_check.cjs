@@ -21,11 +21,13 @@ async function main() {
     fs.createReadStream(file).pipe(res);
   }).listen(SITE_PORT, "127.0.0.1");
 
-  let apiUrl = process.env.API_URL, api;
+  let apiUrl = process.env.API_URL, api, database, totpFor;
   if (!apiUrl) {
-    const { handle } = await import("../worker/tia-accounts/src/index.js");
+    const { handle, totpCode, totpSecret } = await import("../worker/tia-accounts/src/index.js");
     const { createD1 } = await import("../worker/tia-accounts/test/d1.mjs");
     const env = { DB: createD1(), PEPPER: "ui-test-pepper-0123456789-0123456789", ALLOWED_ORIGINS: SITE.slice(0, -1) };
+    database = env.DB.sqlite;
+    totpFor = async nonce => totpCode(await totpSecret(env.PEPPER, nonce), Math.floor(Date.now() / 30000));
     api = http.createServer(async (req, res) => {
       const chunks = [];
       for await (const c of req) chunks.push(c);
@@ -185,6 +187,8 @@ async function main() {
     step("recovery with a one-time code");
 
     /* 8. گفتگو: دو کاربر */
+    /* دستگاه‌های مرحله‌های قبل دیگر لازم نیستند؛ بازماندنشان ماشین دوهسته‌ای CI را خفه می‌کند */
+    await one.context().close(); await two.context().close();
     const phone = await device(true, { width: 360, height: 740 });
     await register(phone, "mina"); await phone.waitForURL(/dashboard/);
     await three.goto(SITE + "account/chat/"); await three.waitForSelector("#new");
@@ -344,6 +348,26 @@ async function main() {
     await three.evaluate(() => localStorage.setItem("tia_theme", "light"));
     await three.goto(SITE + "account/chat/"); await three.click(".chats >> text=بایگانی"); await three.click(".chats button.chat >> text=کلاس علوم"); await three.waitForSelector(".poll >> nth=0"); await three.waitForTimeout(600); await shot(three, "light-chat");
     await three.goto(SITE + "account/dashboard/"); await three.waitForSelector(".radar"); await shot(three, "light-dashboard");
+
+    /* مدیر: ورود با کد یک‌بارمصرف، دیدن گزارش، مسدودکردن و بستن */
+    if (database) {
+      const boss = await device();
+      await register(boss, "boss"); await boss.waitForURL(/dashboard/);
+      const bad = await device();
+      await register(bad, "troll"); await bad.waitForURL(/dashboard/);
+      database.exec("UPDATE users SET role = 'admin', totp_nonce = 'n1' WHERE username = 'boss'; DELETE FROM user_sessions WHERE user_id = (SELECT id FROM users WHERE username = 'boss')");
+      database.exec("INSERT INTO reports (reporter_id, reported_id, message_id, message_copy, reason, created_at) SELECT (SELECT id FROM users WHERE username = 'boss'), id, 1, '<b>bad</b>', 'spam', 1 FROM users WHERE username = 'troll'");
+      const admin = await device();
+      await login(admin, "boss");
+      await admin.waitForSelector("[name=totp]", { state: "visible" });
+      await admin.fill("[name=totp]", await totpFor("n1")); await admin.click("button[type=submit]");
+      await admin.waitForURL(/dashboard/); await admin.waitForSelector("text=<b>bad</b>");
+      await admin.click("text=مسدودکردن حساب"); await admin.waitForSelector("text=فعال‌کردن حساب");
+      assert.equal(database.prepare("SELECT status FROM users WHERE username = 'troll'").get().status, "disabled");
+      await admin.click("text=بستن گزارش"); await admin.waitForSelector("text=گزارشی در انتظار رسیدگی نیست.");
+      await shot(admin, "admin-reports");
+      step("admin: TOTP sign-in, reports, disable account");
+    }
 
     assert.deepEqual(errors, []);
     step("no page errors or CSP violations");
