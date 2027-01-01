@@ -1,0 +1,50 @@
+name: Rebuild biology modules
+
+on:
+  push:
+    branches:
+      - biology-teacher-feedback
+    paths:
+      - 'tools/biology-rebuild.trigger'
+
+permissions:
+  contents: write
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: biology-teacher-feedback
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install build tools
+        run: npm install --no-save --no-audit --no-fund esbuild acorn
+      - name: Rebuild optimized site assets
+        run: |
+          python3 tools/bundle.py --expand
+          python3 tools/bundle.py
+          python3 tools/build_sw.py
+          node --check assets/bio2.js
+          node --check assets/bio4.js
+          node --check assets/bio5.js
+          git diff --check
+      - name: Commit generated files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Generated assets already match the sources."
+            exit 0
+          fi
+          git commit -m "Build updated biology learning modules"
+          git push origin HEAD:biology-teacher-feedback
