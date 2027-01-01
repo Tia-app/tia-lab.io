@@ -1,6 +1,9 @@
 name: Rebuild biology modules
 
 on:
+  pull_request:
+    branches:
+      - main
   push:
     branches:
       - biology-teacher-feedback
