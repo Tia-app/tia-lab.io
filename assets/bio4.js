@@ -82,7 +82,7 @@ E["8-12"]=h=>{
   };
   const draw=()=>{
    if(auto){t+=.02;g("aan").value=Math.round(70+70*Math.sin(t))}
-   const flex=clamp(+g("aan").value/140,0,1),th=flex*1.22;
+   const flex=clamp(+g("aan").value/140,0,1),th=flex*140*Math.PI/180;
    const S=[300,60],El=[300,290],dir=[Math.sin(th),Math.cos(th)],F=[El[0]+220*dir[0],El[1]+220*dir[1]];
    const bInsert=[El[0]+48*dir[0],El[1]+48*dir[1]],tInsert=[El[0]-48*dir[0],El[1]-48*dir[1]];
    const bOrigin=[330,105],tOrigin=[270,105];
