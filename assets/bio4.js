@@ -67,45 +67,169 @@ E["8-12"]=h=>{
  const L=B.layout(h,"#ff7a5c");
  L.vis.innerHTML='<div class="btabs" id="t12"></div><div id="v12"></div>';const v=g("v12");
  const arm=()=>{
-  v.innerHTML='<div class="bnote">نوار را حرکت بده: صفر درجه یعنی آرنج صاف و ۱۴۰ درجه یعنی آرنج خم. در هر حرکت، یک ماهیچه منقبض و ماهیچهٔ مقابل شل و کشیده می‌شود.</div><canvas id="ac" width="900" height="520" style="width:100%;border-radius:16px;background:radial-gradient(120% 90% at 50% 20%,#14203a,#050914);border:1px solid var(--line)" aria-label="نمای تعاملی حرکت آرنج و ماهیچه‌های دوسر و سه‌سر"></canvas><div class="bctl"><label>زاویهٔ خم‌شدن آرنج <input type="range" id="aan" min="0" max="140" value="0"></label><button class="bbtn" id="aau">حرکت خودکار</button></div><div class="bstat"><div><b id="abi">—</b><small>ماهیچهٔ دوسر بازو</small></div><div><b id="atr">—</b><small>ماهیچهٔ سه‌سر بازو</small></div></div><div class="bnote" id="armnote" aria-live="polite"></div>';
-  const x=g("ac").getContext("2d");let auto=false,t=0;
-  g("aau").onclick=e=>{auto=!auto;e.target.classList.toggle("on",auto);e.target.textContent=auto?"توقف حرکت خودکار":"حرکت خودکار"};
-  const spindle=(a,b,w,col)=>{
+  v.innerHTML='<div class="bnote">مدل تازهٔ بازو: در نمای آناتومی، حجم و مسیر ماهیچه‌ها دیده می‌شود؛ در نمای بیرونی، فرم طبیعی دست و پوست را ببین. زاویهٔ آرنج را تغییر بده تا شکل هر دو نما همراه حرکت عوض شود.</div><canvas id="ac" width="1000" height="620" style="width:100%;border-radius:18px;background:radial-gradient(120% 100% at 45% 25%,#26354a,#0a111c 72%);border:1px solid var(--line)" aria-label="مدل آناتومیکی بازو با حرکت طبیعی آرنج، ماهیچه‌های دوسر و سه‌سر"></canvas><div class="bctl"><label>زاویهٔ خم‌شدن آرنج <input type="range" id="aan" min="0" max="140" value="15"></label><button class="bbtn on" id="aar">نمای آناتومی</button><button class="bbtn" id="aao">نمای بیرونی</button><button class="bbtn" id="aau">حرکت خودکار</button></div><div class="bstat"><div><b id="abi">—</b><small>ماهیچهٔ دوسر بازو</small></div><div><b id="atr">—</b><small>ماهیچهٔ سه‌سر بازو</small></div><div><b id="ael">—</b><small>زاویهٔ آرنج</small></div></div><div class="bnote" id="armnote" aria-live="polite"></div>';
+  const canvas=g("ac"),x=canvas.getContext("2d");let auto=false,t=0,anatomy=true;
+  const pal={
+   bg:"#0a111c",bone:["#c9b99a","#f3e4c4","#8e8068"],
+   biceps:["#7a2028","#cf514d","#f18a72"],triceps:["#542b36","#a94349","#db7669"],
+   deltoid:["#6e2632","#b9474b","#e57b6c"],skin:["#9b5f4c","#d99b77","#f0c19b","#78483d"],
+   tendon:["#b9aa91","#eee1c6","#8d806d"],vein:"#8d4d49",ink:"#f0e7d9",muted:"#aab8c8"
+  };
+  const path=(pts,fill,stroke=null,lw=1)=>{
+   x.beginPath();x.moveTo(pts[0][0],pts[0][1]);
+   for(let i=1;i<pts.length;i++)x.lineTo(pts[i][0],pts[i][1]);
+   x.closePath();if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.strokeStyle=stroke;x.lineWidth=lw;x.stroke()}
+  };
+  const limb=(a,b,wa,wb,colors,shadow=true)=>{
+   const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
+   const gr=x.createLinearGradient(a[0]-nx*wa,a[1]-ny*wa,a[0]+nx*wa,a[1]+ny*wa);
+   gr.addColorStop(0,colors[2]);gr.addColorStop(.22,colors[0]);gr.addColorStop(.5,colors[1]);gr.addColorStop(.82,colors[0]);gr.addColorStop(1,colors[2]);
+   x.beginPath();x.moveTo(a[0]+nx*wa,a[1]+ny*wa);
+   x.bezierCurveTo(a[0]+dx*.25+nx*wa*1.06,a[1]+dy*.25+ny*wa*1.06,b[0]-dx*.12+nx*wb,b[1]-dy*.12+ny*wb,b[0]+nx*wb,b[1]+ny*wb);
+   x.quadraticCurveTo(b[0]+dx*.04,b[1]+dy*.04,b[0]-nx*wb,b[1]-ny*wb);
+   x.bezierCurveTo(b[0]-dx*.12-nx*wb,b[1]-dy*.12-ny*wb,a[0]+dx*.25-nx*wa*1.06,a[1]+dy*.25-ny*wa*1.06,a[0]-nx*wa,a[1]-ny*wa);
+   x.closePath();if(shadow){x.save();x.shadowColor="#0009";x.shadowBlur=18;x.shadowOffsetX=8;x.shadowOffsetY=10;x.fillStyle=gr;x.fill();x.restore()}else{x.fillStyle=gr;x.fill()}
+   return{nx,ny,len};
+  };
+  const muscle=(a,b,w,colors,side=1,bulk=1)=>{
+   const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,nx=(-dy/len)*side,ny=(dx/len)*side;
+   const belly=Math.min(len*.25,w*1.55)*bulk,wa=w*.42,tip=w*.28;
+   const gr=x.createLinearGradient(a[0]-nx*w,a[1]-ny*w,a[0]+nx*w,a[1]+ny*w);
+   gr.addColorStop(0,colors[0]);gr.addColorStop(.35,colors[1]);gr.addColorStop(.52,colors[2]);gr.addColorStop(.72,colors[1]);gr.addColorStop(1,colors[0]);
+   x.beginPath();x.moveTo(a[0]+nx*tip,a[1]+ny*tip);
+   x.bezierCurveTo(a[0]+dx*.2+nx*(w*.9),a[1]+dy*.2+ny*(w*.9),a[0]+dx*.37+nx*belly,a[1]+dy*.37+ny*belly,a[0]+dx*.58+nx*belly*.84,a[1]+dy*.58+ny*belly*.84);
+   x.bezierCurveTo(a[0]+dx*.82+nx*(w*.75),a[1]+dy*.82+ny*(w*.75),b[0]-dx*.08+nx*tip,b[1]-dy*.08+ny*tip,b[0],b[1]);
+   x.bezierCurveTo(b[0]-dx*.08-nx*tip,b[1]-dy*.08-ny*tip,a[0]+dx*.82-nx*(w*.75),a[1]+dy*.82-ny*(w*.75),a[0]+dx*.58-nx*belly*.84,a[1]+dy*.58-ny*belly*.84);
+   x.bezierCurveTo(a[0]+dx*.37-nx*belly,a[1]+dy*.37-ny*belly,a[0]+dx*.2-nx*(w*.9),a[1]+dy*.2-ny*(w*.9),a[0]-nx*tip,a[1]-ny*tip);
+   x.closePath();x.save();x.shadowColor="#0009";x.shadowBlur=12;x.shadowOffsetY=5;x.fillStyle=gr;x.fill();x.restore();
+   x.strokeStyle="#f7b2a044";x.lineWidth=1.2;x.stroke();
+   // ظریف‌کاری الیاف در راستای طول ماهیچه
+   for(let j=-2;j<=2;j++){
+    const off=j*w*.13;x.beginPath();
+    x.moveTo(a[0]+dx*.2+nx*off,a[1]+dy*.2+ny*off);
+    x.quadraticCurveTo(a[0]+dx*.49+nx*(off+side*belly*.24),a[1]+dy*.49+ny*(off+side*belly*.24),a[0]+dx*.8+nx*off*.65,a[1]+dy*.8+ny*off*.65);
+    x.strokeStyle=j===0?"#ffd0b044":"#3c121c44";x.lineWidth=j===0?2:1;x.stroke();
+   }
+   x.strokeStyle="#ffd5bd55";x.lineWidth=2;x.beginPath();x.moveTo(a[0]+nx*tip*.3,a[1]+ny*tip*.3);x.quadraticCurveTo(a[0]+dx*.35+nx*belly*.6,a[1]+dy*.35+ny*belly*.6,a[0]+dx*.63+nx*belly*.45,a[1]+dy*.63+ny*belly*.45);x.stroke();
+  };
+  const tendon=(a,b,w=8)=>{
    const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
    const gr=x.createLinearGradient(a[0]-nx*w,a[1]-ny*w,a[0]+nx*w,a[1]+ny*w);
-   gr.addColorStop(0,col[0]);gr.addColorStop(.5,col[1]);gr.addColorStop(1,col[0]);
-   x.fillStyle=gr;x.beginPath();x.moveTo(...a);
-   x.bezierCurveTo(a[0]+dx*.25+nx*w*1.6,a[1]+dy*.25+ny*w*1.6,a[0]+dx*.75+nx*w*1.6,a[1]+dy*.75+ny*w*1.6,...b);
-   x.bezierCurveTo(a[0]+dx*.75-nx*w*1.6,a[1]+dy*.75-ny*w*1.6,a[0]+dx*.25-nx*w*1.6,a[1]+dy*.25-ny*w*1.6,...a);
-   x.fill();x.strokeStyle="#00000055";x.lineWidth=1.5;x.stroke();
-   for(let i=1;i<6;i++){const k=i/6;x.strokeStyle="#ffffff30";x.beginPath();x.moveTo(a[0]+dx*k+nx*w*.8,a[1]+dy*k+ny*w*.8);x.lineTo(a[0]+dx*k-nx*w*.8,a[1]+dy*k-ny*w*.8);x.stroke()}
+   gr.addColorStop(0,pal.tendon[2]);gr.addColorStop(.45,pal.tendon[1]);gr.addColorStop(1,pal.tendon[0]);
+   x.strokeStyle=gr;x.lineWidth=w;x.lineCap="round";x.beginPath();x.moveTo(...a);x.quadraticCurveTo(a[0]+dx*.6+nx*w*.2,a[1]+dy*.6+ny*w*.2,...b);x.stroke();
+   x.strokeStyle="#fff0d477";x.lineWidth=1.5;x.beginPath();x.moveTo(a[0]-nx*w*.25,a[1]-ny*w*.25);x.lineTo(b[0]-nx*w*.25,b[1]-ny*w*.25);x.stroke();
+  };
+  const bone=(a,b,w=13)=>{
+   const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
+   const gr=x.createLinearGradient(a[0]-nx*w,a[1]-ny*w,a[0]+nx*w,a[1]+ny*w);
+   gr.addColorStop(0,"#706b62");gr.addColorStop(.25,pal.bone[0]);gr.addColorStop(.55,pal.bone[1]);gr.addColorStop(.8,pal.bone[0]);gr.addColorStop(1,"#716b61");
+   x.lineCap="round";x.strokeStyle=gr;x.lineWidth=w*2;x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke();
+   x.strokeStyle="#fff0d588";x.lineWidth=2;x.beginPath();x.moveTo(a[0]-nx*w*.35,a[1]-ny*w*.35);x.lineTo(b[0]-nx*w*.35,b[1]-ny*w*.35);x.stroke();
+  };
+  const joint=(p,r)=>{
+   const gr=x.createRadialGradient(p[0]-r*.3,p[1]-r*.4,2,p[0],p[1],r);
+   gr.addColorStop(0,"#f2dfbd");gr.addColorStop(.65,"#c5ae8a");gr.addColorStop(1,"#746550");
+   x.fillStyle=gr;x.beginPath();x.arc(p[0],p[1],r,0,Math.PI*2);x.fill();x.strokeStyle="#f3e2c077";x.lineWidth=2;x.stroke();
+  };
+  const label=(text,from,to,color)=>{
+   x.save();x.strokeStyle=color;x.fillStyle=pal.ink;x.lineWidth=1.5;x.beginPath();x.moveTo(...from);x.lineTo(...to);x.lineTo(to[0]+(to[0]<from[0]?-18:18),to[1]);x.stroke();
+   x.beginPath();x.arc(from[0],from[1],3,0,Math.PI*2);x.fillStyle=color;x.fill();
+   x.font="600 17px Vazirmatn";x.textAlign=to[0]<from[0]?"right":"left";x.fillStyle=pal.ink;x.fillText(text,to[0]+(to[0]<from[0]?-24:24),to[1]+6);x.restore();
+  };
+  const drawHand=(wrist,dir,skin)=>{
+   const nx=-dir[1],ny=dir[0],base=[wrist[0]+dir[0]*12,wrist[1]+dir[1]*12],end=[wrist[0]+dir[0]*82,wrist[1]+dir[1]*82];
+   const gr=x.createLinearGradient(base[0]-nx*24,base[1]-ny*24,base[0]+nx*24,base[1]+ny*24);
+   gr.addColorStop(0,skin[2]);gr.addColorStop(.34,skin[1]);gr.addColorStop(.72,skin[0]);gr.addColorStop(1,skin[3]);
+   x.beginPath();x.moveTo(base[0]+nx*20,base[1]+ny*20);
+   x.quadraticCurveTo(end[0]+nx*21,end[1]+ny*21,end[0]+nx*8,end[1]+ny*8);
+   x.quadraticCurveTo(end[0]+dir[0]*11,end[1]+dir[1]*11,end[0]-nx*9,end[1]-ny*9);
+   x.quadraticCurveTo(base[0]-nx*22+dir[0]*38,base[1]-ny*22+dir[1]*38,base[0]-nx*20,base[1]-ny*20);
+   x.closePath();x.fillStyle=gr;x.fill();x.strokeStyle="#f4c5a577";x.lineWidth=2;x.stroke();
+   // شست
+   x.beginPath();x.moveTo(base[0]-nx*17,base[1]-ny*17);
+   x.quadraticCurveTo(base[0]-nx*39+dir[0]*14,base[1]-ny*39+dir[1]*14,base[0]-nx*34+dir[0]*37,base[1]-ny*34+dir[1]*37);
+   x.quadraticCurveTo(base[0]-nx*26+dir[0]*48,base[1]-ny*26+dir[1]*48,base[0]-nx*15+dir[0]*46,base[1]-ny*15+dir[1]*46);
+   x.strokeStyle=skin[1];x.lineWidth=17;x.lineCap="round";x.stroke();
+   x.strokeStyle="#ffd4b477";x.lineWidth=2;x.beginPath();x.moveTo(base[0]+nx*5,base[1]+ny*5);x.quadraticCurveTo(end[0],end[1],end[0]+nx*4,end[1]+ny*4);x.stroke();
+  };
+  const drawOuter=(S,El,F,flex)=>{
+   // شانه، بازو و ساعد با حجم و سایهٔ پیوسته
+   limb(S,El,67,43,pal.skin);
+   const shoulder=x.createRadialGradient(S[0]-20,S[1]-18,4,S[0],S[1],74);
+   shoulder.addColorStop(0,pal.skin[2]);shoulder.addColorStop(.5,pal.skin[1]);shoulder.addColorStop(1,pal.skin[3]);
+   x.fillStyle=shoulder;x.beginPath();x.ellipse(S[0]-3,S[1]+18,71,76,-.25,0,Math.PI*2);x.fill();
+   limb(El,F,43,29,pal.skin);
+   joint(El,34);
+   drawHand(F,[(F[0]-El[0])/Math.hypot(F[0]-El[0],F[1]-El[1]),(F[1]-El[1])/Math.hypot(F[0]-El[0],F[1]-El[1])],pal.skin);
+   // شیارهای طبیعی کنار آرنج و مچ
+   const dx=F[0]-El[0],dy=F[1]-El[1],len=Math.hypot(dx,dy),nx=-dy/len,ny=dx/len;
+   x.strokeStyle="#633d3755";x.lineWidth=3;x.beginPath();x.moveTo(El[0]+nx*28,El[1]+ny*28);x.quadraticCurveTo(El[0]+dx*.12+nx*35,El[1]+dy*.12+ny*35,El[0]+dx*.23+nx*28,El[1]+dy*.23+ny*28);x.stroke();
+   x.strokeStyle="#f8d1b088";x.lineWidth=2;x.beginPath();x.moveTo(F[0]-nx*22,F[1]-ny*22);x.quadraticCurveTo(F[0]-dx*.08-nx*25,F[1]-dy*.08-ny*25,F[0]-dx*.17-nx*19,F[1]-dy*.17-ny*19);x.stroke();
+   x.fillStyle="#e8c3a4";x.font="600 18px Vazirmatn";x.textAlign="center";x.fillText("نمای بیرونی بازو",760,95);
+   x.fillStyle=pal.muted;x.font="14px Vazirmatn";x.fillText("فرم پیوستهٔ شانه، بازو، آرنج و ساعد",760,124);
+   label("شانه",S, [650,190],"#eab58e");label("آرنج",El,[620,360],"#eab58e");
+  };
+  const drawAnatomy=(S,El,F,dir,flex)=>{
+   const bStart=[S[0]-12,S[1]+34],tStart=[S[0]+40,S[1]+50];
+   const bEnd=[El[0]-dir[0]*16-20,El[1]-dir[1]*16+5],tEnd=[El[0]+dir[0]*7+22,El[1]+dir[1]*7];
+   // استخوان‌های زیرین، سر استخوان و مفصل
+   bone([S[0]+5,S[1]+48],[El[0],El[1]-4],13);
+   bone([El[0]-10,El[1]+12],[F[0]-dir[0]*25,F[1]-dir[1]*25],9);
+   bone([El[0]+12,El[1]+17],[F[0]+dir[1]*18,F[1]-dir[0]*18],7);
+   // سر شانه و عضلهٔ دلتوئید
+   const dg=x.createLinearGradient(S[0]-65,S[1]-20,S[0]+55,S[1]+95);
+   dg.addColorStop(0,pal.deltoid[0]);dg.addColorStop(.48,pal.deltoid[1]);dg.addColorStop(1,pal.deltoid[2]);
+   x.beginPath();x.moveTo(S[0]-56,S[1]+5);x.bezierCurveTo(S[0]-58,S[1]-44,S[0]+22,S[1]-48,S[0]+63,S[1]+10);x.bezierCurveTo(S[0]+66,S[1]+55,S[0]+31,S[1]+85,S[0]+8,S[1]+100);x.bezierCurveTo(S[0]-8,S[1]+65,S[0]-34,S[1]+37,S[0]-56,S[1]+5);x.closePath();x.fillStyle=dg;x.fill();
+   x.strokeStyle="#f2a08a66";x.lineWidth=2;x.stroke();
+   for(let i=0;i<5;i++){x.beginPath();x.moveTo(S[0]-38+i*16,S[1]+2);x.quadraticCurveTo(S[0]-15+i*10,S[1]+45,S[0]+8+i*6,S[1]+87);x.strokeStyle="#421a2b55";x.lineWidth=2;x.stroke()}
+   // ماهیچهٔ دوسر در جلوی بازو و ماهیچهٔ سه‌سر در پشت آن
+   const bBulk=1+flex*.2,tBulk=1+(1-flex)*.12;
+   muscle(bStart,bEnd,31+flex*12,pal.biceps,-1,bBulk);
+   muscle(tStart,tEnd,34+(1-flex)*5,pal.triceps,1,tBulk);
+   // ماهیچهٔ بازویی در لایهٔ عمقی
+   muscle([S[0]+3,S[1]+104],[El[0]-dir[0]*6,El[1]-dir[1]*8],20,pal.deltoid,-1,.9);
+   // زردپی دوسر به استخوان زند زبرین و زردپی سه‌سر به زائدهٔ آرنج
+   tendon(bEnd,[El[0]-dir[0]*18+dir[1]*18,El[1]-dir[1]*18-dir[0]*18],7);
+   tendon(tEnd,[El[0]+dir[1]*20,El[1]-dir[0]*20],8);
+   // گروه ماهیچه‌های ساعد روی استخوان‌ها
+   const wristMid=[F[0]-dir[0]*13,F[1]-dir[1]*13];
+   muscle([El[0]-dir[1]*18,El[1]+dir[0]*18],wristMid,25,pal.deltoid,-1,.95);
+   muscle([El[0]+dir[1]*19,El[1]-dir[0]*19],[F[0]+dir[1]*8,F[1]-dir[0]*8],21,pal.biceps,1,.9);
+   tendon([F[0]-dir[1]*13,F[1]+dir[0]*13],[F[0]+dir[1]*6,F[1]-dir[0]*6],5);
+   joint(El,34);joint(S,39);
+   // لبهٔ فاشیا و مرزبندی دو گروه عضلانی
+   x.strokeStyle="#f4c2aa66";x.lineWidth=2;x.beginPath();x.moveTo(S[0]-60,S[1]+65);x.quadraticCurveTo(S[0]-5,S[1]+145,El[0]-46,El[1]-25);x.stroke();
+   x.fillStyle=pal.ink;x.font="600 18px Vazirmatn";x.textAlign="center";x.fillText("نمای آناتومی",760,95);
+   x.fillStyle=pal.muted;x.font="14px Vazirmatn";x.fillText("ماهیچه‌ها، زردپی‌ها و استخوان‌ها",760,124);
+   label("دوسر بازویی",[(bStart[0]+bEnd[0])*.5-30,(bStart[1]+bEnd[1])*.5],[690,220],"#f18a72");
+   label("سه‌سر بازویی",[(tStart[0]+tEnd[0])*.5+30,(tStart[1]+tEnd[1])*.5],[690,305],"#db7669");
+   label("زردپی",bEnd,[655,390],"#e4d4b4");
+   label("استخوان بازو",[(S[0]+El[0])*.5+8,(S[1]+El[1])*.5],[690,455],"#d6c7a8");
+   label("ساعد",wristMid,[690,520],"#aab8c8");
   };
   const draw=()=>{
-   if(auto){t+=.02;g("aan").value=Math.round(70+70*Math.sin(t))}
-   const flex=clamp(+g("aan").value/140,0,1),th=flex*140*Math.PI/180;
-   const S=[300,60],El=[300,290],dir=[Math.sin(th),Math.cos(th)],F=[El[0]+220*dir[0],El[1]+220*dir[1]];
-   const bInsert=[El[0]+48*dir[0],El[1]+48*dir[1]],tInsert=[El[0]-48*dir[0],El[1]-48*dir[1]];
-   const bOrigin=[330,105],tOrigin=[270,105];
-   x.clearRect(0,0,900,520);x.save();x.translate(150,10);x.lineCap="round";
-   x.strokeStyle="#efe4c8";x.lineWidth=28;x.beginPath();x.moveTo(...S);x.lineTo(...El);x.stroke();
-   x.lineWidth=23;x.beginPath();x.moveTo(...El);x.lineTo(...F);x.stroke();
-   spindle(bOrigin,bInsert,8+12*flex,["#8c2a24","#ef7669"]);
-   spindle(tOrigin,tInsert,8+12*(1-flex),["#31547b","#70a6d8"]);
-   x.strokeStyle="#fff4d7";x.lineWidth=5;
-   x.beginPath();x.moveTo(...bInsert);x.lineTo(El[0]+25*dir[0],El[1]+25*dir[1]);x.stroke();
-   x.beginPath();x.moveTo(...tInsert);x.lineTo(El[0]-25*dir[0],El[1]-25*dir[1]);x.stroke();
-   x.fillStyle="#d9caa4";x.beginPath();x.arc(...El,20,0,Math.PI*2);x.fill();x.beginPath();x.arc(...S,25,0,Math.PI*2);x.fill();
-   x.fillStyle="#fff";x.font="15px Vazirmatn";x.textAlign="center";
-   x.fillText("ماهیچهٔ دوسر",bOrigin[0]+60,90);x.fillText("ماهیچهٔ سه‌سر",tOrigin[0]-55,90);
-   x.fillStyle="#a9b8d4";x.font="13px Vazirmatn";x.fillText("استخوان بازو",S[0]-74,190);x.fillText("مفصل آرنج",El[0]+78,El[1]-18);x.fillText("استخوان ساعد",F[0]+35,F[1]+24);
+   if(auto){t+=.018;g("aan").value=Math.round(70+70*Math.sin(t))}
+   const degrees=+g("aan").value,flex=clamp(degrees/140,0,1),theta=degrees*Math.PI/180;
+   x.clearRect(0,0,1000,620);
+   // خطوط راهنمای کم‌رنگ پشت مدل
+   x.save();x.strokeStyle="#ffffff0a";x.lineWidth=1;
+   for(let y=55;y<600;y+=55){x.beginPath();x.moveTo(35,y);x.lineTo(965,y);x.stroke()}
+   x.restore();
+   const S=[365,105],El=[430,350],dir=[-Math.sin(theta),Math.cos(theta)],F=[El[0]+dir[0]*215,El[1]+dir[1]*215];
+   x.save();
+   if(anatomy)drawAnatomy(S,El,F,dir,flex);else drawOuter(S,El,F,flex);
+   x.restore();
    const bState=flex>.55?"منقبض و کوتاه‌تر":flex<.45?"شل‌تر و کشیده‌تر":"در حال تغییر";
    const tState=flex<.45?"منقبض و کوتاه‌تر":flex>.55?"شل‌تر و کشیده‌تر":"در حال تغییر";
-   g("abi").textContent=bState;g("atr").textContent=tState;
-   g("armnote").textContent=flex>.55?"خم‌شدن آرنج: دوسر بازو منقبض می‌شود و سه‌سر بازو شل و کشیده می‌شود.":flex<.45?"صاف‌شدن آرنج: سه‌سر بازو منقبض می‌شود و دوسر بازو شل و کشیده می‌شود.":"در میانهٔ حرکت، وضعیت هر دو ماهیچه به‌تدریج تغییر می‌کند.";
-   x.restore();
+   g("abi").textContent=bState;g("atr").textContent=tState;g("ael").textContent=degrees+"°";
+   g("armnote").textContent=flex>.55?"خم‌شدن آرنج: دوسر بازویی فعال‌تر و کوتاه‌تر می‌شود؛ سه‌سر بازویی در سمت مقابل کشیده‌تر می‌شود.":flex<.45?"صاف‌شدن آرنج: سه‌سر بازویی فعال‌تر می‌شود و دوسر بازویی کشیده‌تر است.":"در میانهٔ حرکت، طول و برجستگی ظاهری هر دو گروه عضلانی به‌تدریج تغییر می‌کند.";
   };
-  loop(g("ac"),draw);
-  L.set("دوسر و سه‌سر؛ ماهیچه‌های متقابل","<p>ماهیچهٔ دوسر و سه‌سر بازو یک جفت ماهیچهٔ متقابل‌اند. هنگام <b>خم‌کردن آرنج</b>، دوسر منقبض و کوتاه‌تر می‌شود و سه‌سر شل و کشیده‌تر می‌شود.</p><p>هنگام <b>صاف‌کردن آرنج</b>، سه‌سر منقبض و کوتاه‌تر می‌شود و دوسر شل و کشیده‌تر می‌شود. استخوان ساعد حول مفصل آرنج می‌چرخد و زردپی‌ها نیرو را به استخوان منتقل می‌کنند.</p>","ماهیچه با انقباض می‌تواند استخوان را بکشد؛ برای حرکت در جهت مخالف، ماهیچهٔ مقابل فعال می‌شود.","#ff7a5c");
+  g("aar").onclick=()=>{anatomy=true;g("aar").classList.add("on");g("aao").classList.remove("on");draw()};
+  g("aao").onclick=()=>{anatomy=false;g("aao").classList.add("on");g("aar").classList.remove("on");draw()};
+  g("aau").onclick=e=>{auto=!auto;e.target.classList.toggle("on",auto);e.target.textContent=auto?"توقف حرکت خودکار":"حرکت خودکار"};
+  g("aan").oninput=()=>{if(auto){auto=false;g("aau").classList.remove("on");g("aau").textContent="حرکت خودکار"}draw()};
+  draw();loop(canvas,draw);
+  L.set("دوسر و سه‌سر؛ ماهیچه‌های متقابل","<p>ماهیچهٔ دوسر بازویی در جلوی بازو و ماهیچهٔ سه‌سر بازویی در پشت آن قرار دارد. هنگام خم‌کردن آرنج، دوسر بازویی منقبض می‌شود و سه‌سر بازویی در سمت مقابل کشیده‌تر می‌شود.</p><p>برای صاف‌کردن آرنج، سه‌سر بازویی منقبض می‌شود و دوسر بازویی کشیده‌تر می‌شود. استخوان ساعد در مفصل آرنج می‌چرخد و زردپی‌ها نیروی ماهیچه را به استخوان منتقل می‌کنند.</p>","نمای آناتومی آموزشی و ساده‌شده است؛ شکل و رنگ‌ها برای نمایش لایه‌های ماهیچه‌ای طراحی شده‌اند و مقیاس واقعی بدن نیستند.","#ff7a5c");
  };
  const joint=()=>{
   v.innerHTML='<div class="btabs" id="jt"></div><canvas id="jc" width="900" height="420" style="width:100%;border-radius:16px;background:radial-gradient(120% 90% at 50% 20%,#14203a,#050914);border:1px solid var(--line);touch-action:none"></canvas><div class="bctl"><label id="jl">زاویه <input type="range" id="jan" min="-100" max="100" value="0"></label></div><div class="bnote" id="jnote"></div>';
