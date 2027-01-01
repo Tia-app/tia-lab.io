@@ -16,26 +16,63 @@ E["8-14"]=h=>{
   {n:"پاراتیروئید",x:470,y:158,c:"#f0bb72",h:"هورمون پاراتیروئید (زیادکردن کلسیم خون)",t:"استخوان، کلیه، روده",f:"چهار غدهٔ کوچک پشت تیروئید."},
   {n:"فوق‌کلیه",x:560,y:262,c:"#ff6b81",h:"آدرنالین و کورتیزول (مقابله با فشار روحی و جسمی)",t:"قلب، ماهیچه‌ها، کبد",f:"آدرنالین ضربان قلب را سریع می‌کند."},
   {n:"لوزالمعده",x:470,y:282,c:"#a99aff",h:"انسولین (کم‌کردن قند خون) و گلوکاگون (زیادکردن قند خون)",t:"کبد، ماهیچه، بافت چربی",f:"کمبود انسولین یا اثر نکردن آن به دیابت می‌انجامد."},
-  {n:"غدهٔ جنسی",x:500,y:355,c:"#6fb0ff",h:"استروژن و پروژسترون (تخمدان) · تستوسترون (بیضه)",t:"اندام‌های تولید مثل و بدن",f:"صفات ثانویهٔ جنسی را در بلوغ پدید می‌آورند."}];
- V.innerHTML=`<div class="kchips" id="en_c"></div>`;const [c,x]=cvs(V,1000,440);let sel=0,t=0;
- V.insertAdjacentHTML("beforeend",`<table class="kt" id="en_t"></table>`);
- const show=()=>{const q=G[sel];g("en_t").innerHTML=`<tr><th>غده</th><td>${q.n}</td></tr><tr><th>هورمون‌ها</th><td>${q.h}</td></tr><tr><th>اندام هدف</th><td>${q.t}</td></tr><tr><th>نکته</th><td>${q.f}</td></tr>`;L.set(q.n,`<p><b>هورمون‌ها:</b> ${q.h}.</p><p><b>اندام هدف:</b> ${q.t}.</p><p>${q.f}</p><p>هورمون‌ها در خون می‌گردند ولی فقط روی یاخته‌هایی اثر می‌گذارند که گیرندهٔ آن‌ها را دارند.</p>`,"جای غده‌ها در شکل ساده شده است.")};
- pick(g("en_c"),G.map(a=>a.n),i=>{sel=i;show()});
- c.addEventListener("pointerdown",e=>{const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*1000,py=(e.clientY-r.top)/r.height*440;let b=-1,bd=40;G.forEach((q,i)=>{const d=Math.hypot(px-q.x,py-q.y);if(d<bd){bd=d;b=i}});if(b>=0){g("en_c").children[b].click()}});
- loop(c,dt=>{t+=dt;const T=K.theme();x.fillStyle=T.bg;x.fillRect(0,0,1000,440);
-  x.fillStyle=T.grid+"aa";x.beginPath();x.arc(500,65,45,0,7);x.fill();x.beginPath();x.roundRect(440,115,120,150,30);x.fill();x.beginPath();x.roundRect(445,262,110,120,25);x.fill();x.fillRect(480,105,40,20);x.beginPath();x.roundRect(380,125,55,170,25);x.fill();x.beginPath();x.roundRect(565,125,55,170,25);x.fill();
-  // رگ و هورمون‌های در حال حرکت
-  x.strokeStyle="#ff5d7355";x.lineWidth=4;x.beginPath();x.moveTo(500,100);x.lineTo(500,380);x.stroke();
-  const q=G[sel];for(let i=0;i<10;i++){const u=((i/10)+t*.25)%1;const px=q.x+(500-q.x)*Math.min(1,u*3),py=q.y+(80+u*300-q.y)*(u);disc(x,px,Math.min(390,py),4,q.c)}
-  G.forEach((a,i)=>{const on=i===sel;disc(x,a.x,a.y,on?15+Math.sin(t*5)*2:9,a.c);if(on){x.strokeStyle=a.c;x.lineWidth=2;x.beginPath();x.arc(a.x,a.y,24,0,7);x.stroke()}K.txt(x,a.n,a.x+(a.x<500?-75:a.x>520?75:(i===2?-60:70)),a.y,{size:13,color:on?T.ink:T.mute,w:on?700:400})});
-  K.txt(x,"روی غده‌ها بزن",100,420,{size:12,color:T.mute})});
+  {n:"غدهٔ جنسی",x:500,y:355,c:"#6fb0ff",h:"استروژن و پروژسترون (تخمدان) · تستوسترون (بیضه)",t:"اندام‌های تولید مثل و بافت‌های دیگر",f:"صفات ثانویهٔ جنسی را در بلوغ پدید می‌آورند."}];
+ V.innerHTML='<div class="kchips" id="en_c"></div><div class="bcard" style="margin:8px 0 12px"><b>چطور این نما را بخوانم؟</b><p>۱) یک غده را از دکمه‌ها یا روی شکل انتخاب کن. ۲) ذره‌های رنگی، هورمونِ ترشح‌شده را نشان می‌دهند که با خون حرکت می‌کند. ۳) در سمت راست، یاختهٔ هدف و گیرندهٔ آن را ببین؛ فقط یاخته‌ای که گیرندهٔ سازگار دارد پاسخ می‌دهد.</p><p class="bnote">این شکل، مسیر را به‌صورت آموزشی و ساده‌شده نشان می‌دهد؛ محل‌ها و فاصله‌ها مقیاس واقعی بدن نیستند.</p></div>';
+ const [c,x]=cvs(V,1000,440);let sel=0,t=0,playing=true;
+ V.insertAdjacentHTML("beforeend",'<div class="bctl"><button class="kchip" id="en_play">توقف حرکت هورمون</button><button class="kchip" id="en_restart">شروع مسیر از ابتدا</button></div><div class="bnote" id="en_flow_note" aria-live="polite"></div><table class="kt" id="en_t"></table>');
+ const show=()=>{
+  const q=G[sel];
+  g("en_t").innerHTML='<tr><th>غدهٔ انتخاب‌شده</th><td>'+q.n+'</td></tr><tr><th>هورمون‌ها</th><td>'+q.h+'</td></tr><tr><th>اندام‌های هدف</th><td>'+q.t+'</td></tr><tr><th>اثر یا نکته</th><td>'+q.f+'</td></tr>';
+  g("en_flow_note").textContent=q.n+" هورمون را ترشح می‌کند ← هورمون وارد خون می‌شود ← به یاخته‌های هدف می‌رسد؛ "+q.t+" نمونه‌ای از هدف‌ها هستند.";
+  L.set(q.n,"<p><b>هورمون‌ها:</b> "+q.h+".</p><p><b>اندام‌های هدف:</b> "+q.t+".</p><p>"+q.f+"</p><p>هورمون در خون جابه‌جا می‌شود؛ اما فقط یاخته‌هایی که گیرندهٔ مناسب آن را دارند پاسخ می‌دهند.</p>","رنگ ذره‌ها با غدهٔ انتخاب‌شده هماهنگ است. شکل بدن و مسیر خون ساده‌سازی شده‌اند.","#ff7a5c");
+ };
+ pick(g("en_c"),G.map(a=>a.n),i=>{sel=i;t=0;show()});
+ c.addEventListener("pointerdown",e=>{
+  const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*1000,py=(e.clientY-r.top)/r.height*440;
+  let b=-1,bd=32;G.forEach((q,i)=>{const d=Math.hypot(px-q.x,py-q.y);if(d<bd){bd=d;b=i}});
+  if(b>=0)g("en_c").children[b].click();
+ });
+ g("en_play").onclick=e=>{playing=!playing;e.currentTarget.textContent=playing?"توقف حرکت هورمون":"ادامهٔ حرکت هورمون"};
+ g("en_restart").onclick=()=>{t=0;playing=true;g("en_play").textContent="توقف حرکت هورمون"};
+ loop(c,dt=>{
+  if(playing)t+=Math.min(dt,.05);
+  const T=K.theme(),q=G[sel];x.fillStyle=T.bg;x.fillRect(0,0,1000,440);
+  // شمای سادهٔ بدن و مسیر رگ خونی
+  x.fillStyle=T.grid+"aa";x.beginPath();x.arc(500,65,45,0,Math.PI*2);x.fill();
+  x.beginPath();x.roundRect(440,115,120,150,30);x.fill();x.beginPath();x.roundRect(445,262,110,120,25);x.fill();
+  x.fillRect(480,105,40,20);x.beginPath();x.roundRect(380,125,55,170,25);x.fill();x.beginPath();x.roundRect(565,125,55,170,25);x.fill();
+  // رگ اصلی و شاخه‌ای که به نمای یاختهٔ هدف می‌رسد.
+  x.strokeStyle="#ff5d7388";x.lineWidth=5;x.beginPath();x.moveTo(500,100);x.lineTo(500,380);x.moveTo(500,220);x.lineTo(755,220);x.stroke();
+  x.fillStyle="#ff9d6e";x.beginPath();x.moveTo(746,212);x.lineTo(758,220);x.lineTo(746,228);x.fill();
+  K.txt(x,"جریان خون",510,205,{size:12,color:"#ff9d6e",w:700});
+  // یاختهٔ هدف و گیرندهٔ اختصاصی
+  x.fillStyle="#59d6a31c";x.beginPath();x.arc(835,220,70,0,Math.PI*2);x.fill();
+  x.strokeStyle="#59d6a3";x.lineWidth=5;x.beginPath();x.arc(835,220,70,0,Math.PI*2);x.stroke();
+  x.strokeStyle="#d5ffe9";x.lineWidth=7;x.lineCap="round";x.beginPath();x.moveTo(770,192);x.lineTo(770,208);x.quadraticCurveTo(770,224,786,224);x.quadraticCurveTo(802,224,802,208);x.lineTo(802,192);x.stroke();
+  K.txt(x,"یاختهٔ هدف",835,130,{size:14,color:T.ink,w:700});
+  K.txt(x,"گیرندهٔ سازگار",835,315,{size:12,color:"#59d6a3",w:700});
+  K.txt(x,"اتصال هورمون به گیرنده",835,338,{size:11,color:T.mute});
+  // حرکت ذره‌ها: غده ← رگ ← شاخهٔ خونی ← گیرنده
+  const route=[[q.x,q.y],[500,q.y],[500,220],[770,220]];
+  for(let i=0;i<12;i++){
+   const u=((i/12)+t*.19)%1,seg=u*3,j=Math.min(2,Math.floor(seg)),f=seg-j;
+   const px=route[j][0]+(route[j+1][0]-route[j][0])*f,py=route[j][1]+(route[j+1][1]-route[j][1])*f;
+   disc(x,px,py,4.5,q.c);
+  }
+  G.forEach((a,i)=>{
+   const on=i===sel;disc(x,a.x,a.y,on?15+Math.sin(t*5)*2:9,a.c);
+   if(on){x.strokeStyle=a.c;x.lineWidth=2;x.beginPath();x.arc(a.x,a.y,24,0,Math.PI*2);x.stroke()}
+   K.txt(x,a.n,a.x+(a.x<500?-75:a.x>520?75:i===2?-60:70),a.y,{size:13,color:on?T.ink:T.mute,w:on?700:400});
+  });
+  K.txt(x,"۱. غده",95,410,{size:12,color:T.mute});K.txt(x,"۲. هورمون در خون",500,410,{size:12,color:T.mute});K.txt(x,"۳. گیرنده در یاختهٔ هدف",835,410,{size:12,color:"#59d6a3",w:700});
+ });
  show();
 };
-K.s3("8-14","غده، خون و اندام هدف","هورمون‌ها از غده (کره نارنجی) وارد جریان خون می‌شوند و به اندام هدف (کرهٔ سبز) می‌رسند؛ فقط یاخته‌های دارای گیرنده پاسخ می‌دهند.",t=>{
- const L=[],P=[];P.push([-4,0,0,"#ff9d6e",20],[4,0,0,"#59d6a3",20]);L.push([-4,-.8,0,4,-.8,0,"#ff5d73",4],[-4,.8,0,4,.8,0,"#ff5d73",4]);for(let i=0;i<14;i++){const u=((i/14)+t*.12)%1;P.push([-4+u*8,(i%2?.4:-.4)*Math.sin(u*9),0,"#ffb36a",6])}
- return{l:L,p:P,c:"هورمون‌ها با خون به اندام هدف می‌رسند و فعالیتش را کم یا زیاد می‌کنند."}},KC);
-
-/* ۱۵ ـ قند خون */
+K.s3("8-14","غده، خون و گیرنده","غدهٔ انتخاب‌شده هورمون رنگی را وارد خون می‌کند. ذره‌ها مسیر رگ را تا یاختهٔ هدف دنبال می‌کنند؛ گیرندهٔ سازگار محل اثر هورمون را نشان می‌دهد.",t=>{
+ const L=[],P=[];P.push([-4,0,0,"#ff9d6e",20],[4,0,0,"#59d6a3",20]);L.push([-4,-.8,0,4,-.8,0,"#ff5d73",4],[-4,.8,0,4,.8,0,"#ff5d73",4]);
+ for(let i=0;i<14;i++){const u=((i/14)+t*.12)%1;P.push([-4+u*8,(i%2?.4:-.4)*Math.sin(u*9),0,"#ffb36a",6])}
+ return{l:L,p:P,c:"هورمون از غده ترشح می‌شود، با خون جابه‌جا می‌شود و به گیرندهٔ یاختهٔ هدف متصل می‌شود."}
+},KC);
 E["8-15"]=h=>{
  const L=K.mod(h,KC),V=L.vis;
  V.innerHTML=`<div class="kchips" id="bg_c"></div><div class="kchips"><button class="kchip" id="bg_m">غذا بخور</button><button class="kchip" id="bg_r">شروع دوباره</button></div><div class="bctl">${sl("bg_s","سرعت شبیه‌سازی",1,10,4)}</div>`;
