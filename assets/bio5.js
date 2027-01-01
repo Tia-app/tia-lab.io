@@ -11,60 +11,213 @@ const sl=K.rng,pick=(el,items,cb)=>K.chips(el,items,cb);
 E["8-14"]=h=>{
  const L=K.mod(h,KC),V=L.vis;
  const G=[
-  {n:"هیپوفیز",x:500,y:78,c:"#ff9d6e",h:"هورمون رشد و هورمون‌هایی که غده‌های دیگر را تنظیم می‌کنند",t:"استخوان‌ها و غده‌های دیگر",f:"کمبود هورمون رشد در کودکی کوتاهی قد و زیادی آن قد بسیار بلند می‌کند."},
-  {n:"تیروئید",x:500,y:150,c:"#59d6a3",h:"تیروکسین (سرعت سوخت‌وساز) و کلسی‌تونین (کم‌کردن کلسیم خون)",t:"بیشتر یاخته‌های بدن، استخوان",f:"کمبود ید گواتر ایجاد می‌کند."},
-  {n:"پاراتیروئید",x:470,y:158,c:"#f0bb72",h:"هورمون پاراتیروئید (زیادکردن کلسیم خون)",t:"استخوان، کلیه، روده",f:"چهار غدهٔ کوچک پشت تیروئید."},
-  {n:"فوق‌کلیه",x:560,y:262,c:"#ff6b81",h:"آدرنالین و کورتیزول (مقابله با فشار روحی و جسمی)",t:"قلب، ماهیچه‌ها، کبد",f:"آدرنالین ضربان قلب را سریع می‌کند."},
-  {n:"لوزالمعده",x:470,y:282,c:"#a99aff",h:"انسولین (کم‌کردن قند خون) و گلوکاگون (زیادکردن قند خون)",t:"کبد، ماهیچه، بافت چربی",f:"کمبود انسولین یا اثر نکردن آن به دیابت می‌انجامد."},
-  {n:"غدهٔ جنسی",x:500,y:355,c:"#6fb0ff",h:"استروژن و پروژسترون (تخمدان) · تستوسترون (بیضه)",t:"اندام‌های تولید مثل و بافت‌های دیگر",f:"صفات ثانویهٔ جنسی را در بلوغ پدید می‌آورند."}];
- V.innerHTML='<div class="kchips" id="en_c"></div><div class="bcard" style="margin:8px 0 12px"><b>چطور این نما را بخوانم؟</b><p>۱) یک غده را از دکمه‌ها یا روی شکل انتخاب کن. ۲) ذره‌های رنگی، هورمونِ ترشح‌شده را نشان می‌دهند که با خون حرکت می‌کند. ۳) در سمت راست، یاختهٔ هدف و گیرندهٔ آن را ببین؛ فقط یاخته‌ای که گیرندهٔ سازگار دارد پاسخ می‌دهد.</p><p class="bnote">این شکل، مسیر را به‌صورت آموزشی و ساده‌شده نشان می‌دهد؛ محل‌ها و فاصله‌ها مقیاس واقعی بدن نیستند.</p></div>';
- const [c,x]=cvs(V,1000,440);let sel=0,t=0,playing=true;
+  {n:"هیپوتالاموس",x:288,y:72,c:"#b49aff",h:"هورمون‌های آزادکننده و مهارکننده؛ ارتباط دستگاه عصبی و هیپوفیز",t:"هیپوفیز و تنظیم بسیاری از فعالیت‌های هورمونی",f:"هیپوتالاموس پیام‌های عصبی را به پیام‌های هورمونی تبدیل می‌کند و ترشح هیپوفیز را تنظیم می‌کند."},
+  {n:"غدهٔ صنوبری",x:310,y:57,c:"#8cc8ff",h:"ملاتونین",t:"بخش‌هایی از مغز و تنظیم چرخهٔ خواب و بیداری",f:"غدهٔ صنوبری در مغز قرار دارد و ترشح ملاتونین آن با چرخهٔ شب و روز ارتباط دارد."},
+  {n:"هیپوفیز",x:280,y:91,c:"#ff9d6e",h:"هورمون رشد و هورمون‌های تنظیم‌کنندهٔ غده‌های دیگر",t:"استخوان‌ها و غده‌هایی مانند تیروئید و فوق‌کلیه",f:"هیپوفیز در زیر مغز قرار دارد و فعالیت چند غدهٔ دیگر را کنترل می‌کند."},
+  {n:"تیروئید",x:280,y:132,c:"#59d6a3",h:"تیروکسین و کلسی‌تونین",t:"بیشتر یاخته‌های بدن و استخوان",f:"تیروکسین در تنظیم سوخت‌وساز نقش دارد؛ کلسی‌تونین به تنظیم کلسیم خون کمک می‌کند."},
+  {n:"پاراتیروئید",x:303,y:137,c:"#f0bb72",h:"هورمون پاراتیروئید",t:"استخوان، کلیه و روده",f:"معمولاً چهار غدهٔ کوچک در پشت تیروئید قرار دارند و به افزایش کلسیم خون کمک می‌کنند."},
+  {n:"تیموس",x:280,y:190,c:"#f18bb3",h:"هورمون‌های تیموسی",t:"سلول‌های دستگاه ایمنی، به‌ویژه لنفوسیت‌های T",f:"تیموس پشت استخوان جناغ و در بخش بالایی قفسهٔ سینه قرار دارد و در رشد و آموزش بخشی از سلول‌های ایمنی نقش دارد."},
+  {n:"فوق‌کلیه",x:280,y:247,c:"#ff6b81",h:"آدرنالین، کورتیزول و آلدوسترون",t:"قلب، ماهیچه‌ها، کبد، کلیه و بافت‌های دیگر",f:"دو غدهٔ فوق‌کلیه روی کلیه‌ها قرار دارند؛ آدرنالین بدن را برای پاسخ سریع آماده می‌کند."},
+  {n:"لوزالمعده",x:280,y:272,c:"#a99aff",h:"انسولین و گلوکاگون",t:"کبد، ماهیچه و بافت چربی",f:"انسولین به کاهش قند خون و گلوکاگون به افزایش آن کمک می‌کند."},
+  {n:"غدد جنسی",x:280,y:351,c:"#6fb0ff",h:"استروژن و پروژسترون در تخمدان؛ تستوسترون در بیضه",t:"اندام‌های تولیدمثل و بافت‌های دیگر",f:"غدد جنسی علاوه بر نقش تولیدمثلی، هورمون‌هایی می‌سازند که در بلوغ و صفات ثانویهٔ جنسی نقش دارند."}
+ ];
+ V.innerHTML='<div class="kchips" id="en_c"></div><div class="bcard" style="margin:8px 0 12px"><b>مدل آناتومیکی دستگاه هورمونی</b><p>غده‌ها را از دکمه‌ها یا روی بدن انتخاب کن. جایگاه هر غده روی نمای جلویی بدن مشخص شده است؛ ذره‌های رنگی مسیر هورمون را در خون تا یاختهٔ هدف دنبال می‌کنند. فقط یاخته‌ای که گیرندهٔ سازگار دارد به هورمون پاسخ می‌دهد.</p><p class="bnote">این تصویرسازی دوبعدی، جایگاه و شکل اندام‌ها را برای آموزش ساده‌سازی می‌کند و مدل پزشکیِ مقیاس‌دار نیست.</p></div>';
+ const [c,x]=cvs(V,1000,440);let sel=2,t=0,playing=true;
  V.insertAdjacentHTML("beforeend",'<div class="bctl"><button class="kchip" id="en_play">توقف حرکت هورمون</button><button class="kchip" id="en_restart">شروع مسیر از ابتدا</button></div><div class="bnote" id="en_flow_note" aria-live="polite"></div><table class="kt" id="en_t"></table>');
  const show=()=>{
   const q=G[sel];
   g("en_t").innerHTML='<tr><th>غدهٔ انتخاب‌شده</th><td>'+q.n+'</td></tr><tr><th>هورمون‌ها</th><td>'+q.h+'</td></tr><tr><th>اندام‌های هدف</th><td>'+q.t+'</td></tr><tr><th>اثر یا نکته</th><td>'+q.f+'</td></tr>';
-  g("en_flow_note").textContent=q.n+" هورمون را ترشح می‌کند ← هورمون وارد خون می‌شود ← به یاخته‌های هدف می‌رسد؛ "+q.t+" نمونه‌ای از هدف‌ها هستند.";
-  L.set(q.n,"<p><b>هورمون‌ها:</b> "+q.h+".</p><p><b>اندام‌های هدف:</b> "+q.t+".</p><p>"+q.f+"</p><p>هورمون در خون جابه‌جا می‌شود؛ اما فقط یاخته‌هایی که گیرندهٔ مناسب آن را دارند پاسخ می‌دهند.</p>","رنگ ذره‌ها با غدهٔ انتخاب‌شده هماهنگ است. شکل بدن و مسیر خون ساده‌سازی شده‌اند.","#ff7a5c");
+  g("en_flow_note").textContent=q.n+" هورمون را ترشح می‌کند ← وارد خون می‌شود ← به بافت هدف می‌رسد؛ "+q.t+" نمونه‌ای از هدف‌ها هستند.";
+  L.set(q.n,"<p><b>هورمون‌ها:</b> "+q.h+".</p><p><b>اندام‌های هدف:</b> "+q.t+".</p><p>"+q.f+"</p><p>هورمون با خون جابه‌جا می‌شود؛ اما پاسخ یاخته به وجود گیرندهٔ مناسب وابسته است.</p>","نمای بدن و اندازهٔ اندام‌ها آموزشی و ساده‌سازی‌شده‌اند.","#ff7a5c");
  };
  pick(g("en_c"),G.map(a=>a.n),i=>{sel=i;t=0;show()});
  c.addEventListener("pointerdown",e=>{
   const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*1000,py=(e.clientY-r.top)/r.height*440;
-  let b=-1,bd=32;G.forEach((q,i)=>{const d=Math.hypot(px-q.x,py-q.y);if(d<bd){bd=d;b=i}});
+  let b=-1,bd=34;G.forEach((q,i)=>{const d=Math.hypot(px-q.x,py-q.y);if(d<bd){bd=d;b=i}});
   if(b>=0)g("en_c").children[b].click();
  });
  g("en_play").onclick=e=>{playing=!playing;e.currentTarget.textContent=playing?"توقف حرکت هورمون":"ادامهٔ حرکت هورمون"};
  g("en_restart").onclick=()=>{t=0;playing=true;g("en_play").textContent="توقف حرکت هورمون"};
+ const organ=(path,c1,c2,stroke)=>{
+  x.save();x.beginPath();path();const gr=x.createLinearGradient(235,0,330,0);gr.addColorStop(0,c1);gr.addColorStop(.5,c2);gr.addColorStop(1,c1);x.fillStyle=gr;x.fill();x.strokeStyle=stroke||"#ffe4d455";x.lineWidth=1.5;x.stroke();x.restore();
+ };
+ const vessel=(pts,col,w)=>{
+  x.save();x.beginPath();x.moveTo(pts[0][0],pts[0][1]);
+  for(let i=1;i<pts.length;i++)x.lineTo(pts[i][0],pts[i][1]);
+  x.strokeStyle=col;x.lineWidth=w;x.lineCap="round";x.lineJoin="round";x.stroke();x.restore();
+ };
+ const body=()=>{
+  const skin=x.createLinearGradient(150,0,410,0);
+  skin.addColorStop(0,"rgba(107,61,74,.48)");skin.addColorStop(.3,"rgba(229,169,145,.56)");skin.addColorStop(.7,"rgba(244,194,166,.42)");skin.addColorStop(1,"rgba(114,67,80,.5)");
+  const edge="#e9b8a077";
+  x.save();
+  x.shadowColor="#0008";x.shadowBlur=18;x.shadowOffsetY=8;
+  // دست‌ها و شانه‌ها در لایهٔ پشتی
+  organ(()=>{
+   x.moveTo(202,126);x.bezierCurveTo(179,128,163,144,157,169);x.bezierCurveTo(151,199,163,239,171,270);x.bezierCurveTo(174,286,185,294,197,288);x.bezierCurveTo(207,282,201,260,196,239);x.bezierCurveTo(191,211,190,183,211,161);x.closePath();
+  },"#a96c6f","#efbd9e",edge);
+  organ(()=>{
+   x.moveTo(358,126);x.bezierCurveTo(381,128,397,144,403,169);x.bezierCurveTo(409,199,397,239,389,270);x.bezierCurveTo(386,286,375,294,363,288);x.bezierCurveTo(353,282,359,260,364,239);x.bezierCurveTo(369,211,370,183,349,161);x.closePath();
+  },"#a96c6f","#efbd9e",edge);
+  // کف دست‌ها
+  x.fillStyle=skin;x.beginPath();x.ellipse(184,300,13,22,-.12,0,Math.PI*2);x.fill();x.strokeStyle=edge;x.stroke();
+  x.beginPath();x.ellipse(376,300,13,22,.12,0,Math.PI*2);x.fill();x.stroke();
+  // پاها و لگن
+  organ(()=>{
+   x.moveTo(219,303);x.quadraticCurveTo(205,330,211,365);x.lineTo(224,438);x.lineTo(266,438);x.quadraticCurveTo(278,390,280,350);x.lineTo(280,315);x.closePath();
+  },"#9f626d","#e9b69e",edge);
+  organ(()=>{
+   x.moveTo(280,315);x.lineTo(280,350);x.quadraticCurveTo(282,390,294,438);x.lineTo(336,438);x.lineTo(349,365);x.quadraticCurveTo(355,330,341,303);x.closePath();
+  },"#e9b69e","#a45f6c",edge);
+  // گردن
+  organ(()=>{
+   x.moveTo(259,91);x.lineTo(259,127);x.quadraticCurveTo(280,143,301,127);x.lineTo(301,91);x.closePath();
+  },"#a66670","#edb99e",edge);
+  // تنه با فرم طبیعی شانه، قفسهٔ سینه، کمر و لگن
+  organ(()=>{
+   x.moveTo(258,111);
+   x.bezierCurveTo(238,111,220,115,204,126);
+   x.bezierCurveTo(190,137,190,157,200,179);
+   x.bezierCurveTo(207,198,213,218,211,239);
+   x.bezierCurveTo(208,267,211,290,218,310);
+   x.bezierCurveTo(232,325,252,332,280,332);
+   x.bezierCurveTo(308,332,328,325,342,310);
+   x.bezierCurveTo(349,290,352,267,349,239);
+   x.bezierCurveTo(347,218,353,198,360,179);
+   x.bezierCurveTo(370,157,370,137,356,126);
+   x.bezierCurveTo(340,115,322,111,302,111);
+   x.quadraticCurveTo(280,126,258,111);x.closePath();
+  },"#a86770","#f0c1a3",edge);
+  x.restore();
+  // سایهٔ آناتومیکی و خطوط ترقوه و قفسهٔ سینه
+  x.save();x.strokeStyle="#713f5860";x.lineWidth=2;x.lineCap="round";
+  x.beginPath();x.moveTo(280,145);x.quadraticCurveTo(250,132,218,143);x.moveTo(280,145);x.quadraticCurveTo(310,132,342,143);x.stroke();
+  x.strokeStyle="#f7d7c055";x.lineWidth=1.4;
+  for(let i=0;i<5;i++){const yy=164+i*13;x.beginPath();x.moveTo(220+i*1.5,yy);x.quadraticCurveTo(280,yy+18,340-i*1.5,yy);x.stroke()}
+  x.beginPath();x.moveTo(280,145);x.lineTo(280,302);x.stroke();
+  x.restore();
+  // سر و چهره
+  const head=x.createRadialGradient(267,54,8,280,62,48);head.addColorStop(0,"#f3c6a8");head.addColorStop(.75,"#d99c91");head.addColorStop(1,"#895765");
+  x.fillStyle=head;x.strokeStyle=edge;x.lineWidth=2;x.beginPath();x.ellipse(280,61,31,39,0,0,Math.PI*2);x.fill();x.stroke();
+  x.fillStyle="#d69a90";x.beginPath();x.ellipse(248,64,5,9,0,0,Math.PI*2);x.ellipse(312,64,5,9,0,0,Math.PI*2);x.fill();
+  x.strokeStyle="#75495888";x.lineWidth=1.4;x.beginPath();x.moveTo(269,64);x.quadraticCurveTo(280,73,291,64);x.moveTo(272,82);x.quadraticCurveTo(280,87,288,82);x.stroke();
+  // مغز
+  organ(()=>{
+   x.moveTo(258,43);x.bezierCurveTo(249,33,260,24,270,30);x.bezierCurveTo(278,22,286,29,287,32);x.bezierCurveTo(300,27,308,38,301,47);x.bezierCurveTo(308,56,297,65,289,60);x.bezierCurveTo(279,68,270,61,267,58);x.bezierCurveTo(256,60,250,51,258,43);x.closePath();
+  },"#ad7187","#f2a9b4","#f9d4dd88");
+  x.strokeStyle="#743f6488";x.lineWidth=1;x.beginPath();x.moveTo(270,34);x.quadraticCurveTo(263,43,272,48);x.moveTo(285,32);x.quadraticCurveTo(292,42,282,47);x.moveTo(267,54);x.quadraticCurveTo(278,49,288,57);x.stroke();
+  // شش‌ها
+  organ(()=>{
+   x.moveTo(267,163);x.bezierCurveTo(248,153,230,168,229,192);x.bezierCurveTo(227,216,245,231,264,218);x.bezierCurveTo(271,204,272,179,267,163);x.closePath();
+  },"#7f9daa","#c4d6d5","#d7ebea66");
+  organ(()=>{
+   x.moveTo(293,163);x.bezierCurveTo(312,153,330,168,331,192);x.bezierCurveTo(333,216,315,231,296,218);x.bezierCurveTo(289,204,288,179,293,163);x.closePath();
+  },"#7f9daa","#c4d6d5","#d7ebea66");
+  // قلب و آئورت
+  organ(()=>{
+   x.moveTo(280,183);x.bezierCurveTo(266,170,251,184,260,202);x.bezierCurveTo(267,214,279,221,282,224);x.bezierCurveTo(299,210,306,196,298,185);x.bezierCurveTo(292,177,284,179,280,183);x.closePath();
+  },"#9d405b","#e9797c","#ffd0c088");
+  x.strokeStyle="#f18b89";x.lineWidth=5;x.beginPath();x.moveTo(282,187);x.bezierCurveTo(295,173,291,162,286,155);x.moveTo(282,187);x.bezierCurveTo(270,170,271,164,276,159);x.stroke();
+  // کبد و معده برای جهت‌یابی اندام‌های شکمی
+  organ(()=>{
+   x.moveTo(218,224);x.bezierCurveTo(232,210,255,211,270,221);x.bezierCurveTo(270,239,252,248,225,246);x.bezierCurveTo(214,242,210,233,218,224);x.closePath();
+  },"#80505a","#b9776d","#e7a79766");
+  organ(()=>{
+   x.moveTo(300,218);x.bezierCurveTo(319,211,335,225,329,244);x.bezierCurveTo(324,258,308,258,299,246);x.bezierCurveTo(293,237,293,225,300,218);x.closePath();
+  },"#a86c75","#e5a89d","#f3d0bd66");
+  // کلیه‌ها
+  organ(()=>{
+   x.moveTo(239,250);x.bezierCurveTo(224,246,219,261,225,277);x.bezierCurveTo(230,290,244,290,251,277);x.bezierCurveTo(256,264,251,253,239,250);x.closePath();
+  },"#78445b","#c36d78","#e9a3a266");
+  organ(()=>{
+   x.moveTo(321,250);x.bezierCurveTo(336,246,341,261,335,277);x.bezierCurveTo(330,290,316,290,309,277);x.bezierCurveTo(304,264,309,253,321,250);x.closePath();
+  },"#78445b","#c36d78","#e9a3a266");
+  // اندام‌های اصلی درون‌ریز
+  // تیروئید پروانه‌ای در جلوی نای
+  organ(()=>{
+   x.moveTo(273,120);x.bezierCurveTo(263,111,252,117,253,130);x.bezierCurveTo(254,141,266,145,277,136);x.lineTo(280,137);x.lineTo(283,136);x.bezierCurveTo(294,145,306,141,307,130);x.bezierCurveTo(308,117,297,111,287,120);x.lineTo(280,127);x.closePath();
+  },"#1d886f","#72e0b3","#c6ffddaa");
+  x.strokeStyle="#d8ffe8";x.lineWidth=2;x.beginPath();x.moveTo(280,128);x.lineTo(280,155);x.stroke();
+  // چهار پاراتیروئید کوچک در سطح پشتی تیروئید، با نشانهٔ آموزشی
+  [[270,125],[290,125],[270,135],[290,135]].forEach(p=>{x.fillStyle="#f7c879";x.beginPath();x.arc(p[0],p[1],2.7,0,Math.PI*2);x.fill()});
+  // تیموس در بخش بالایی قفسهٔ سینه
+  organ(()=>{
+   x.moveTo(280,166);x.bezierCurveTo(265,157,254,172,262,188);x.bezierCurveTo(268,199,277,204,280,206);x.bezierCurveTo(283,204,292,199,298,188);x.bezierCurveTo(306,172,295,157,280,166);x.closePath();
+  },"#a64f79","#f3a2bf","#ffd1e1aa");
+  // غدد فوق‌کلیه روی کلیه‌ها
+  organ(()=>{
+   x.moveTo(222,250);x.lineTo(239,237);x.lineTo(255,250);x.quadraticCurveTo(239,245,222,250);x.closePath();
+  },"#a34b53","#ff9b75","#ffd0a066");
+  organ(()=>{
+   x.moveTo(305,250);x.lineTo(321,237);x.lineTo(338,250);x.quadraticCurveTo(321,245,305,250);x.closePath();
+  },"#a34b53","#ff9b75","#ffd0a066");
+  // لوزالمعده در پشت معده، کشیده و افقی
+  organ(()=>{
+   x.moveTo(247,263);x.bezierCurveTo(255,253,269,257,280,260);x.bezierCurveTo(294,257,309,254,316,264);x.bezierCurveTo(307,272,293,275,280,270);x.bezierCurveTo(265,276,252,273,247,263);x.closePath();
+  },"#9b7ad4","#d8b5ef","#ead9ffbb");
+  // غدد جنسی به‌صورت نماد آموزشی و بدون نمایش جزئیات اندام‌های تولیدمثلی
+  organ(()=>{x.ellipse(265,350,10,14,-.15,0,Math.PI*2)},"#4c79b7","#91c9ff","#d5ebffaa");
+  organ(()=>{x.ellipse(295,350,10,14,.15,0,Math.PI*2)},"#4c79b7","#91c9ff","#d5ebffaa");
+  // نخاع و چند رگ ظریف برای پیوستگی دستگاه‌ها
+  vessel([[280,98],[280,119],[280,155],[280,224],[280,304]],"#f18b8977",3);
+  // نشانگرهای محل هر غده
+  G.forEach((a,i)=>{
+   const on=i===sel;
+   if(on){
+    x.save();x.strokeStyle=a.c;x.lineWidth=3;x.setLineDash([5,4]);x.beginPath();x.arc(a.x,a.y,17+Math.sin(t*4)*2,0,Math.PI*2);x.stroke();x.setLineDash([]);
+    x.fillStyle=a.c+"33";x.beginPath();x.arc(a.x,a.y,11,0,Math.PI*2);x.fill();x.restore();
+   }
+   x.fillStyle=a.c;x.beginPath();x.arc(a.x,a.y,on?5.5:3.2,0,Math.PI*2);x.fill();
+  });
+  // برچسب نمای بدن
+  K.txt(x,"نمای جلویی بدن",280,421,{size:12,color:"#e8bca8",w:700});
+ };
+ const cell=()=>{
+  const T=K.theme();
+  // هاله و غشای یاخته
+  const cg=x.createRadialGradient(830,220,12,830,220,90);cg.addColorStop(0,"#5ad6a31e");cg.addColorStop(1,"#5ad6a300");
+  x.fillStyle=cg;x.beginPath();x.arc(830,220,92,0,Math.PI*2);x.fill();
+  const mg=x.createRadialGradient(805,190,10,830,220,74);mg.addColorStop(0,"#8ee6c0");mg.addColorStop(.65,"#367f73");mg.addColorStop(1,"#173f49");
+  x.fillStyle=mg;x.strokeStyle="#a7f4ce";x.lineWidth=4;x.beginPath();x.arc(830,220,69,0,Math.PI*2);x.fill();x.stroke();
+  x.strokeStyle="#d0ffe1aa";x.lineWidth=1.5;x.beginPath();x.arc(830,220,60,0,Math.PI*2);x.stroke();
+  const ng=x.createRadialGradient(842,235,2,842,235,25);ng.addColorStop(0,"#b8a1e8");ng.addColorStop(1,"#695b9e");
+  x.fillStyle=ng;x.beginPath();x.ellipse(842,237,24,20,-.2,0,Math.PI*2);x.fill();
+  x.fillStyle="#e2d7ff";x.beginPath();x.arc(846,234,5,0,Math.PI*2);x.fill();
+  // گیرندهٔ غشایی با جایگاه اتصال هورمون
+  x.strokeStyle="#f1ffe9";x.lineWidth=7;x.lineCap="round";x.lineJoin="round";x.beginPath();
+  x.moveTo(765,186);x.lineTo(765,204);x.quadraticCurveTo(765,218,780,218);x.quadraticCurveTo(795,218,795,204);x.lineTo(795,186);x.stroke();
+  x.strokeStyle="#74e6bc";x.lineWidth=3;x.beginPath();x.moveTo(765,218);x.lineTo(765,230);x.lineTo(795,230);x.lineTo(795,218);x.stroke();
+  x.fillStyle="#fff4c8";x.beginPath();x.arc(780,183,6,0,Math.PI*2);x.fill();
+  K.txt(x,"یاختهٔ هدف",830,126,{size:14,color:T.ink,w:700});
+  K.txt(x,"گیرندهٔ سازگار",830,285,{size:12,color:"#8cebc1",w:700});
+  K.txt(x,"اتصال هورمون به گیرنده",830,309,{size:11,color:T.mute});
+  K.txt(x,"هستهٔ یاخته",844,267,{size:10,color:"#e4d9ff"});
+ };
  loop(c,dt=>{
   if(playing)t+=Math.min(dt,.05);
   const T=K.theme(),q=G[sel];x.fillStyle=T.bg;x.fillRect(0,0,1000,440);
-  // شمای سادهٔ بدن و مسیر رگ خونی
-  x.fillStyle=T.grid+"aa";x.beginPath();x.arc(500,65,45,0,Math.PI*2);x.fill();
-  x.beginPath();x.roundRect(440,115,120,150,30);x.fill();x.beginPath();x.roundRect(445,262,110,120,25);x.fill();
-  x.fillRect(480,105,40,20);x.beginPath();x.roundRect(380,125,55,170,25);x.fill();x.beginPath();x.roundRect(565,125,55,170,25);x.fill();
-  // رگ اصلی و شاخه‌ای که به نمای یاختهٔ هدف می‌رسد.
-  x.strokeStyle="#ff5d7388";x.lineWidth=5;x.beginPath();x.moveTo(500,100);x.lineTo(500,380);x.moveTo(500,220);x.lineTo(755,220);x.stroke();
-  x.fillStyle="#ff9d6e";x.beginPath();x.moveTo(746,212);x.lineTo(758,220);x.lineTo(746,228);x.fill();
-  K.txt(x,"جریان خون",510,205,{size:12,color:"#ff9d6e",w:700});
+  const bg=x.createRadialGradient(280,210,20,280,210,310);bg.addColorStop(0,"#51384c30");bg.addColorStop(1,"#11182700");x.fillStyle=bg;x.fillRect(0,0,1000,440);
+  x.strokeStyle=T.grid+"55";x.lineWidth=1;x.setLineDash([3,8]);x.beginPath();x.moveTo(470,28);x.lineTo(470,390);x.stroke();x.setLineDash([]);
+  body();
+  // مسیر رگ خونی از کنار بدن تا یاختهٔ هدف
+  x.save();x.lineCap="round";x.lineJoin="round";
+  x.strokeStyle="#7d334b88";x.lineWidth=13;x.beginPath();x.moveTo(410,180);x.bezierCurveTo(448,178,440,220,480,220);x.lineTo(752,220);x.stroke();
+  x.strokeStyle="#ff899788";x.lineWidth=5;x.beginPath();x.moveTo(410,180);x.bezierCurveTo(448,178,440,220,480,220);x.lineTo(752,220);x.stroke();
+  x.restore();
+  x.fillStyle="#ff9d6e";x.beginPath();x.moveTo(744,212);x.lineTo(759,220);x.lineTo(744,228);x.fill();
+  K.txt(x,"جریان خون",615,199,{size:12,color:"#ff9d6e",w:700});
   // یاختهٔ هدف و گیرندهٔ اختصاصی
-  x.fillStyle="#59d6a31c";x.beginPath();x.arc(835,220,70,0,Math.PI*2);x.fill();
-  x.strokeStyle="#59d6a3";x.lineWidth=5;x.beginPath();x.arc(835,220,70,0,Math.PI*2);x.stroke();
-  x.strokeStyle="#d5ffe9";x.lineWidth=7;x.lineCap="round";x.beginPath();x.moveTo(770,192);x.lineTo(770,208);x.quadraticCurveTo(770,224,786,224);x.quadraticCurveTo(802,224,802,208);x.lineTo(802,192);x.stroke();
-  K.txt(x,"یاختهٔ هدف",835,130,{size:14,color:T.ink,w:700});
-  K.txt(x,"گیرندهٔ سازگار",835,315,{size:12,color:"#59d6a3",w:700});
-  K.txt(x,"اتصال هورمون به گیرنده",835,338,{size:11,color:T.mute});
-  // حرکت ذره‌ها: غده ← رگ ← شاخهٔ خونی ← گیرنده
-  const route=[[q.x,q.y],[500,q.y],[500,220],[770,220]];
-  for(let i=0;i<12;i++){
-   const u=((i/12)+t*.19)%1,seg=u*3,j=Math.min(2,Math.floor(seg)),f=seg-j;
+  cell();
+  // حرکت ذره‌های هورمون از غده به خون و سپس به گیرنده
+  const route=[[q.x,q.y],[455,q.y],[480,220],[752,220]];
+  for(let i=0;i<14;i++){
+   const u=((i/14)+t*.17)%1,seg=u*3,j=Math.min(2,Math.floor(seg)),f=seg-j;
    const px=route[j][0]+(route[j+1][0]-route[j][0])*f,py=route[j][1]+(route[j+1][1]-route[j][1])*f;
-   disc(x,px,py,4.5,q.c);
+   disc(x,px,py,4.2,q.c);
   }
-  G.forEach((a,i)=>{
-   const on=i===sel;disc(x,a.x,a.y,on?15+Math.sin(t*5)*2:9,a.c);
-   if(on){x.strokeStyle=a.c;x.lineWidth=2;x.beginPath();x.arc(a.x,a.y,24,0,Math.PI*2);x.stroke()}
-   K.txt(x,a.n,a.x+(a.x<500?-75:a.x>520?75:i===2?-60:70),a.y,{size:13,color:on?T.ink:T.mute,w:on?700:400});
-  });
-  K.txt(x,"۱. غده",95,410,{size:12,color:T.mute});K.txt(x,"۲. هورمون در خون",500,410,{size:12,color:T.mute});K.txt(x,"۳. گیرنده در یاختهٔ هدف",835,410,{size:12,color:"#59d6a3",w:700});
+  K.txt(x,"۱. غده در بدن",280,18,{size:12,color:T.mute});
+  K.txt(x,"۲. انتقال با خون",615,384,{size:12,color:T.mute});
+  K.txt(x,"۳. گیرنده در یاختهٔ هدف",830,384,{size:12,color:"#59d6a3",w:700});
  });
  show();
 };
