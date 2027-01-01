@@ -67,26 +67,45 @@ E["8-12"]=h=>{
  const L=B.layout(h,"#ff7a5c");
  L.vis.innerHTML='<div class="btabs" id="t12"></div><div id="v12"></div>';const v=g("v12");
  const arm=()=>{
-  v.innerHTML='<canvas id="ac" width="900" height="520" style="width:100%;border-radius:16px;background:radial-gradient(120% 90% at 50% 20%,#14203a,#050914);border:1px solid var(--line)"></canvas><div class="bctl"><label>زاویهٔ آرنج <input type="range" id="aan" min="0" max="140" value="10"></label><button class="bbtn" id="aau">حرکت خودکار</button></div><div class="bstat"><div><b id="abi">—</b><small>ماهیچهٔ دوسر</small></div><div><b id="atr">—</b><small>ماهیچهٔ سه‌سر</small></div></div>';
-  const x=g("ac").getContext("2d");let auto=false,t=0;g("aau").onclick=e=>{auto=!auto;e.target.classList.toggle("on",auto)};
-  const spindle=(a,b,w,col)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l;const gr=x.createLinearGradient(a[0]-nx*w,a[1]-ny*w,a[0]+nx*w,a[1]+ny*w);gr.addColorStop(0,col[0]);gr.addColorStop(.5,col[1]);gr.addColorStop(1,col[0]);x.fillStyle=gr;x.beginPath();x.moveTo(...a);x.bezierCurveTo(a[0]+dx*.25+nx*w*1.6,a[1]+dy*.25+ny*w*1.6,a[0]+dx*.75+nx*w*1.6,a[1]+dy*.75+ny*w*1.6,...b);x.bezierCurveTo(a[0]+dx*.75-nx*w*1.6,a[1]+dy*.75-ny*w*1.6,a[0]+dx*.25-nx*w*1.6,a[1]+dy*.25-ny*w*1.6,...a);x.fill();x.strokeStyle="#00000044";x.lineWidth=1.5;x.stroke();x.strokeStyle="#ffffff22";for(let i=1;i<6;i++){const k=i/6;x.beginPath();x.moveTo(a[0]+dx*k+nx*w*.8,a[1]+dy*k+ny*w*.8);x.lineTo(a[0]+dx*k-nx*w*.8,a[1]+dy*k-ny*w*.8);x.stroke()}return l};
-  const draw=()=>{if(auto){t+=.02;g("aan").value=75+65*Math.sin(t)}const th=+g("aan").value*Math.PI/180;x.clearRect(0,0,900,520);x.save();x.translate(150,10);
-   const S=[300,60],El=[300,290],ang=Math.PI/2+th*0+0,fa=[El[0]+Math.sin(th)*-1*0+Math.sin(th)*(-1)*0,0];
-   const dir=[Math.sin(Math.PI-th*1)*0+Math.sin(th)*1,Math.cos(th)];const W=[El[0]+ -dir[0]*0+ dir[0]*0,0];
-   const tip=[El[0]+Math.sin(th)*220*-1*-1,El[1]+Math.cos(th)*220];const ft=[El[0]+Math.sin(th)*(-0)+(-Math.sin(th))*0,0];
-   const fx=El[0]+220*Math.sin(th),fy=El[1]+220*Math.cos(th);const fa2=[El[0]-0,0];
-   // بازو: بالا (ثابت)  ساعد: دوران به جلو (سمت راست تصویر)
-   const bicA=[S[0]+28,S[1]+30],bicB=[El[0]+Math.sin(th)*46+Math.cos(th)*20*0+16,El[1]+Math.cos(th)*46-12*Math.sin(th)*0];
-   const triA=[S[0]-30,S[1]+34],triB=[El[0]-26,El[1]+6];
-   x.lineCap="round";x.strokeStyle="#efe4c8";x.lineWidth=28;x.beginPath();x.moveTo(...S);x.lineTo(...El);x.stroke();
-   x.lineWidth=22;x.beginPath();x.moveTo(...El);x.lineTo(fx,fy);x.stroke();x.fillStyle="#d9caa4";x.beginPath();x.arc(...El,20,0,7);x.fill();x.beginPath();x.arc(S[0],S[1],26,0,7);x.fill();
-   const lb=spindle(bicA,[bicB[0],bicB[1]],26*Math.pow(260/Math.hypot(bicA[0]-bicB[0],bicA[1]-bicB[1]),.9)*1.15,["#8c2a24","#e2584e"]);
-   const lt=spindle([triA[0],triA[1]],[triB[0]-0,triB[1]],26*Math.pow(260/Math.hypot(triA[0]-triB[0],triA[1]-triB[1]),.9)*1.05,["#7a2a2a","#c9524a"]);
-   x.strokeStyle="#fff";x.lineWidth=5;x.beginPath();x.moveTo(...bicB);x.lineTo(El[0]+Math.sin(th)*60,El[1]+Math.cos(th)*60);x.stroke();x.beginPath();x.moveTo(...triB);x.lineTo(El[0]-18,El[1]+14);x.stroke();
-   x.fillStyle="#fff";x.font="14px Vazirmatn";x.textAlign="center";x.fillText("دوسر",bicA[0]+60,150);x.fillText("سه‌سر",triA[0]-60,150);x.fillStyle="#9fb0cf";x.fillText("زردپی (طناب سفید)",El[0]+130,El[1]-10);
-   const bc=clamp((th*180/Math.PI)/140,0,1);g("abi").textContent=bc>.5?"منقبض (کوتاه و ضخیم)":"منبسط (کشیده)";g("atr").textContent=bc>.5?"منبسط (کشیده)":"منقبض (کوتاه)";x.restore();};
+  v.innerHTML='<div class="bnote">نوار را حرکت بده: صفر درجه یعنی آرنج صاف و ۱۴۰ درجه یعنی آرنج خم. در هر حرکت، یک ماهیچه منقبض و ماهیچهٔ مقابل شل و کشیده می‌شود.</div><canvas id="ac" width="900" height="520" style="width:100%;border-radius:16px;background:radial-gradient(120% 90% at 50% 20%,#14203a,#050914);border:1px solid var(--line)" aria-label="نمای تعاملی حرکت آرنج و ماهیچه‌های دوسر و سه‌سر"></canvas><div class="bctl"><label>زاویهٔ خم‌شدن آرنج <input type="range" id="aan" min="0" max="140" value="0"></label><button class="bbtn" id="aau">حرکت خودکار</button></div><div class="bstat"><div><b id="abi">—</b><small>ماهیچهٔ دوسر بازو</small></div><div><b id="atr">—</b><small>ماهیچهٔ سه‌سر بازو</small></div></div><div class="bnote" id="armnote" aria-live="polite"></div>';
+  const x=g("ac").getContext("2d");let auto=false,t=0;
+  g("aau").onclick=e=>{auto=!auto;e.target.classList.toggle("on",auto);e.target.textContent=auto?"توقف حرکت خودکار":"حرکت خودکار"};
+  const spindle=(a,b,w,col)=>{
+   const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
+   const gr=x.createLinearGradient(a[0]-nx*w,a[1]-ny*w,a[0]+nx*w,a[1]+ny*w);
+   gr.addColorStop(0,col[0]);gr.addColorStop(.5,col[1]);gr.addColorStop(1,col[0]);
+   x.fillStyle=gr;x.beginPath();x.moveTo(...a);
+   x.bezierCurveTo(a[0]+dx*.25+nx*w*1.6,a[1]+dy*.25+ny*w*1.6,a[0]+dx*.75+nx*w*1.6,a[1]+dy*.75+ny*w*1.6,...b);
+   x.bezierCurveTo(a[0]+dx*.75-nx*w*1.6,a[1]+dy*.75-ny*w*1.6,a[0]+dx*.25-nx*w*1.6,a[1]+dy*.25-ny*w*1.6,...a);
+   x.fill();x.strokeStyle="#00000055";x.lineWidth=1.5;x.stroke();
+   for(let i=1;i<6;i++){const k=i/6;x.strokeStyle="#ffffff30";x.beginPath();x.moveTo(a[0]+dx*k+nx*w*.8,a[1]+dy*k+ny*w*.8);x.lineTo(a[0]+dx*k-nx*w*.8,a[1]+dy*k-ny*w*.8);x.stroke()}
+  };
+  const draw=()=>{
+   if(auto){t+=.02;g("aan").value=Math.round(70+70*Math.sin(t))}
+   const flex=clamp(+g("aan").value/140,0,1),th=flex*1.22;
+   const S=[300,60],El=[300,290],dir=[Math.sin(th),Math.cos(th)],F=[El[0]+220*dir[0],El[1]+220*dir[1]];
+   const bInsert=[El[0]+48*dir[0],El[1]+48*dir[1]],tInsert=[El[0]-48*dir[0],El[1]-48*dir[1]];
+   const bOrigin=[330,105],tOrigin=[270,105];
+   x.clearRect(0,0,900,520);x.save();x.translate(150,10);x.lineCap="round";
+   x.strokeStyle="#efe4c8";x.lineWidth=28;x.beginPath();x.moveTo(...S);x.lineTo(...El);x.stroke();
+   x.lineWidth=23;x.beginPath();x.moveTo(...El);x.lineTo(...F);x.stroke();
+   spindle(bOrigin,bInsert,8+12*flex,["#8c2a24","#ef7669"]);
+   spindle(tOrigin,tInsert,8+12*(1-flex),["#31547b","#70a6d8"]);
+   x.strokeStyle="#fff4d7";x.lineWidth=5;
+   x.beginPath();x.moveTo(...bInsert);x.lineTo(El[0]+25*dir[0],El[1]+25*dir[1]);x.stroke();
+   x.beginPath();x.moveTo(...tInsert);x.lineTo(El[0]-25*dir[0],El[1]-25*dir[1]);x.stroke();
+   x.fillStyle="#d9caa4";x.beginPath();x.arc(...El,20,0,Math.PI*2);x.fill();x.beginPath();x.arc(...S,25,0,Math.PI*2);x.fill();
+   x.fillStyle="#fff";x.font="15px Vazirmatn";x.textAlign="center";
+   x.fillText("ماهیچهٔ دوسر",bOrigin[0]+60,90);x.fillText("ماهیچهٔ سه‌سر",tOrigin[0]-55,90);
+   x.fillStyle="#a9b8d4";x.font="13px Vazirmatn";x.fillText("استخوان بازو",S[0]-74,190);x.fillText("مفصل آرنج",El[0]+78,El[1]-18);x.fillText("استخوان ساعد",F[0]+35,F[1]+24);
+   const bState=flex>.55?"منقبض و کوتاه‌تر":flex<.45?"شل‌تر و کشیده‌تر":"در حال تغییر";
+   const tState=flex<.45?"منقبض و کوتاه‌تر":flex>.55?"شل‌تر و کشیده‌تر":"در حال تغییر";
+   g("abi").textContent=bState;g("atr").textContent=tState;
+   g("armnote").textContent=flex>.55?"خم‌شدن آرنج: دوسر بازو منقبض می‌شود و سه‌سر بازو شل و کشیده می‌شود.":flex<.45?"صاف‌شدن آرنج: سه‌سر بازو منقبض می‌شود و دوسر بازو شل و کشیده می‌شود.":"در میانهٔ حرکت، وضعیت هر دو ماهیچه به‌تدریج تغییر می‌کند.";
+   x.restore();
+  };
   loop(g("ac"),draw);
-  L.set("دوسر و سه‌سر؛ جفت و عکس هم","<p>ماهیچه‌ها استخوان‌ها را تکیه‌گاه خود قرار می‌دهند و با انقباض و انبساط باعث حرکت آن‌ها می‌شوند. وقتی همهٔ یاخته‌ها با هم منقبض شوند، ماهیچه کوتاه‌تر و ضخیم‌تر می‌شود و چون زردپی آن به استخوان متصل است، آن را حرکت می‌دهد.</p><p>ماهیچه در حالت استراحت نمی‌تواند استخوان را به جای قبلی برگرداند؛ این کار را ماهیچه‌ای در سمت دیگر انجام می‌دهد. به همین دلیل بیشتر ماهیچه‌های اسکلتی <b>عمل متقابل</b> دارند و جفت‌جفت کار می‌کنند.</p>","متن تکمیلی: در حالت آرامش هم انقباض‌های خفیفی در ماهیچه‌ها هست (تونوس ماهیچه‌ای) که باعث سفتی نسبی می‌شود؛ مثل انقباض‌های گردن که سر را نگه می‌دارد.","#ff7a5c");
+  L.set("دوسر و سه‌سر؛ ماهیچه‌های متقابل","<p>ماهیچهٔ دوسر و سه‌سر بازو یک جفت ماهیچهٔ متقابل‌اند. هنگام <b>خم‌کردن آرنج</b>، دوسر منقبض و کوتاه‌تر می‌شود و سه‌سر شل و کشیده‌تر می‌شود.</p><p>هنگام <b>صاف‌کردن آرنج</b>، سه‌سر منقبض و کوتاه‌تر می‌شود و دوسر شل و کشیده‌تر می‌شود. استخوان ساعد حول مفصل آرنج می‌چرخد و زردپی‌ها نیرو را به استخوان منتقل می‌کنند.</p>","ماهیچه با انقباض می‌تواند استخوان را بکشد؛ برای حرکت در جهت مخالف، ماهیچهٔ مقابل فعال می‌شود.","#ff7a5c");
  };
  const joint=()=>{
   v.innerHTML='<div class="btabs" id="jt"></div><canvas id="jc" width="900" height="420" style="width:100%;border-radius:16px;background:radial-gradient(120% 90% at 50% 20%,#14203a,#050914);border:1px solid var(--line);touch-action:none"></canvas><div class="bctl"><label id="jl">زاویه <input type="range" id="jan" min="-100" max="100" value="0"></label></div><div class="bnote" id="jnote"></div>';
