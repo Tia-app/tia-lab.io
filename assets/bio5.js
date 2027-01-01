@@ -215,7 +215,6 @@ E["8-14"]=h=>{
    const px=route[j][0]+(route[j+1][0]-route[j][0])*f,py=route[j][1]+(route[j+1][1]-route[j][1])*f;
    disc(x,px,py,4.2,q.c);
   }
-  body();
   K.txt(x,"۱. غده در بدن",280,18,{size:12,color:T.mute});
   K.txt(x,"۲. انتقال با خون",615,384,{size:12,color:T.mute});
   K.txt(x,"۳. گیرنده در یاختهٔ هدف",830,384,{size:12,color:"#59d6a3",w:700});
