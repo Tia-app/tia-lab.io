@@ -137,7 +137,7 @@ E["8-12"]=h=>{
    x.font="600 17px Vazirmatn";x.textAlign=to[0]<from[0]?"right":"left";x.fillStyle=pal.ink;x.fillText(text,to[0]+(to[0]<from[0]?-24:24),to[1]+6);x.restore();
   };
   const drawHand=(wrist,dir,skin)=>{
-   const nx=-dir[1],ny=dir[0],base=[wrist[0]+dir[0]*12,wrist[1]+dir[1]*12],end=[wrist[0]+dir[0]*82,wrist[1]+dir[1]*82];
+   const nx=-dir[1],ny=dir[0],base=[wrist[0]+dir[0]*12,wrist[1]+dir[1]*12],end=[wrist[0]+dir[0]*62,wrist[1]+dir[1]*62];
    const gr=x.createLinearGradient(base[0]-nx*24,base[1]-ny*24,base[0]+nx*24,base[1]+ny*24);
    gr.addColorStop(0,skin[2]);gr.addColorStop(.34,skin[1]);gr.addColorStop(.72,skin[0]);gr.addColorStop(1,skin[3]);
    x.beginPath();x.moveTo(base[0]+nx*20,base[1]+ny*20);
@@ -215,7 +215,7 @@ E["8-12"]=h=>{
    x.save();x.strokeStyle="#ffffff0a";x.lineWidth=1;
    for(let y=55;y<600;y+=55){x.beginPath();x.moveTo(35,y);x.lineTo(965,y);x.stroke()}
    x.restore();
-   const S=[365,105],El=[430,350],dir=[-Math.sin(theta),Math.cos(theta)],F=[El[0]+dir[0]*215,El[1]+dir[1]*215];
+   const S=[365,105],El=[430,350],dir=[-Math.sin(theta),Math.cos(theta)],F=[El[0]+dir[0]*190,El[1]+dir[1]*190];
    x.save();
    if(anatomy)drawAnatomy(S,El,F,dir,flex);else drawOuter(S,El,F,flex);
    x.restore();
